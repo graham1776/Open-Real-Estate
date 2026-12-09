@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -43,7 +44,7 @@ class Office:
         self.pipe = "ore_test_" + str(os.getpid())
         self.proc = subprocess.Popen(
             ["soffice", "--headless", "--invisible", "--norestore", "--nologo",
-             f"-env:UserInstallation=file://{self.profile}",
+             f"-env:UserInstallation={Path(self.profile).as_uri()}",
              f"--accept=pipe,name={self.pipe};urp;StarOffice.ComponentContext"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         local = uno.getComponentContext()
