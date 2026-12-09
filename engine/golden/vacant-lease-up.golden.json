@@ -34,7 +34,7 @@
   },
   "noi": {
     "year1NOI": -1604260,
-    "stabilizedAtMarketNOI": 6417580
+    "stabilizedAtMarketNOI": 6418414
   },
   "noiBridgeYear1": {
     "year": 1,
@@ -260,9 +260,9 @@
   },
   "directCap": {
     "basis": "stabilized_at_market",
-    "basisNOI": 6417580,
+    "basisNOI": 6418414,
     "capRatePercent": 4.75,
-    "grossValue": 135106937,
+    "grossValue": 135124515,
     "adjustmentsApplied": [
       {
         "name": "Near-term downtime lost rent (24 mo, PV)",
@@ -281,8 +281,8 @@
         "amount": -2041273
       }
     ],
-    "indicatedValue": 121713615,
-    "perSF": 242.46
+    "indicatedValue": 121731193,
+    "perSF": 242.49
   },
   "dcf": {
     "holdMonths": 120,

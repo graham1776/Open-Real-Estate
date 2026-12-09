@@ -234,7 +234,7 @@ per `marketAssumptions.growth.expenses` unless an item carries its own override.
 | `asOfDate` | date | When the assumptions were struck. Defaults to `rentRoll.asOfDate`. |
 | `growth` **(R)** | object | `marketRent` **(R)**, `expenses` **(R)**, `cpi` — each a growth curve (below). `cpi` required if any lease escalates on CPI. |
 | `generalVacancyPercent` | number | Percent of potential gross revenue, in addition to explicit downtime. Engines must not double-count downtime months. Default 0. |
-| `creditLossPercent` | number | Percent of scheduled revenue. Default 0. |
+| `creditLossPercent` | number | Percent of revenue remaining after general vacancy, so the two compound: EGR = gross x (1 - general vacancy) x (1 - credit loss). Default 0. |
 | `leasingProfiles` **(R)** | map | Leasing profiles keyed by space type (min 1) — see below. Keys are matched by `leases[].spaceType` and `vacantSuites[].spaceType`; spaces without a `spaceType` use the file's first profile. |
 
 **Growth curve:** either a flat annual rate in percent (`3.0`), or a stepped array of

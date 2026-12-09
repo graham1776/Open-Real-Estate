@@ -34,7 +34,7 @@
   },
   "noi": {
     "year1NOI": 163651,
-    "stabilizedAtMarketNOI": 172048
+    "stabilizedAtMarketNOI": 172152
   },
   "noiBridgeYear1": {
     "year": 1,
@@ -74,7 +74,7 @@
         "lcCosts": 0,
         "cashFlow": 152963,
         "yieldOnCostPercent": 6.59,
-        "marketYieldOnCostPercent": 6.93
+        "marketYieldOnCostPercent": 6.94
       },
       {
         "year": 2,
@@ -94,7 +94,7 @@
         "lcCosts": 0,
         "cashFlow": 158916,
         "yieldOnCostPercent": 6.81,
-        "marketYieldOnCostPercent": 7.12
+        "marketYieldOnCostPercent": 7.13
       },
       {
         "year": 3,
@@ -134,7 +134,7 @@
         "lcCosts": 0,
         "cashFlow": 169387,
         "yieldOnCostPercent": 7.2,
-        "marketYieldOnCostPercent": 7.51
+        "marketYieldOnCostPercent": 7.52
       },
       {
         "year": 5,
@@ -200,7 +200,7 @@
     },
     "yieldOnCost": {
       "year1Percent": 6.59,
-      "year1MarketPercent": 6.93
+      "year1MarketPercent": 6.94
     }
   },
   "sensitivity": {

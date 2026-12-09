@@ -88,4 +88,23 @@ for (const t of cases) {
     for (const [k, a, w] of bad) console.error(`      ${k}: engine ${a}, expected ${w}`);
   }
 }
+// Stabilized-at-market view: credit loss is taken after general vacancy, the same base as the
+// monthly path (N = G*(1-g)*(1-c)), not additively on gross (N = G*(1-g-c)). On the base file
+// (G = 240,000, g = 5%, c = 1%) the two differ by c*g*G = 120 of EGR, 115.20 of NOI after the 4% fee.
+{
+  const stabCases = [
+    { name: "stabilized: 5% vacancy, 1% credit loss, egr fee (the 120 case)", credit: 1, egr: 225720, noi: 216691.2 },
+    { name: "stabilized: 5% vacancy, no credit loss", credit: 0, egr: 228000, noi: 218880 },
+  ];
+  for (const t of stabCases) {
+    const d = build({ credit: t.credit });
+    d.valuation.directCap.noiBasis = "stabilized_at_market";
+    const r = computeAll(d).directCap;
+    // basisNOI is whole dollars; the engine's stabilized NOI is EGR less the 4% fee on EGR.
+    if (Math.abs(r.basisNOI - t.noi) > 1) {
+      failures++;
+      console.error(`FAIL  ${t.name}\n      basisNOI: engine ${r.basisNOI}, expected ${t.noi}`);
+    } else console.log(`PASS  ${t.name} (basis NOI ${r.basisNOI})`);
+  }
+}
 process.exit(failures ? 1 : 0);

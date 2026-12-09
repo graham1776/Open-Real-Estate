@@ -748,11 +748,14 @@ function stabilizedAnnualNOI(deal, atMonth, warnings) {
     const nnn = (profile.reimbursementStructure ?? "nnn") === "nnn" || (profile.reimbursementStructure ?? "nnn") === "nn";
     const recovFrac = nnn ? 1 : 0;
     // Same fee bases as the monthly model. G = rent + recoveries before allowances; the allowance
-    // here is the additive gv + cl rate, so N = G*(1 - gv). Fee = pE*N + pR*rent + pT*G, and the
-    // recoverable subset is recovered (when NNN): G = rent + fixed + F_rec, with
-    //   F_rec = (pEr*(1-gv) + pTr)*G + pRr*rent
-    //   G*(1 - (pEr*(1-gv) + pTr)) = rent*(1 + pRr) + fixed
-    const gv = ((deal.marketAssumptions?.generalVacancyPercent ?? 0) + (deal.marketAssumptions?.creditLossPercent ?? 0)) / 100;
+    // here is the monthly model's: credit loss is taken on revenue after general vacancy, so
+    // N = G*(1-g)*(1-c). There is no explicit vacancy to de-duplicate (the stabilized suite is fully
+    // let at market, so potential = scheduled), hence the general-vacancy allowance is exactly g*G.
+    // Fee = pE*N + pR*rent + pT*G, and the recoverable subset is recovered (when NNN):
+    // G = rent + fixed + F_rec, with, writing k = (1-g)*(1-c),
+    //   F_rec = (pEr*k + pTr)*G + pRr*rent
+    //   G*(1 - (pEr*k + pTr)) = rent*(1 + pRr) + fixed
+    const gv = 1 - (1 - (deal.marketAssumptions?.generalVacancyPercent ?? 0) / 100) * (1 - (deal.marketAssumptions?.creditLossPercent ?? 0) / 100);
     const den = 1 - recovFrac * (e.pctRec.egr * (1 - gv) + e.pctRec.total);
     const egr = (rentM * (1 + recovFrac * e.pctRec.rent) + recovFrac * e.recoverableFixed) / (den <= 0 ? 1 : den);
     const fee = e.pct.egr * egr * (1 - gv) + e.pct.rent * rentM + e.pct.total * egr;

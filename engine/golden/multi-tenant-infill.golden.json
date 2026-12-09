@@ -34,7 +34,7 @@
   },
   "noi": {
     "year1NOI": 1017967,
-    "stabilizedAtMarketNOI": 1349836
+    "stabilizedAtMarketNOI": 1350099
   },
   "noiBridgeYear1": {
     "year": 1,
@@ -154,7 +154,7 @@
         "lcCosts": -140954,
         "cashFlow": 1095272,
         "yieldOnCostPercent": 6.08,
-        "marketYieldOnCostPercent": 7.08
+        "marketYieldOnCostPercent": 7.09
       },
       {
         "year": 6,
@@ -174,7 +174,7 @@
         "lcCosts": -74047,
         "cashFlow": 1374252,
         "yieldOnCostPercent": 6.84,
-        "marketYieldOnCostPercent": 7.29
+        "marketYieldOnCostPercent": 7.3
       },
       {
         "year": 7,
@@ -194,15 +194,15 @@
         "lcCosts": -63526,
         "cashFlow": 1425945,
         "yieldOnCostPercent": 6.99,
-        "marketYieldOnCostPercent": 7.51
+        "marketYieldOnCostPercent": 7.52
       }
     ]
   },
   "directCap": {
     "basis": "stabilized_at_market",
-    "basisNOI": 1349836,
+    "basisNOI": 1350099,
     "capRatePercent": 5.6,
-    "grossValue": 24104217,
+    "grossValue": 24108908,
     "adjustmentsApplied": [
       {
         "name": "Mark-to-market (PV of contract vs market)",
@@ -225,8 +225,8 @@
         "amount": -123285
       }
     ],
-    "indicatedValue": 23477327,
-    "perSF": 299.46
+    "indicatedValue": 23482018,
+    "perSF": 299.52
   },
   "dcf": {
     "holdMonths": 84,

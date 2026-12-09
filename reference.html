@@ -1464,7 +1464,7 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td></td>
 <td></td>
 <td><code>0</code></td>
-<td>Credit loss allowance as a percent of scheduled revenue.</td>
+<td>Credit loss allowance as a percent of revenue remaining after the general vacancy allowance, so the two compound: effective gross revenue = gross x (1 - general vacancy) x (1 - credit loss).</td>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles</code></td>
@@ -3923,7 +3923,7 @@ per <code>marketAssumptions.growth.expenses</code> unless an item carries its ow
 <tr>
 <td><code>creditLossPercent</code></td>
 <td>number</td>
-<td>Percent of scheduled revenue. Default 0.</td>
+<td>Percent of revenue remaining after general vacancy, so the two compound: EGR = gross x (1 - general vacancy) x (1 - credit loss). Default 0.</td>
 </tr>
 <tr>
 <td><code>leasingProfiles</code> <strong>(R)</strong></td>
@@ -8296,7 +8296,7 @@ self-contained JSON document — every module travels in the one file.</p>
       &quot;minimum&quot;: 0,
       &quot;maximum&quot;: 100,
       &quot;default&quot;: 0,
-      &quot;description&quot;: &quot;Credit loss allowance as a percent of scheduled revenue.&quot;
+      &quot;description&quot;: &quot;Credit loss allowance as a percent of revenue remaining after the general vacancy allowance, so the two compound: effective gross revenue = gross x (1 - general vacancy) x (1 - credit loss).&quot;
     },
     &quot;leasingProfiles&quot;: {
       &quot;type&quot;: &quot;object&quot;,
