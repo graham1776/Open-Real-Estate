@@ -176,6 +176,12 @@ project with LibreOffice and injects it, with the Start Here buttons, into the
 generated workbook; Excel compiles the stored source on first open.
 `python3 excel/test_workbook.py --via-cli` tests through `ore excel` (slower).
 
+On Windows, LibreOffice ships its own Python, which is the one that has `uno`.
+Put `C:\Program Files\LibreOffice\program` on `PATH` so `soffice` is found, run
+the scripts with that folder's `python.exe`, and install `openpyxl` into it
+(`"C:\Program Files\LibreOffice\program\python.exe" -m pip install openpyxl`)
+so `build_xlsm.py` has both modules in one interpreter.
+
 ## Status
 
 Verified by recalculation in LibreOffice, which evaluates every formula the

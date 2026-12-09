@@ -22,6 +22,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -43,7 +44,7 @@ def compile_vba(bas_path, n_sheets):
     profile = tempfile.mkdtemp(prefix="ore-lo-")
     pipe = f"ore_vba_{os.getpid()}"
     proc = subprocess.Popen(["soffice", "--headless", "--invisible", "--norestore", "--nologo",
-                             f"-env:UserInstallation=file://{profile}",
+                             f"-env:UserInstallation={Path(profile).as_uri()}",
                              f"--accept=pipe,name={pipe};urp;StarOffice.ComponentContext"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out_dir = tempfile.mkdtemp(prefix="ore-vba-")
