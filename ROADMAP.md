@@ -125,10 +125,10 @@ build order:
   the editor appends an entry (producer, date, tool) to a provenance history on
   save — needs a small schema decision, since v0.1 provenance describes a single
   producer (v0.2 candidate, alongside the coverage-doc backlog)
-- CLI writer verbs in `@ore-format/cli`: `ore init` (scaffold from template),
-  `ore set <path>=<value> deal.ore` (scripted single-field edits, validated
-  before write), `ore fmt` (canonical formatting for clean git diffs) — the same
-  writer story for scripts, CI, and agents
+- CLI writer verbs in `@ore-format/cli`: `ore init deal.ore` creates a starter
+  from the viewer template. Still planned are `ore set <path>=<value> deal.ore`
+  (validated single-field edits) and `ore fmt` (canonical formatting for clean
+  git diffs).
 - Schema-aware forms (the endgame): generate the full editor UI from the JSON
   Schema itself, so every field is editable with types, enums, and units
   enforced — and third-party tools can do the same trick

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// ORE validator CLI — validate / summarize / compute for .ore files.
+// ORE CLI — create, validate, and analyze .ore files.
 // Wraps the published JSON Schema (/spec/schema) and the reference engine
 // (/engine): the same checks the browser viewer runs, packaged for the shell.
 //
+//   ore init deal.ore
 //   ore validate deal.ore [more.ore | dir ...]
 //   ore summarize deal.ore [more.ore ...] [--json]
 //   ore compute deal.ore
@@ -11,10 +12,11 @@
 
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync, existsSync, openSync, closeSync, unlinkSync } from "node:fs";
 import { dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { computeAll, lint, ENGINE_VERSION } from "../engine/dist/index.js";
+import { createStarterDeal } from "./starter-deal.js";
 import { dealTape, tapeToTSV } from "./tape.mjs";
 import { workbookWithTape } from "./xlsx.mjs";
 
@@ -85,6 +87,42 @@ function isBlocked(r) {
 function fail(msg) {
   console.error(`error: ${msg}`);
   process.exit(2);
+}
+
+// ---------- init ----------
+
+function cmdInit(args) {
+  const [target] = args;
+  if (args.length !== 1 || target.startsWith("-") || !/\.ore(\.json)?$/i.test(target)) {
+    fail("Usage: ore init <file.ore | file.ore.json>");
+  }
+
+  const text = JSON.stringify(createStarterDeal(), null, 2) + "\n";
+  let file;
+  try {
+    // Exclusive creation protects existing files even when two commands race.
+    file = openSync(target, "wx");
+  } catch (error) {
+    if (error.code === "EEXIST") fail("File already exists: " + target);
+    fail("Could not create " + target + ": " + error.message);
+  }
+
+  try {
+    try {
+      writeFileSync(file, text, "utf8");
+    } finally {
+      closeSync(file);
+    }
+  } catch (error) {
+    try {
+      unlinkSync(target);
+    } catch (cleanupError) {
+      fail("Could not write " + target + ": " + error.message + ". Cleanup failed: " + cleanupError.message);
+    }
+    fail("Could not write " + target + ": " + error.message);
+  }
+
+  console.log("wrote " + target + " (starter deal with placeholder figures)");
 }
 
 // ---------- validate ----------
@@ -236,6 +274,8 @@ function cmdExcel(paths, out, withEngine) {
 const USAGE = `ORE validator CLI v${CLI_VERSION} (engine v${ENGINE_VERSION})
 
 Usage:
+  ore init <file.ore | file.ore.json>   Create a starter deal with placeholder
+                                        figures. Existing files are protected.
   ore validate <file.ore | dir> [...]   Check files against the JSON Schema and
                                         structural rules. Exit 0 = all pass.
   ore summarize <file.ore> [...] [--json]
@@ -265,6 +305,14 @@ if (argv.includes("--version") || argv.includes("-v")) {
   process.exit(0);
 }
 const [command, ...rest0] = argv;
+if (command === "init") {
+  if (rest0.length === 1 && ["--help", "-h"].includes(rest0[0])) {
+    console.log(USAGE);
+  } else {
+    cmdInit(rest0);
+  }
+  process.exit(0);
+}
 let outPath = null;
 const rest = [];
 for (let i = 0; i < rest0.length; i++) {
