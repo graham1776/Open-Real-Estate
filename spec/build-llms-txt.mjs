@@ -186,7 +186,7 @@ const examplesSection =
   "Every example deal in the repository, inline. All data is synthetic. Each validates " +
   "against the schemas below and has locked engine outputs. " +
   `Open any of them in the [viewer](${SITE}/demo/) to see the computed deal.\n\n` +
-  absolutize(read("examples/README.md").replace(/^# .*\n/, ""), "examples/README.md") + "\n\n" +
+  absolutize(read("examples/README.md").replace(/^# .*\r?\n/, ""), "examples/README.md") + "\n\n" +
   exampleFiles.map((f) => `## ${f}\n\n\`\`\`json\n${read(join("examples", f))}\n\`\`\``).join("\n\n");
 
 const htmlSections = [
