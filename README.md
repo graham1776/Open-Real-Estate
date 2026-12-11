@@ -34,6 +34,16 @@ computing the same NOI from the same inputs.
 The model is PDF, not a software product: any tool can produce the format, any tool
 can consume it, and no one owns it.
 
+## Where ORE fits
+
+- **Today.** During a sale or financing, brokers, buyers, appraisers, and
+  lenders can share one file with the rent roll and valuation assumptions for
+  one property as of a specific date.
+- **Next.** The goal is for owners to keep that file current after closing by
+  recording actual income and expenses and updating forecasts.
+- **Outside ORE.** Listing data and portfolio and fund reporting have their
+  own formats. ORE aims to map deal data to those formats.
+
 ## See it in 30 seconds
 
 **In the browser:** open the [viewer](https://graham1776.github.io/Open-Real-Estate/demo/)
