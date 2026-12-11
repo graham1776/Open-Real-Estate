@@ -35,7 +35,7 @@ export function assertLintSelfContained(source) {
   function visit(node) {
     if (ts.isIdentifier(node)) {
       const parent = node.parent;
-      const propertyName = parent.name === node && (
+      const propertyName = (ts.isBindingElement(parent) && parent.propertyName === node) || parent.name === node && (
         ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent) ||
         ts.isMethodDeclaration(parent) || ts.isPropertyDeclaration(parent));
       if (!propertyName && !checker.resolveName(node.text, node, ts.SymbolFlags.Value, false)) missing.add(node.text);

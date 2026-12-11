@@ -235,3 +235,8 @@ test("generator rejects dependencies outside the lint slice", () => {
   assert.throws(() => assertLintSelfContained("export function lint(deal) { return outsideHelper(deal); }"), /outsideHelper/);
   assert.throws(() => assertLintSelfContained("export function lint(deal) { return `${outsideHelper(deal)}`; }"), /outsideHelper/);
 });
+
+test("lint dependency guard understands renamed destructuring", () => {
+  assert.doesNotThrow(() => assertLintSelfContained("export function lint(d) { const {x: local} = d; return local; }"));
+  assert.throws(() => assertLintSelfContained("export function lint(d) { const {x: local = outsideHelper()} = d; return local; }"), /outsideHelper/);
+});
