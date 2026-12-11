@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+// Conformance test for validator/ore-validate-standalone.mjs.
+//
+// 1. Verifies validator/ore-validate-standalone.mjs is fresh (matches generator output)
+//    and has zero external/top-level imports.
+// 2. Copies ONLY validator/ore-validate-standalone.mjs into an isolated temp directory
+//    with NO node_modules and runs it against:
+//      - every valid examples/*.ore (+ x- extension variant)
+//      - every excel/fixtures/*.ore
+//      - every invalid engine/golden/invalid/*.ore
+//    asserting 100% agreement with `ore validate` (exit code, schemaValid, and lint codes).
+// 3. Exercises JSON Schema Draft 2020-12 keyword & format edge cases against Ajv.
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import test from "node:test";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { lint as engineLint } from "../engine/dist/index.js";
+import { withExtensions } from "../engine/golden/extensions.mjs";
+import { generateStandaloneSource } from "./build-standalone.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const standaloneSrcPath = join(here, "ore-validate-standalone.mjs");
+const cliPath = join(here, "cli.mjs");
+
+function buildAjvValidator() {
+  const ajv = new Ajv2020({ allErrors: true });
+  addFormats(ajv);
+  const schemaDir = join(root, "spec", "schema");
+  for (const f of readdirSync(schemaDir).filter((f) => f.endsWith(".schema.json")).sort()) {
+    ajv.addSchema(JSON.parse(readFileSync(join(schemaDir, f), "utf8")));
+  }
+  return ajv.getSchema("https://oreformat.org/schema/0.1.0/ore.schema.json");
+}
+
+function projectIssues(issues) {
+  return issues.map((p) => ({ code: p.code, severity: p.severity, path: p.path ?? null }));
+}
+
+function runNode(scriptPath, args, cwd) {
+  return spawnSync(process.execPath, [scriptPath, ...args], {
+    cwd,
+    encoding: "utf8",
+  });
+}
+
+function listOreFiles(dir) {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".ore"))
+    .sort()
+    .map((f) => join(dir, f));
+}
+
+test("standalone file is up to date and has zero external dependencies", () => {
+  const actual = readFileSync(standaloneSrcPath, "utf8").replace(/\r\n/g, "\n");
+  const expected = generateStandaloneSource();
+  assert.equal(actual, expected, "validator/ore-validate-standalone.mjs is out of date — run `npm run build:standalone`");
+
+  // No static top-level import statements at all
+  const staticImports = actual.match(/^\s*import\s+/gm) ?? [];
+  assert.equal(staticImports.length, 0, `Expected 0 static imports, found: ${staticImports.join(", ")}`);
+
+  // Every dynamic import() must be a node: built-in
+  const dynamicImports = [...actual.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
+  assert.ok(dynamicImports.length > 0, "Expected dynamic node: imports for CLI");
+  for (const spec of dynamicImports) {
+    assert.ok(spec.startsWith("node:"), `Unexpected non-builtin import: ${spec}`);
+  }
+});
+
+test("isolated standalone validator agrees 100% with ore validate across all valid and invalid fixtures", async () => {
+  const isolatedDir = mkdtempSync(join(tmpdir(), "ore-standalone-test-"));
+  const isolatedScript = join(isolatedDir, "ore-validate-standalone.mjs");
+  const ajvValidate = buildAjvValidator();
+
+  try {
+    copyFileSync(standaloneSrcPath, isolatedScript);
+
+    const exampleFiles = listOreFiles(join(root, "examples"));
+    const excelFiles = listOreFiles(join(root, "excel", "fixtures"));
+    const invalidFiles = listOreFiles(join(root, "engine", "golden", "invalid"));
+
+    assert.ok(exampleFiles.length > 0, "Expected examples/*.ore files");
+    assert.ok(excelFiles.length > 0, "Expected excel/fixtures/*.ore files");
+    assert.ok(invalidFiles.length > 0, "Expected engine/golden/invalid/*.ore files");
+
+    const allFixtures = [...exampleFiles, ...excelFiles, ...invalidFiles];
+
+    for (const fixturePath of allFixtures) {
+      const label = `${basename(dirname(fixturePath))}/${basename(fixturePath)}`;
+      const deal = JSON.parse(readFileSync(fixturePath, "utf8"));
+
+      // Reference: `ore validate` CLI + Ajv + engine lint
+      const cliRun = runNode(cliPath, ["validate", fixturePath], root);
+      const refSchemaValid = ajvValidate(deal) === true;
+      const refIssues = projectIssues(engineLint(deal));
+
+      // Isolated standalone CLI (--json) run from isolated temp dir with NO node_modules
+      const jsonRun = runNode(isolatedScript, [fixturePath, "--json"], isolatedDir);
+      assert.equal(
+        jsonRun.status,
+        cliRun.status,
+        `${label}: exit code mismatch (standalone=${jsonRun.status}, ore validate=${cliRun.status})\nstderr=${jsonRun.stderr}`,
+      );
+
+      const parsed = JSON.parse(jsonRun.stdout);
+      assert.equal(parsed.file, basename(fixturePath), `${label}: file name in --json output`);
+      assert.equal(parsed.schemaValid, refSchemaValid, `${label}: schemaValid mismatch`);
+      assert.deepEqual(
+        projectIssues(parsed.problems),
+        refIssues,
+        `${label}: lint issues mismatch`,
+      );
+      assert.equal(parsed.valid, cliRun.status === 0, `${label}: valid boolean vs exit code`);
+
+      // Also verify text-mode CLI exit code matches
+      const textRun = runNode(isolatedScript, [fixturePath], isolatedDir);
+      assert.equal(textRun.status, cliRun.status, `${label}: text mode exit code mismatch`);
+    }
+
+    // Verify programmatic ESM import from isolated temp directory (no node_modules)
+    const mod = await import(pathToFileURL(isolatedScript).href);
+
+    // Check x- extension policy on every example deal
+    for (const examplePath of exampleFiles) {
+      const deal = JSON.parse(readFileSync(examplePath, "utf8"));
+      const extDeal = withExtensions(deal);
+      const res = mod.validate(extDeal);
+      assert.equal(res.schemaValid, true, `${basename(examplePath)} with x- extensions should be schema-valid`);
+      assert.equal(res.valid, true, `${basename(examplePath)} with x- extensions should pass validate()`);
+      assert.deepEqual(
+        projectIssues(res.problems),
+        projectIssues(engineLint(extDeal)),
+        `${basename(examplePath)} with x- extensions lint parity`,
+      );
+    }
+
+    // Check CLI directory mode, invalid JSON, missing file, --version, --help
+    const dirRun = runNode(isolatedScript, [join(root, "examples"), "--json"], isolatedDir);
+    assert.equal(dirRun.status, 0, "Directory validation of examples should exit 0");
+    const dirResults = JSON.parse(dirRun.stdout);
+    assert.equal(dirResults.length, exampleFiles.length, "Directory --json should include all examples");
+
+    const badJsonPath = join(isolatedDir, "broken.ore");
+    writeFileSync(badJsonPath, "{ not valid json,", "utf8");
+    const badJsonRun = runNode(isolatedScript, [badJsonPath, "--json"], isolatedDir);
+    assert.equal(badJsonRun.status, 1, "Invalid JSON should exit 1");
+    const badJsonOut = JSON.parse(badJsonRun.stdout);
+    assert.equal(badJsonOut.valid, false);
+    assert.ok(badJsonOut.parseError && badJsonOut.parseError.includes("Not valid JSON"));
+
+    const missingRun = runNode(isolatedScript, [join(isolatedDir, "nope.ore")], isolatedDir);
+    assert.equal(missingRun.status, 2, "Missing file should exit 2");
+
+    const verRun = runNode(isolatedScript, ["--version"], isolatedDir);
+    assert.equal(verRun.status, 0, "--version should exit 0");
+    assert.match(verRun.stdout, /ore-validate-standalone/);
+
+    const helpRun = runNode(isolatedScript, ["--help"], isolatedDir);
+    assert.equal(helpRun.status, 0, "--help should exit 0");
+  } finally {
+    rmSync(isolatedDir, { recursive: true, force: true });
+  }
+});
+
+test("JSON Schema Draft 2020-12 keyword and format edge cases match Ajv", async () => {
+  const mod = await import(pathToFileURL(standaloneSrcPath).href);
+  const ajvValidate = buildAjvValidator();
+  const baseDeal = JSON.parse(readFileSync(join(root, "examples", "single-tenant-nnn.ore"), "utf8"));
+
+  const cases = [
+    ["bad date (Feb 29 non-leap year)", (d) => { d.rentRoll.asOfDate = "2025-02-29"; }],
+    ["valid leap-year date (Feb 29 2024)", (d) => { d.rentRoll.asOfDate = "2024-02-29"; }],
+    ["bad date-time format", (d) => { d.provenance = { createdAt: "2026-01-01 12:00:00" }; }],
+    ["valid date-time format", (d) => { d.provenance = { createdAt: "2026-01-01T12:00:00Z" }; }],
+    ["bad uri format on $schema", (d) => { d.$schema = "not a uri"; }],
+    ["bad email format in provenance", (d) => { d.provenance = { generatedBy: { email: "not-an-email" } }; }],
+    ["valid email format in provenance", (d) => { d.provenance = { generatedBy: { email: "analyst@example.com" } }; }],
+    ["debt oneOf both loanAmount and ltvPercent", (d) => { d.debt = { loanAmount: 1000000, ltvPercent: 60, interestRatePercent: 5.5, termMonths: 60 }; }],
+    ["debt oneOf neither loanAmount nor ltvPercent", (d) => { d.debt = { interestRatePercent: 5.5, termMonths: 60 }; }],
+    ["propertyNames rejecting x- leasing profile", (d) => { d.marketAssumptions.leasingProfiles["x-bad"] = d.marketAssumptions.leasingProfiles[Object.keys(d.marketAssumptions.leasingProfiles)[0]]; }],
+    ["minProperties 1 on empty leasingProfiles", (d) => { d.marketAssumptions.leasingProfiles = {}; }],
+    ["exclusiveMinimum 0 on buildingSF", (d) => { d.property.physical.buildingSF = 0; }],
+    ["if/then propertySubtype mismatch for industrial", (d) => { d.property.propertyType = "industrial"; d.property.propertySubtype = "not_industrial_subtype"; }],
+    ["contains + then requiring costApproach when methods includes cost", (d) => { d.valuation.methods = ["direct_cap", "cost"]; delete d.valuation.costApproach; }],
+    ["uniqueItems violation on valuation.methods", (d) => { d.valuation.methods = ["direct_cap", "direct_cap"]; }],
+    ["pattern violation on formatVersion", (d) => { d.formatVersion = "v0.1.0"; }],
+  ];
+
+  for (const [name, mutate] of cases) {
+    const deal = structuredClone(baseDeal);
+    mutate(deal);
+    const expected = ajvValidate(deal) === true;
+    const actual = mod.validateSchema(deal).valid;
+    assert.equal(actual, expected, `Edge case "${name}": standalone=${actual}, ajv=${expected}`);
+  }
+});
