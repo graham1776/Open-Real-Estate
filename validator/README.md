@@ -34,13 +34,13 @@ node ore-validate-standalone.mjs deal.ore
 node ore-validate-standalone.mjs examples --json
 ```
 
-When imported as a module, it exports pure functions with no top-level Node imports (Node built-ins are loaded lazily only when invoked as a CLI):
+When imported as a module, it exports pure functions and has no static imports (Node built-ins are loaded dynamically, and only under Node):
 
 ```js
 import { validate, validateSchema, lint } from "./ore-validate-standalone.mjs";
 
-const result = validate(dealObject);
-// { valid, schemaValid, schemaErrors, schemaErrorDetails, problems, errors, warnings }
+const result = validate(jsonText); // or validate(dealObject)
+// { valid, schemaValid, parseError, schemaErrors, schemaErrorDetails, problems, errors, warnings }
 ```
 
 To regenerate after schema or lint changes and verify conformance in an isolated no-`node_modules` temp directory:

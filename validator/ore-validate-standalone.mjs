@@ -9,8 +9,9 @@
 // CLI usage:
 //   node ore-validate-standalone.mjs deal.ore [more.ore | dir ...] [--json]
 //
-// Library usage (pure functions, zero imports when imported):
+// Library usage (pure functions, no static imports):
 //   import { validate, validateSchema, lint, SCHEMAS } from "./ore-validate-standalone.mjs";
+//   validate(jsonText) or validate(parsedObject)
 
 export const STANDALONE_VERSION = "0.1.0";
 export const ENGINE_VERSION = "0.1.0";
@@ -778,7 +779,30 @@ function formatProblem(p) {
   return `${p.code}: ${p.path ? p.path + " " : ""}${p.message}`;
 }
 
-export function validate(deal) {
+function jsonErrorMessage(e) {
+  return `Not valid JSON: ${e.message}. A .ore file is standard JSON — check for trailing commas or comments.`;
+}
+
+// Accepts the JSON text of a .ore file or the already parsed value. A string is
+// parsed once; text that is not JSON is reported in parseError, never thrown.
+export function validate(input) {
+  let deal = input;
+  if (typeof input === "string") {
+    try {
+      deal = JSON.parse(input);
+    } catch (e) {
+      return {
+        valid: false,
+        schemaValid: false,
+        parseError: jsonErrorMessage(e),
+        schemaErrors: [],
+        schemaErrorDetails: [],
+        problems: [],
+        errors: [],
+        warnings: [],
+      };
+    }
+  }
   const schemaResult = validateSchema(deal);
   const schemaErrors = schemaResult.errors.map((e) => `${e.instancePath || "/"} ${e.message}`);
   const problems = lint(deal);
@@ -787,6 +811,7 @@ export function validate(deal) {
   return {
     valid: schemaResult.valid && errors.length === 0,
     schemaValid: schemaResult.valid,
+    parseError: null,
     schemaErrors,
     schemaErrorDetails: schemaResult.errors,
     problems,
@@ -874,7 +899,7 @@ Exit codes:
     try {
       deal = JSON.parse(fs.readFileSync(filePath, "utf8"));
     } catch (e) {
-      parseError = `Not valid JSON: ${e.message}. A .ore file is standard JSON — check for trailing commas or comments.`;
+      parseError = jsonErrorMessage(e);
     }
 
     const result = parseError

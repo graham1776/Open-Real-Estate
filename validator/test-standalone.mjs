@@ -127,6 +127,33 @@ test("isolated standalone validator agrees 100% with ore validate across all val
     // Verify programmatic ESM import from isolated temp directory (no node_modules)
     const mod = await import(pathToFileURL(isolatedScript).href);
 
+    // validate() takes JSON text or the parsed value and answers the same for both
+    for (const fixturePath of allFixtures) {
+      const text = readFileSync(fixturePath, "utf8");
+      const fromText = mod.validate(text);
+      assert.deepEqual(fromText, mod.validate(JSON.parse(text)), `${basename(fixturePath)}: text vs object`);
+      assert.equal(fromText.parseError, null);
+    }
+
+    // Text that is not JSON is reported, not thrown
+    for (const text of ["", "{ not valid json,", '{"formatVersion": "0.1.0",}']) {
+      const res = mod.validate(text);
+      assert.equal(res.valid, false);
+      assert.equal(res.schemaValid, false);
+      assert.match(res.parseError, /^Not valid JSON: /);
+      assert.deepEqual([res.schemaErrors, res.problems, res.errors, res.warnings], [[], [], [], []]);
+    }
+
+    // JSON that is not an object fails as a file would. The text is parsed once,
+    // so a deal wrapped in a second layer of quotes does not pass.
+    const goodText = readFileSync(exampleFiles[0], "utf8");
+    for (const text of ["null", "[]", "5", JSON.stringify(goodText)]) {
+      const res = mod.validate(text);
+      assert.equal(res.parseError, null);
+      assert.equal(res.valid, false);
+      assert.ok(res.errors.some((p) => p.code === "not_object"), `expected not_object for ${text.slice(0, 20)}`);
+    }
+
     // Check x- extension policy on every example deal
     for (const examplePath of exampleFiles) {
       const deal = JSON.parse(readFileSync(examplePath, "utf8"));
