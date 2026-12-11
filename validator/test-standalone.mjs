@@ -22,7 +22,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { lint as engineLint } from "../engine/dist/index.js";
 import { withExtensions } from "../engine/golden/extensions.mjs";
-import { generateStandaloneSource } from "./build-standalone.mjs";
+import { assertLintSelfContained, generateStandaloneSource } from "./build-standalone.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -227,4 +227,11 @@ test("JSON Schema Draft 2020-12 keyword and format edge cases match Ajv", async 
     const actual = mod.validateSchema(deal).valid;
     assert.equal(actual, expected, `Edge case "${name}": standalone=${actual}, ajv=${expected}`);
   }
+});
+
+
+test("generator rejects dependencies outside the lint slice", () => {
+  assert.doesNotThrow(() => assertLintSelfContained("export function lint(deal) { const local = Math.max(0, deal.value); return [local]; }"));
+  assert.throws(() => assertLintSelfContained("export function lint(deal) { return outsideHelper(deal); }"), /outsideHelper/);
+  assert.throws(() => assertLintSelfContained("export function lint(deal) { return `${outsideHelper(deal)}`; }"), /outsideHelper/);
 });

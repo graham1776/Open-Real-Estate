@@ -10,11 +10,43 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import ts from "typescript";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const outPath = join(here, "ore-validate-standalone.mjs");
 
 const LINT_MARKER = "// ------------------------------------------------------------------ lint";
+
+// Check the extracted module in isolation so a new helper above the marker
+// cannot silently produce a validator that fails only on a particular deal.
+export function assertLintSelfContained(source) {
+  const file = resolve(here, "__lint_dependency_check__.js");
+  const options = { allowJs: true, checkJs: true, noEmit: true, target: ts.ScriptTarget.ESNext, types: [] };
+  const host = ts.createCompilerHost(options);
+  const original = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, languageVersion, onError, shouldCreateNewSourceFile) =>
+    resolve(name) === file
+      ? ts.createSourceFile(name, source, languageVersion, true, ts.ScriptKind.JS)
+      : original(name, languageVersion, onError, shouldCreateNewSourceFile);
+  const program = ts.createProgram([file], options, host);
+  const checker = program.getTypeChecker();
+  const missing = new Set();
+  function visit(node) {
+    if (ts.isIdentifier(node)) {
+      const parent = node.parent;
+      const propertyName = parent.name === node && (
+        ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent) ||
+        ts.isMethodDeclaration(parent) || ts.isPropertyDeclaration(parent));
+      if (!propertyName && !checker.resolveName(node.text, node, ts.SymbolFlags.Value, false)) missing.add(node.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(program.getSourceFile(file));
+  if (missing.size) {
+    throw new Error("Standalone lint slice has dependencies outside its section. Move the helper into the lint section or bundle it explicitly: " + [...missing].sort().join(", "));
+  }
+}
 
 function extractEngineLint() {
   const engineDist = join(root, "engine", "dist", "index.js");
@@ -30,6 +62,7 @@ function extractEngineLint() {
   if (markerIdx === -1) {
     throw new Error(`Could not find lint section marker in ${engineDist}`);
   }
+  assertLintSelfContained(src.slice(markerIdx));
   return {
     engineVersion: versionMatch[1],
     lintSource: src.slice(markerIdx).trimEnd(),
