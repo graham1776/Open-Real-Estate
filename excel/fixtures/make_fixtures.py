@@ -193,4 +193,9 @@ d["expenses"]["items"] += [
 ]
 save("stress-fee-basis", d)
 
+# 7. A 0% amortizing loan (issue 78): the level payment is principal / months.
+d = load("single-tenant-nnn")
+d["debt"].update({"interestRatePercent": 0, "amortizationMonths": 360, "interestOnlyMonths": 0})
+save("stress-zero-rate", d)
+
 print("wrote", sorted(f for f in os.listdir(HERE) if f.endswith(".ore")))

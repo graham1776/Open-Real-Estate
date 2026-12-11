@@ -1397,7 +1397,7 @@ def build_valuation(B):
     line("debtIO", "Interest-only months", f'IF({B["io"]}="",0,{B["io"]})', "0", name="DEBT_IO")
     line("debtAM", "Amortization months", f'={B["amort"]}'[1:], "0", name="DEBT_AM")
     line("debtPMT", "Level payment (after IO)",
-         f'IF(OR({B["debtOK"]}=0,{B["amort"]}=""),0,{B["loan"]}*{B["debtI"]}/(1-(1+{B["debtI"]})^(-{B["amort"]})))', name="DEBT_PMT")
+         f'IF(OR({B["debtOK"]}=0,{B["amort"]}=""),0,IF({B["debtI"]}=0,{B["loan"]}/{B["amort"]},{B["loan"]}*{B["debtI"]}/(1-(1+{B["debtI"]})^(-{B["amort"]}))))', name="DEBT_PMT")
     line("netProceeds", "Net proceeds after origination fee (rounded to $1, as the engine reuses it)",
          f'IF({B["debtOK"]}=0,"",INT({B["loan"]}*(1-IF({B["origFee"]}="",0,{B["origFee"]})/100)+0.5))')
     line("ds1", "Year-1 debt service", f'IF({B["debtOK"]}=0,"",{SUMM("DS", 0, 12)})')
