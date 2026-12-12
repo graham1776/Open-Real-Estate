@@ -59,6 +59,39 @@ for (const f of readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort(
     }
   }
 }
+// branch goldens: synthetic files that reach paths no example reaches. They
+// lock those paths for every implementation and stay out of the portfolio.
+for (const dir of [join(root, "excel", "fixtures"), join(here, "branches")]) {
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".ore")).sort()) {
+    const text = JSON.stringify(computeAll(JSON.parse(readFileSync(join(dir, f), "utf8"))), null, 2);
+    const goldenPath = join(here, "branches", basename(f, ".ore") + ".golden.json");
+    if (update) {
+      writeFileSync(goldenPath, text + "\n");
+      console.log(`WROTE branches/${basename(goldenPath)}`);
+    } else if (existsSync(goldenPath) && JSON.stringify(JSON.parse(readFileSync(goldenPath, "utf8")), null, 2) === text) {
+      console.log(`PASS  ${f}`);
+    } else {
+      failures++;
+      console.error(`FAIL  ${f} — missing or different golden (branches/${basename(goldenPath)})`);
+    }
+  }
+}
+{
+  const entries = [join(root, "excel", "fixtures"), join(here, "branches")].flatMap((dir) =>
+    readdirSync(dir).filter((f) => f.endsWith(".ore")).sort()
+      .map((f) => ({ label: basename(f, ".ore"), deal: JSON.parse(readFileSync(join(dir, f), "utf8")) })));
+  const text = JSON.stringify(computePortfolio(entries), null, 2);
+  const goldenPath = join(here, "branches", "portfolio.golden.json");
+  if (update) {
+    writeFileSync(goldenPath, text + "\n");
+    console.log("WROTE branches/portfolio.golden.json");
+  } else if (existsSync(goldenPath) && JSON.stringify(JSON.parse(readFileSync(goldenPath, "utf8")), null, 2) === text) {
+    console.log("PASS  portfolio (branch files)");
+  } else {
+    failures++;
+    console.error("FAIL  portfolio (branch files)");
+  }
+}
 // portfolio golden: all examples combined, sorted by filename
 {
   const files = readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort();
