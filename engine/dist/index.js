@@ -697,25 +697,32 @@ export function buildModel(deal, horizon, warnings) {
         //     Rc = Rfix + rf*(pEr*(a + b*Rc) + pRr*R + pTr*(R + Rc))
         //     Rc * (1 - rf*(pEr*b + pTr)) = Rfix + rf*(pEr*a + (pRr + pTr)*R)
         //   The branch is taken when its own solution has gvLoss >= 0 (the max() is continuous).
+        // A fee is never negative: the egr part is charged on max(0, N), since N can go below zero
+        // when the general-vacancy allowance exceeds a month's revenue (e.g. a fully abated month).
+        // The recovered fee then carries pEr*max(0, N), so Rc is the fixed point of max(f1, f2),
+        // f1 with pEr and f2 without; both are increasing with slope < 1, so that fixed point is
+        // the larger of their two fixed points.
         const rentCollected = total.sched[m];
         const fixedRecov = recovFrac * e.recoverableFixed + mgRecov[m];
         const explicitVacancy = total.pot[m] - total.sched[m] - total.free[m];
-        const solveRc = (K, w) => {
+        const solveRc = (K, w, pEr) => {
             const a = (1 - clPct) * (rentCollected - K);
             const b = (1 - clPct) * w;
-            const den = 1 - recovFrac * (e.pctRec.egr * b + e.pctRec.total);
-            const num = fixedRecov + recovFrac * (e.pctRec.egr * a + (e.pctRec.rent + e.pctRec.total) * rentCollected);
+            const den = 1 - recovFrac * (pEr * b + e.pctRec.total);
+            const num = fixedRecov + recovFrac * (pEr * a + (e.pctRec.rent + e.pctRec.total) * rentCollected);
             return num / (den <= 0 ? 1 : den);
         };
-        let recoveries = solveRc(gvPct * total.pot[m] - explicitVacancy, 1 - gvPct);
-        if (gvPct * (total.pot[m] + recoveries) - explicitVacancy < 0)
-            recoveries = solveRc(0, 1);
+        const solveBranches = (pEr) => {
+            const rc = solveRc(gvPct * total.pot[m] - explicitVacancy, 1 - gvPct, pEr);
+            return gvPct * (total.pot[m] + rc) - explicitVacancy < 0 ? solveRc(0, 1, pEr) : rc;
+        };
+        const recoveries = Math.max(solveBranches(e.pctRec.egr), solveBranches(0));
         const egr = rentCollected + recoveries;
         // general vacancy de-duplicated: allowance = max(0, gv% * potential gross − explicit vacancy already modeled)
         const gvLoss = Math.max(0, gvPct * (total.pot[m] + recoveries) - explicitVacancy);
         const clLoss = clPct * Math.max(0, egr - gvLoss);
         const egrNet = egr - gvLoss - clLoss;
-        const mgmt = e.pct.egr * egrNet + e.pct.rent * rentCollected + e.pct.total * egr;
+        const mgmt = e.pct.egr * Math.max(0, egrNet) + e.pct.rent * rentCollected + e.pct.total * egr;
         const noi = egrNet - e.aboveFixed - mgmt;
         model.recoveries[m] = recoveries;
         model.generalVacancyLoss[m] = gvLoss;

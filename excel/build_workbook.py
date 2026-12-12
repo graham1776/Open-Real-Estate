@@ -1137,7 +1137,9 @@ CF_ROWS = [
     ("ABOVE", "Operating expenses (fixed, above the line)"), ("RECOV", "Recoverable expenses"),
     ("BELOW", "Below-the-line items"), ("RFRAC", "Recovery fraction"), ("FIXREC", "Fixed recoveries"),
     ("KVAC", "Fee solve: general vacancy constant K"), ("RCA", "Recoveries, vacancy allowance active"),
-    ("RCB", "Recoveries, no vacancy allowance"), ("EGRG", "Gross revenue before vacancy"),
+    ("RCB", "Recoveries, no vacancy allowance"),
+    ("RCA0", "Recoveries, vacancy allowance active, egr fee not recovered"),
+    ("RCB0", "Recoveries, no vacancy allowance, egr fee not recovered"), ("EGRG", "Gross revenue before vacancy"),
     ("RECOVERIES", "Expense recoveries"), ("EXPVAC", "Explicit vacancy (downtime)"),
     ("GV", "General vacancy loss"), ("CL", "Credit loss"), ("EGR", "Effective gross revenue"),
     ("MGMT", "Management fee"), ("NOI", "Net operating income"), ("CF", "Cash flow before debt"),
@@ -1210,18 +1212,23 @@ def build_monthly(B):
         W("EXPVAC", f'{g("POT")}-{g("SCHED")}-{g("FREE")}')
         W("KVAC", f'{gv}*{g("POT")}-{g("EXPVAC")}')
         _fe, _fr, _ft = B["feeEgrR"], B["feeRentR"], B["feeTotR"]
-        def _rc(K, w):
-            den = f'(1-{g("RFRAC")}*({_fe}*(1-{cl})*{w}+{_ft}))'
-            num = f'({g("FIXREC")}+{g("RFRAC")}*({_fe}*(1-{cl})*({g("SCHED")}-{K})+({_fr}+{_ft})*{g("SCHED")}))'
+        def _rc(K, w, fe):
+            den = f'(1-{g("RFRAC")}*({fe}*(1-{cl})*{w}+{_ft}))'
+            num = f'({g("FIXREC")}+{g("RFRAC")}*({fe}*(1-{cl})*({g("SCHED")}-{K})+({_fr}+{_ft})*{g("SCHED")}))'
             return f'{num}/IF({den}<=0,1,{den})'
-        W("RCA", _rc(g("KVAC"), f'(1-{gv})'))
-        W("RCB", _rc("0", "1"))
-        W("RECOVERIES", f'IF({gv}*({g("POT")}+{g("RCA")})-{g("EXPVAC")}<0,{g("RCB")},{g("RCA")})')
+        W("RCA", _rc(g("KVAC"), f'(1-{gv})', _fe))
+        W("RCB", _rc("0", "1", _fe))
+        W("RCA0", _rc(g("KVAC"), f'(1-{gv})', "0"))
+        W("RCB0", _rc("0", "1", "0"))
+        # the egr fee is charged on MAX(0, EGR), so recoveries are the larger of the two solves
+        # (with and without the recovered egr fee); see the engine's buildModel comment
+        _pick = lambda a, b: f'IF({gv}*({g("POT")}+{g(a)})-{g("EXPVAC")}<0,{g(b)},{g(a)})'
+        W("RECOVERIES", f'MAX({_pick("RCA", "RCB")},{_pick("RCA0", "RCB0")})')
         W("EGRG", f'{g("SCHED")}+{g("RECOVERIES")}')
         W("GV", f'{inH}*MAX(0,{gv}*({g("POT")}+{g("RECOVERIES")})-{g("EXPVAC")})')
         W("CL", f'{cl}*MAX(0,{g("EGRG")}-{g("GV")})')
         W("EGR", f'{g("EGRG")}-{g("GV")}-{g("CL")}')
-        W("MGMT", f'{inH}*({B["feeEgr"]}*{g("EGR")}+{B["feeRent"]}*{g("SCHED")}+{B["feeTot"]}*{g("EGRG")})')
+        W("MGMT", f'{inH}*({B["feeEgr"]}*MAX(0,{g("EGR")})+{B["feeRent"]}*{g("SCHED")}+{B["feeTot"]}*{g("EGRG")})')
         W("NOI", f'{g("EGR")}-{g("ABOVE")}-{g("MGMT")}')
         W("CF", f'{g("NOI")}-{g("BELOW")}-{g("TI")}-{g("LC")}')
         W("HOLD", f'IF({mm}<{H},1,0)', "0")

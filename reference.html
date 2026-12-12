@@ -1280,7 +1280,7 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td></td>
 <td><code>egr</code>, <code>scheduled_rent</code>, <code>scheduled_total</code></td>
 <td></td>
-<td>Base a percent_of_egr item is charged on. egr (default): effective gross revenue, after general vacancy and credit loss. scheduled_rent: scheduled base rent, before vacancy and credit loss. scheduled_total: scheduled base rent plus expense recoveries, before vacancy and credit loss (other income joins this base once it is modeled). Only valid with amountUnit percent_of_egr.</td>
+<td>Base a percent_of_egr item is charged on. egr (default): effective gross revenue, after general vacancy and credit loss. scheduled_rent: scheduled base rent, before vacancy and credit loss. scheduled_total: scheduled base rent plus expense recoveries, before vacancy and credit loss (other income joins this base once it is modeled). A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month&#39;s revenue), the fee is zero. Only valid with amountUnit percent_of_egr.</td>
 </tr>
 <tr>
 <td><code>expenses.items[].recoverable</code></td>
@@ -3873,7 +3873,7 @@ per <code>marketAssumptions.growth.expenses</code> unless an item carries its ow
 <tr>
 <td><code>percentOf</code></td>
 <td>enum</td>
-<td>Base a <code>percent_of_egr</code> item is charged on; only valid with that <code>amountUnit</code>. <code>egr</code> (default): effective gross revenue, after general vacancy and credit loss, the same figure the engine reports as <code>effectiveGrossRevenue</code>. <code>scheduled_rent</code>: scheduled base rent, before vacancy and credit loss. <code>scheduled_total</code>: scheduled base rent plus expense recoveries, before vacancy and credit loss; other income joins this base once the format models it. Use it to match what the source document says the fee is charged on. A <code>recoverable</code> fee is recovered from tenants on top of the base it is charged on.</td>
+<td>Base a <code>percent_of_egr</code> item is charged on; only valid with that <code>amountUnit</code>. <code>egr</code> (default): effective gross revenue, after general vacancy and credit loss, the same figure the engine reports as <code>effectiveGrossRevenue</code>. <code>scheduled_rent</code>: scheduled base rent, before vacancy and credit loss. <code>scheduled_total</code>: scheduled base rent plus expense recoveries, before vacancy and credit loss; other income joins this base once the format models it. A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month&#39;s revenue), the fee is zero. Use it to match what the source document says the fee is charged on. A <code>recoverable</code> fee is recovered from tenants on top of the base it is charged on.</td>
 </tr>
 <tr>
 <td><code>recoverable</code> <strong>(R)</strong></td>
@@ -8228,7 +8228,7 @@ self-contained JSON document — every module travels in the one file.</p>
         &quot;percentOf&quot;: {
           &quot;type&quot;: &quot;string&quot;,
           &quot;enum&quot;: [&quot;egr&quot;, &quot;scheduled_rent&quot;, &quot;scheduled_total&quot;],
-          &quot;description&quot;: &quot;Base a percent_of_egr item is charged on. egr (default): effective gross revenue, after general vacancy and credit loss. scheduled_rent: scheduled base rent, before vacancy and credit loss. scheduled_total: scheduled base rent plus expense recoveries, before vacancy and credit loss (other income joins this base once it is modeled). Only valid with amountUnit percent_of_egr.&quot;
+          &quot;description&quot;: &quot;Base a percent_of_egr item is charged on. egr (default): effective gross revenue, after general vacancy and credit loss. scheduled_rent: scheduled base rent, before vacancy and credit loss. scheduled_total: scheduled base rent plus expense recoveries, before vacancy and credit loss (other income joins this base once it is modeled). A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month&#39;s revenue), the fee is zero. Only valid with amountUnit percent_of_egr.&quot;
         },
         &quot;recoverable&quot;: {
           &quot;type&quot;: &quot;boolean&quot;,

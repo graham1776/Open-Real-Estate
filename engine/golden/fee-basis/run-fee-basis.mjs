@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { computeAll } from "../../dist/index.js";
+import { buildModel, computeAll } from "../../dist/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const base = JSON.parse(readFileSync(join(here, "fee-basis.ore"), "utf8"));
@@ -20,7 +20,7 @@ const RENT = 240000;
 const TAX = 24000; // recoverable fixed expense used by the net-lease cases
 const G = 0.05;
 
-function build({ basis, recoverable = false, credit = 0, net = false }) {
+function build({ basis, recoverable = false, credit = 0, net = false } = {}) {
   const d = JSON.parse(JSON.stringify(base));
   d.marketAssumptions.creditLossPercent = credit;
   const fee = d.expenses.items[0];
@@ -105,6 +105,54 @@ for (const t of cases) {
       failures++;
       console.error(`FAIL  ${t.name}\n      basisNOI: engine ${r.basisNOI}, expected ${t.noi}`);
     } else console.log(`PASS  ${t.name} (basis NOI ${r.basisNOI})`);
+  }
+}
+// A fee is never negative. In a fully abated month the general-vacancy allowance (5% of
+// potential, $1,000) exceeds the month's revenue, so EGR after allowances goes below zero; the
+// egr fee is charged on max(0, EGR), and a recoverable egr fee recovers nothing on that month.
+// Month 0 of each case is abated; the expectation iterates fee <-> recoveries with the floor.
+{
+  const POT_M = RENT / 12;
+  const TAX_M = TAX / 12;
+  function expectedMonth({ net, recoverable, abatesReimbursements }) {
+    const fixedRec = net && !abatesReimbursements ? TAX_M : 0;
+    let fee = 0, out;
+    for (let i = 0; i < 200; i++) {
+      const rec = fixedRec + (recoverable ? fee : 0);
+      const gv = Math.max(0, G * (POT_M + rec)); // no explicit vacancy: abated rent is not downtime
+      const egr = rec - gv; // scheduled rent is 0 in the abated month
+      fee = 0.04 * Math.max(0, egr);
+      out = { recoveries: rec, egr, fee };
+    }
+    return out;
+  }
+  const freeCases = [
+    { name: "free month, gross lease: fee is 0, not -40", args: {}, want: { fee: 0, egr: -1000 } },
+    { name: "free month, net lease, recoverable egr fee, reimbursements abated", args: { net: true, recoverable: true, abatesReimbursements: true }, want: { fee: 0, egr: -1000 } },
+    { name: "free month, net lease, recoverable egr fee, reimbursements still paid", args: { net: true, recoverable: true } },
+  ];
+  for (const t of freeCases) {
+    const exp = expectedMonth({ net: false, recoverable: false, abatesReimbursements: false, ...t.args });
+    if (t.want && (Math.abs(exp.fee - t.want.fee) > 0.005 || Math.abs(exp.egr - t.want.egr) > 0.005)) {
+      failures++;
+      console.error(`FAIL  ${t.name} — test's own expectation (fee ${exp.fee}, egr ${exp.egr}) != stated`);
+      continue;
+    }
+    const d = build(t.args);
+    for (const l of d.rentRoll.leases) l.freeRent = [{ startDate: "2030-01-01", endDate: "2030-01-31", abatesReimbursements: !!t.args.abatesReimbursements }];
+    const m = buildModel(d, 2, []);
+    const checks = [
+      ["mgmtFee", m.mgmtFee[0], exp.fee],
+      ["egr", m.egr[0], exp.egr],
+      ["recoveries", m.recoveries[0], exp.recoveries],
+    ];
+    const bad = checks.filter(([, a, w]) => Math.abs(a - w) > 0.01);
+    if (bad.length === 0) console.log(`PASS  ${t.name} (fee ${Math.round(m.mgmtFee[0] * 100) / 100})`);
+    else {
+      failures++;
+      console.error(`FAIL  ${t.name}`);
+      for (const [k, a, w] of bad) console.error(`      ${k}: engine ${a}, expected ${w}`);
+    }
   }
 }
 process.exit(failures ? 1 : 0);
