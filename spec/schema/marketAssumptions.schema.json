@@ -37,7 +37,7 @@
       "minimum": 0,
       "maximum": 100,
       "default": 0,
-      "description": "Credit loss allowance as a percent of scheduled revenue."
+      "description": "Credit loss allowance as a percent of revenue remaining after the general vacancy allowance, so the two compound: effective gross revenue = gross x (1 - general vacancy) x (1 - credit loss)."
     },
     "leasingProfiles": {
       "type": "object",

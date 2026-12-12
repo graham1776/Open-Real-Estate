@@ -178,4 +178,24 @@ L300["options"] = [{"type": "renewal", "noticeMonths": 6, "renewalTermMonths": 3
 d["rentRoll"]["vacantSuites"] = [{"suite": "400", "sf": 14200, "spaceType": "lease_up"}]
 save("stress-rollover-profile", d)
 
+# 6. Fee bases (issue 71): three percent fees on different bases, two recoverable,
+#    with general vacancy, credit loss, NNN leases and a vacant suite.
+d = load("multi-tenant-infill")
+d["marketAssumptions"]["generalVacancyPercent"] = 6
+d["marketAssumptions"]["creditLossPercent"] = 1.5
+fees = [i for i in d["expenses"]["items"] if i["amountUnit"] == "percent_of_egr"]
+for i in fees:
+    d["expenses"]["items"].remove(i)
+d["expenses"]["items"] += [
+    {"expenseId": "E-F1", "name": "Fee on EGR", "category": "management_fee", "amount": 3, "amountUnit": "percent_of_egr", "recoverable": True},
+    {"expenseId": "E-F2", "name": "Fee on scheduled rent", "category": "management_fee", "amount": 1.5, "amountUnit": "percent_of_egr", "percentOf": "scheduled_rent", "recoverable": True},
+    {"expenseId": "E-F3", "name": "Fee on scheduled total", "category": "administrative", "amount": 1, "amountUnit": "percent_of_egr", "percentOf": "scheduled_total", "recoverable": False},
+]
+save("stress-fee-basis", d)
+
+# 7. A 0% amortizing loan (issue 78): the level payment is principal / months.
+d = load("single-tenant-nnn")
+d["debt"].update({"interestRatePercent": 0, "amortizationMonths": 360, "interestOnlyMonths": 0})
+save("stress-zero-rate", d)
+
 print("wrote", sorted(f for f in os.listdir(HERE) if f.endswith(".ore")))
