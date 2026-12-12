@@ -975,7 +975,7 @@ export function buildDebt(deal, model, H, warnings) {
         }
         else {
             if (pmt == null)
-                pmt = (bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths)));
+                pmt = i === 0 ? bal / d.amortizationMonths : (bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths)));
             const interest = bal * i;
             const principal = Math.min(bal, pmt - interest);
             service[m] = interest + principal;
