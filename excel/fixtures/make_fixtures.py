@@ -10,7 +10,8 @@ CPI and MG market profiles, percent-of-rent commissions,
 annual and mid-period discounting, every terminal-value method, trailing and
 in-place NOI bases, custom NOI, direct-cap exclusions and lump-sum adjustments,
 derived-rate tax reassessment, LTV debt with amortization, growth curves, and
-rollover profiles (first-generation terms that differ from later rollovers).
+rollover profiles (first-generation terms that differ from later rollovers),
+and fully abated months where the percent fee floors at zero.
 
 They are test inputs, not examples: values are arbitrary and unrealistic in
 places on purpose, but every fixture must pass `ore validate`: there is no
@@ -177,5 +178,32 @@ L300["options"] = [{"type": "renewal", "noticeMonths": 6, "renewalTermMonths": 3
                     "rentBasis": "percent_of_market", "percentOfMarket": 90}]
 d["rentRoll"]["vacantSuites"] = [{"suite": "400", "sf": 14200, "spaceType": "lease_up"}]
 save("stress-rollover-profile", d)
+
+# 6. Fee bases (issue 71): three percent fees on different bases, two recoverable,
+#    with general vacancy, credit loss, NNN leases and a vacant suite.
+d = load("multi-tenant-infill")
+d["marketAssumptions"]["generalVacancyPercent"] = 6
+d["marketAssumptions"]["creditLossPercent"] = 1.5
+fees = [i for i in d["expenses"]["items"] if i["amountUnit"] == "percent_of_egr"]
+for i in fees:
+    d["expenses"]["items"].remove(i)
+d["expenses"]["items"] += [
+    {"expenseId": "E-F1", "name": "Fee on EGR", "category": "management_fee", "amount": 3, "amountUnit": "percent_of_egr", "recoverable": True},
+    {"expenseId": "E-F2", "name": "Fee on scheduled rent", "category": "management_fee", "amount": 1.5, "amountUnit": "percent_of_egr", "percentOf": "scheduled_rent", "recoverable": True},
+    {"expenseId": "E-F3", "name": "Fee on scheduled total", "category": "administrative", "amount": 1, "amountUnit": "percent_of_egr", "percentOf": "scheduled_total", "recoverable": False},
+]
+save("stress-fee-basis", d)
+
+# 7. Fee floor: abated months where the general-vacancy allowance exceeds revenue, so EGR
+#    after allowances is negative and the (recoverable) egr fee must be 0, not negative.
+#    Two months abate rent and reimbursements; the next two abate rent only.
+d = load("single-tenant-nnn")
+d["marketAssumptions"]["generalVacancyPercent"] = 5
+lease = d["rentRoll"]["leases"][0]
+lease["freeRent"] = [
+    {"startDate": "2026-06-01", "endDate": "2026-07-31", "abatesReimbursements": True},
+    {"startDate": "2026-08-01", "endDate": "2026-09-30"},
+]
+save("stress-fee-floor", d)
 
 print("wrote", sorted(f for f in os.listdir(HERE) if f.endswith(".ore")))

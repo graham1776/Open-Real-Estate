@@ -1,0 +1,331 @@
+{
+  "$schema": "https://oreformat.org/schema/0.1.0/ore.schema.json",
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Synthetic fee-basis repro",
+    "propertyType": "multifamily",
+    "tenancy": "multi",
+    "description": "Fully synthetic: 10 units at $2,000/month, 5% general vacancy, one 4% percent_of_egr fee, no other income or expense, no growth. Invented figures; not a real property.",
+    "address": {
+      "street1": "1 Example Way",
+      "city": "Exampleville",
+      "state": "VT",
+      "postalCode": "00000"
+    },
+    "physical": {
+      "buildingSF": 8000,
+      "unitCount": 10
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2030-01-01",
+    "leases": [
+      {
+        "leaseId": "U1",
+        "tenant": {
+          "name": "Unit 1 resident"
+        },
+        "suite": "1",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U2",
+        "tenant": {
+          "name": "Unit 2 resident"
+        },
+        "suite": "2",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U3",
+        "tenant": {
+          "name": "Unit 3 resident"
+        },
+        "suite": "3",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U4",
+        "tenant": {
+          "name": "Unit 4 resident"
+        },
+        "suite": "4",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U5",
+        "tenant": {
+          "name": "Unit 5 resident"
+        },
+        "suite": "5",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U6",
+        "tenant": {
+          "name": "Unit 6 resident"
+        },
+        "suite": "6",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U7",
+        "tenant": {
+          "name": "Unit 7 resident"
+        },
+        "suite": "7",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U8",
+        "tenant": {
+          "name": "Unit 8 resident"
+        },
+        "suite": "8",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U9",
+        "tenant": {
+          "name": "Unit 9 resident"
+        },
+        "suite": "9",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      },
+      {
+        "leaseId": "U10",
+        "tenant": {
+          "name": "Unit 10 resident"
+        },
+        "suite": "10",
+        "spaceType": "unit",
+        "leasedSF": 800,
+        "commencementDate": "2029-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2029-01-01",
+              "amount": 2000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-MGMT",
+        "name": "Management Fee",
+        "category": "management_fee",
+        "amount": 4,
+        "amountUnit": "percent_of_egr",
+        "recoverable": false
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "growth": {
+      "marketRent": 0,
+      "expenses": 0
+    },
+    "generalVacancyPercent": 5,
+    "creditLossPercent": 0,
+    "leasingProfiles": {
+      "unit": {
+        "marketRent": {
+          "amount": 2.5,
+          "unit": "per_sf_per_month"
+        },
+        "termMonths": 12,
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursementStructure": "gross",
+        "downtimeMonths": 0,
+        "renewalProbabilityPercent": 100
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2030-01-01",
+    "methods": [
+      "direct_cap"
+    ],
+    "directCap": {
+      "capRatePercent": 6,
+      "noiBasis": "year1",
+      "applyGeneralVacancy": true
+    }
+  }
+}
