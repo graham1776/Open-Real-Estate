@@ -1210,7 +1210,9 @@ def build_monthly(B):
         W("FIXREC", f'{g("RFRAC")}*{g("RECOV")}+{g("MGR")}')
         # fee base and recoverable-fee gross-up, solved in closed form (algebra: engine buildModel)
         W("EXPVAC", f'{g("POT")}-{g("SCHED")}-{g("FREE")}')
-        W("KVAC", f'{gv}*{g("POT")}-{g("EXPVAC")}')
+        # explicit vacancy for the general-vacancy de-duplication counts abated rent as well as downtime
+        _ev = f'({g("EXPVAC")}+{g("FREE")})'
+        W("KVAC", f'{gv}*{g("POT")}-{_ev}')
         _fe, _fr, _ft = B["feeEgrR"], B["feeRentR"], B["feeTotR"]
         def _rc(K, w, fe):
             den = f'(1-{g("RFRAC")}*({fe}*(1-{cl})*{w}+{_ft}))'
@@ -1222,10 +1224,10 @@ def build_monthly(B):
         W("RCB0", _rc("0", "1", "0"))
         # the egr fee is charged on MAX(0, EGR), so recoveries are the larger of the two solves
         # (with and without the recovered egr fee); see the engine's buildModel comment
-        _pick = lambda a, b: f'IF({gv}*({g("POT")}+{g(a)})-{g("EXPVAC")}<0,{g(b)},{g(a)})'
+        _pick = lambda a, b: f'IF({gv}*({g("POT")}+{g(a)})-{_ev}<0,{g(b)},{g(a)})'
         W("RECOVERIES", f'MAX({_pick("RCA", "RCB")},{_pick("RCA0", "RCB0")})')
         W("EGRG", f'{g("SCHED")}+{g("RECOVERIES")}')
-        W("GV", f'{inH}*MAX(0,{gv}*({g("POT")}+{g("RECOVERIES")})-{g("EXPVAC")})')
+        W("GV", f'{inH}*MAX(0,{gv}*({g("POT")}+{g("RECOVERIES")})-{_ev})')
         W("CL", f'{cl}*MAX(0,{g("EGRG")}-{g("GV")})')
         W("EGR", f'{g("EGRG")}-{g("GV")}-{g("CL")}')
         W("MGMT", f'{inH}*({B["feeEgr"]}*MAX(0,{g("EGR")})+{B["feeRent"]}*{g("SCHED")}+{B["feeTot"]}*{g("EGRG")})')
