@@ -1,0 +1,34 @@
+# ore-format (Python)
+
+A Python port of the ORE reference engine. The TypeScript engine in `engine/` is
+the reference; this package produces the same output for the same file.
+
+Not yet published. From a clone:
+
+```bash
+pip install ./python            # no dependencies
+pip install "./python[pandas]"  # adds ore_format.frames
+```
+
+```python
+import json
+from ore_format import compute_all, lint, to_json
+
+deal = json.load(open("examples/single-tenant-nnn.ore", encoding="utf-8"))
+assert not [p for p in lint(deal) if p["severity"] == "error"]
+out = compute_all(deal)
+print(out["noi"]["year1NOI"])
+print(to_json(out))   # the same text the reference engine writes
+```
+
+`lint()` checks cross-field rules only. Validate shape against `spec/schema/`
+first: `compute_all` assumes a schema-valid file.
+
+## Conformance
+
+```bash
+python -m unittest discover -s python/tests   # goldens and lint fixtures
+node python/tests/differential.mjs            # both engines on varied inputs
+```
+
+An engine change in TypeScript changes `engine.py` too.
