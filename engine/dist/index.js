@@ -8,7 +8,7 @@
 //   - rollover: true two-branch (renewal vs new tenant) expected-value
 //     blending, memoized, with branch-correct timing of downtime, free rent,
 //     and TI/LC (split, not lumped)
-//   - general vacancy: de-duplicated against explicit modeled downtime
+//   - general vacancy: de-duplicated against explicit modeled downtime and abated (free) rent
 //   - DCF: mid-period and annual discounting conventions; unfunded free-rent
 //     obligations deducted at exit when requested
 //   - debt: full amortization schedule, levered cash flows, levered returns
