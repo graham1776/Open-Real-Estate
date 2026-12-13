@@ -240,3 +240,68 @@ test("lint dependency guard understands renamed destructuring", () => {
   assert.doesNotThrow(() => assertLintSelfContained("export function lint(d) { const {x: local} = d; return local; }"));
   assert.throws(() => assertLintSelfContained("export function lint(d) { const {x: local = outsideHelper()} = d; return local; }"), /outsideHelper/);
 });
+
+// Both CLIs on the same directory: the PASS/FAIL line and exit code must match.
+test("standalone CLI and ore validate agree on formats and on a deal wrapped in quotes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ore-standalone-verdict-"));
+  const baseText = readFileSync(join(root, "examples", "single-tenant-nnn.ore"), "utf8");
+  const email = (v) => (d) => { d.provenance.generatedBy.email = v; };
+  const stamp = (v) => (d) => { d.provenance.generatedAt = v; };
+  const uri = (v) => (d) => { d.$schema = v; };
+  const date = (v) => (d) => { d.rentRoll.asOfDate = v; };
+  const values = [
+    [email, ["analyst@example.com", "A.B+c@Sub.Example.COM", "a@localhost", "a@b", "a..b@x.com", ".a@x.com",
+      "a.@x.com", "a@-x.com", "a@x..com", `a@${"b".repeat(64)}.com`, "a@x.com\n", ""]],
+    [stamp, ["2026-01-01T12:00:00Z", "2026-01-01t12:00:00.5z", "2026-01-01 12:00:00Z", "2026-01-01\n12:00:00Z",
+      "2026-01-01T12:00:00+0530", "2026-01-01T12:00:00+05", "2026-01-01T12:00:00-08:00", "2026-01-01T12:00:00+24:00",
+      "2026-01-01T12:00:00", "2026-01-01T12:00:60Z", "2026-12-31T23:59:60Z", "2026-12-31T15:59:60-08:00",
+      "2026-01-01T24:00:00Z", "2026-02-29T12:00:00Z", "2026-01-01  12:00:00Z", ""]],
+    [uri, ["https://oreformat.org/schema/0.1.0/ore.schema.json", "urn:ore:deal", "http://x.com/é", "a:{}",
+      "http://x.com/a|b", "x:", "file:\\\\c", "http://x.com/\u0000", "http://", "http://x.com:99999",
+      "http://[::1]/", "http://x.com/%zz", "relative/path", ""]],
+    [date, ["2024-02-29", "2025-02-29", "2026-13-01", "2026-04-31", "2026-1-01", "2026-01-01\n", ""]],
+  ];
+
+  // Each case changes one field of a passing deal, so that field decides the verdict.
+  try {
+    const names = new Map();
+    const add = (label, text) => {
+      const name = `case-${String(names.size).padStart(3, "0")}.ore`;
+      writeFileSync(join(dir, name), text, "utf8");
+      names.set(name, label);
+    };
+    for (const [set, list] of values) {
+      for (const v of list) {
+        const deal = JSON.parse(baseText);
+        set(v)(deal);
+        add(JSON.stringify(v), JSON.stringify(deal));
+      }
+    }
+    for (const text of [JSON.stringify(baseText), JSON.stringify("not json"), "null", "[]", "5"]) {
+      add(`top-level ${text.slice(0, 20)}`, text);
+    }
+
+    const verdicts = (run) => new Map(
+      [...`${run.stdout}\n${run.stderr}`.matchAll(/^(PASS|FAIL)\s+(\S+)$/gm)].map((m) => [m[2], m[1]]),
+    );
+    const cliRun = runNode(cliPath, ["validate", dir], root);
+    const saRun = runNode(standaloneSrcPath, [dir], dir);
+    const expected = verdicts(cliRun);
+    const actual = verdicts(saRun);
+    assert.equal(expected.size, names.size, cliRun.stderr);
+    assert.equal(expected.get("case-000.ore"), "PASS", cliRun.stderr);
+    const differ = [...names]
+      .filter(([name]) => actual.get(name) !== expected.get(name))
+      .map(([name, label]) => `${label}: standalone=${actual.get(name)}, ore validate=${expected.get(name)}`);
+    assert.deepEqual(differ, []);
+    assert.equal(saRun.status, cliRun.status);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("lint dependency guard rejects helpers named like browser globals", () => {
+  for (const name of ["name", "status", "close"]) {
+    assert.throws(() => assertLintSelfContained(`export function lint(d) { return ${name}(d); }`), new RegExp(name));
+  }
+});

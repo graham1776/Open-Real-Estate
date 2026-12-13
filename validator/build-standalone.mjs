@@ -22,7 +22,7 @@ const LINT_MARKER = "// --------------------------------------------------------
 // cannot silently produce a validator that fails only on a particular deal.
 export function assertLintSelfContained(source) {
   const file = resolve(here, "__lint_dependency_check__.js");
-  const options = { allowJs: true, checkJs: true, noEmit: true, target: ts.ScriptTarget.ESNext, types: [] };
+  const options = { allowJs: true, checkJs: true, noEmit: true, target: ts.ScriptTarget.ESNext, types: [], lib: ["lib.esnext.d.ts"] };
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile.bind(host);
   host.getSourceFile = (name, languageVersion, onError, shouldCreateNewSourceFile) =>
@@ -85,6 +85,7 @@ export function generateStandaloneSource() {
   const cliPkg = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
   const { engineVersion, lintSource } = extractEngineLint();
   const schemas = loadSchemas();
+  const formatSource = readFileSync(join(here, "standalone-formats.js"), "utf8").replace(/\r\n/g, "\n").trimEnd();
 
   const schemaEntries = Object.entries(schemas)
     .map(([name, obj]) => `  ${JSON.stringify(name)}: ${JSON.stringify(obj)},`)
@@ -184,56 +185,7 @@ function matchesType(value, expected) {
   }
 }
 
-const DAYS_IN_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const DATE_RE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
-const DATE_TIME_RE = /^(\\d{4})-(\\d{2})-(\\d{2})[tT](\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?([zZ]|[+-](\\d{2}):(\\d{2}))$/;
-const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_\`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-const URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-
-function isValidCalendarDate(y, m, d) {
-  if (m < 1 || m > 12 || d < 1) return false;
-  let maxDay = DAYS_IN_MONTH[m];
-  if (m === 2 && ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) maxDay = 29;
-  return d <= maxDay;
-}
-
-function checkFormat(format, value) {
-  switch (format) {
-    case "date": {
-      const m = DATE_RE.exec(value);
-      if (!m) return false;
-      return isValidCalendarDate(Number(m[1]), Number(m[2]), Number(m[3]));
-    }
-    case "date-time": {
-      const m = DATE_TIME_RE.exec(value);
-      if (!m) return false;
-      if (!isValidCalendarDate(Number(m[1]), Number(m[2]), Number(m[3]))) return false;
-      const hour = Number(m[4]);
-      const min = Number(m[5]);
-      const sec = Number(m[6]);
-      if (hour > 23 || min > 59 || sec > 60) return false;
-      if (m[8] !== undefined) {
-        const offH = Number(m[8]);
-        const offM = Number(m[9]);
-        if (offH > 23 || offM > 59) return false;
-      }
-      return true;
-    }
-    case "email":
-      return EMAIL_RE.test(value);
-    case "uri": {
-      if (!URI_SCHEME_RE.test(value) || /\\s/.test(value)) return false;
-      try {
-        new URL(value);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    default:
-      return true;
-  }
-}
+${formatSource}
 
 function resolveRef(ref, currentRoot) {
   const hashIdx = ref.indexOf("#");
@@ -583,6 +535,11 @@ export function validate(input) {
       };
     }
   }
+  return validateParsed(deal);
+}
+
+// A file is parsed exactly once: a string here is a JSON value, not text to parse.
+function validateParsed(deal) {
   const schemaResult = validateSchema(deal);
   const schemaErrors = schemaResult.errors.map((e) => \`\${e.instancePath || "/"} \${e.message}\`);
   const problems = lint(deal);
@@ -684,7 +641,7 @@ Exit codes:
 
     const result = parseError
       ? { valid: false, schemaValid: false, schemaErrors: [], problems: [], errors: [], warnings: [] }
-      : validate(deal);
+      : validateParsed(deal);
 
     if (!result.valid) failures++;
 
