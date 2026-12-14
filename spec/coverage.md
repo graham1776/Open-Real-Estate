@@ -127,7 +127,8 @@ thoroughly and **recovery income** and **lease optionality** crudely.
 | **One lease across multiple suites / blended premises** | ✗ | — | v0.2 | see [§10](#10-structural-open-decisions) |
 | Security deposit / LOC (`form`) | ✅ | — | | informational; no value effect |
 | **Lease amendments / blend-and-extend as structured history** | ✗ | — | v0.x | only the current effective schedule + notes |
-| Estoppel / SNDA status, bankruptcy / arrears, subleases | ✗ | — | v0.x | notes |
+| Estoppel / SNDA status, bankruptcy / arrears | ✗ | — | v0.x | notes |
+| Subleases (`lease.sublease`) | ✅ | — | | disclosure only: subtenant, SF, whether the prime tenant stays obligated, sublease expiration, whether rent is known; no cash-flow effect, and sublet space counts as occupied. One subtenant per lease; more go in notes |
 | Percentage / overage rent | ✗ | — | scope | retail; out of v0.1 charter |
 
 ## 4. Other income (everything that isn't base rent)
