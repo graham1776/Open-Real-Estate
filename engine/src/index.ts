@@ -1045,7 +1045,7 @@ export function buildDebt(deal: OreFile, model: MonthlyModel, H: number, warning
     if (age < io || d.amortizationMonths == null) {
       service[m] = bal * i;
     } else {
-      if (pmt == null) pmt = (bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths)));
+      if (pmt == null) pmt = i === 0 ? bal / d.amortizationMonths : (bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths)));
       const interest = bal * i;
       const principal = Math.min(bal, pmt - interest);
       service[m] = interest + principal;
