@@ -61,6 +61,11 @@ cash flows is the engine&#39;s job, not yours; see &quot;Calculation&quot; below
 the schemas below. <code>formatVersion</code>, <code>property</code>, and <code>rentRoll</code> are required; every
 other module is optional. Validate your output against the JSON Schema and run it
 through the reference engine before trusting any computed figure.</li>
+<li><strong>Checking a file with no install and no network:</strong> the
+<a href="https://github.com/graham1776/Open-Real-Estate/blob/main/validator/ore-validate-standalone.mjs">single-file validator</a>
+is one script with the schemas and the validation rules inside. Where Node.js
+runs, save or paste it next to your file and run
+<code>node ore-validate-standalone.mjs deal.ore</code>.</li>
 </ul>
 <h2>Core rules</h2>
 <ol>

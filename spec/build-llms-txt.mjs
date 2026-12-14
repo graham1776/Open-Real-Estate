@@ -23,6 +23,8 @@ const root = join(here, "..");
 const read = (p) => readFileSync(join(root, p), "utf8").trim();
 
 const FORMAT_VERSION = "0.1.0";
+const REPO = "https://github.com/graham1776/Open-Real-Estate";
+const SITE = "https://graham1776.github.io/Open-Real-Estate";
 
 const preamble = `# ORE (Open Real Estate) — format reference for LLMs
 
@@ -41,6 +43,11 @@ JSON-based format for commercial real estate underwriting data, for any property
   the schemas below. \`formatVersion\`, \`property\`, and \`rentRoll\` are required; every
   other module is optional. Validate your output against the JSON Schema and run it
   through the reference engine before trusting any computed figure.
+- **Checking a file with no install and no network:** the
+  [single-file validator](${REPO}/blob/main/validator/ore-validate-standalone.mjs)
+  is one script with the schemas and the validation rules inside. Where Node.js
+  runs, save or paste it next to your file and run
+  \`node ore-validate-standalone.mjs deal.ore\`.
 
 ## Core rules
 
@@ -125,9 +132,6 @@ file you authored from a source document, do all four:
 
 ---
 `;
-
-const REPO = "https://github.com/graham1776/Open-Real-Estate";
-const SITE = "https://graham1776.github.io/Open-Real-Estate";
 
 const fieldsSection =
   "# Every field\n\n" +

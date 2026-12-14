@@ -24,6 +24,32 @@ npm run cli -- compute examples/single-tenant-nnn.ore | jq .returns
 
 `ore --version` prints CLI and engine versions; `ore help` prints usage.
 
+## Standalone single-file validator (zero dependencies)
+
+[`ore-validate-standalone.mjs`](ore-validate-standalone.mjs) is a generated, self-contained ESM file with **zero external dependencies** — built for locked-down AI sandboxes, air-gapped environments, or anywhere `npm install` is unavailable. It inlines all schemas from [`/spec/schema`](../spec/schema), a JSON Schema Draft 2020-12 validator, and the full cross-field lint rules from the reference engine so it produces the same validation results and exit codes as `ore validate`.
+
+```bash
+# Run anywhere with Node.js (no node_modules needed)
+node ore-validate-standalone.mjs deal.ore
+node ore-validate-standalone.mjs examples --json
+```
+
+When imported as a module, it exports pure functions and has no static imports (Node built-ins are loaded dynamically, and only under Node):
+
+```js
+import { validate, validateSchema, lint } from "./ore-validate-standalone.mjs";
+
+const result = validate(jsonText); // or validate(dealObject)
+// { valid, schemaValid, parseError, schemaErrors, schemaErrorDetails, problems, errors, warnings }
+```
+
+To regenerate after schema or lint changes and verify conformance in an isolated no-`node_modules` temp directory:
+
+```bash
+npm run build:standalone
+npm run test:standalone
+```
+
 ## Packaging status
 
 The package is not yet published to npm (planned usage:
