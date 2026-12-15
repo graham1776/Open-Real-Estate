@@ -28,7 +28,7 @@ first: `compute_all` assumes a schema-valid file.
 
 ```bash
 python -m unittest discover -s python/tests   # goldens and lint fixtures
-node python/tests/differential.mjs            # both engines on varied inputs
+npm run parity                               # both engines, every .ore file plus seeded variations
 ```
 
 The TypeScript engine is the reference. Proposed, not yet settled: an engine
