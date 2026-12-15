@@ -1,0 +1,10 @@
+{
+  "schemaValid": false,
+  "issues": [
+    {
+      "code": "version",
+      "severity": "error",
+      "path": "/formatVersion"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "formatVersion": "0.2.0",
+  "property": {
+    "name": "Lint fixture",
+    "propertyType": "industrial",
+    "address": { "street1": "1 Fixture St", "city": "Santa Fe Springs", "state": "CA", "postalCode": "90670" },
+    "physical": { "buildingSF": 10000 }
+  },
+  "rentRoll": { "asOfDate": "2026-01-01", "leases": [] },
+  "marketAssumptions": { "growth": { "marketRent": 3, "expenses": 3 } },
+  "valuation": { "analysisStartDate": "2026-01-01", "methods": ["direct_cap"], "directCap": { "capRatePercent": 6, "noiBasis": "year1" } }
+}

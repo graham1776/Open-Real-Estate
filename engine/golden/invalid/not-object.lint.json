@@ -1,0 +1,10 @@
+{
+  "schemaValid": false,
+  "issues": [
+    {
+      "code": "not_object",
+      "severity": "error",
+      "path": "/"
+    }
+  ]
+}

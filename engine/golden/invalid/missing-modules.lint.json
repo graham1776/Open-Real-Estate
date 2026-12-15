@@ -1,0 +1,25 @@
+{
+  "schemaValid": false,
+  "issues": [
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/property"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll"
+    },
+    {
+      "code": "advice",
+      "severity": "warning",
+      "path": "/marketAssumptions"
+    },
+    {
+      "code": "advice",
+      "severity": "warning",
+      "path": "/valuation"
+    }
+  ]
+}
