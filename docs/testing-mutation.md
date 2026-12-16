@@ -93,3 +93,5 @@ inverted comparison.
 
 When the engine source changes, a mutation whose `find` text moved will show
 as `INVALID`; update its `find` text.
+
+If you interrupt a run, delete the leftover temp folder (`ore-mutation-*` under your system temp directory). Remove its `node_modules` link with `rmdir` first, so the shared install is never touched.

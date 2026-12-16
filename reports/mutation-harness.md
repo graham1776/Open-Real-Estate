@@ -7,8 +7,9 @@ Run: 2026-12-15, 70 mutation(s), sequential, golden checks only (golden, golden:
 | Killed (a check failed) | 49 |
 | Survived (every check still passed) | 21 |
 | Invalid (not applicable) | 0 |
+| Timeout (no verdict, excluded from the score) | 0 |
 | Mutation score (killed / valid) | 70.0% |
-| Total time | 69s (1.0s per mutation; baseline 1.0s) |
+| Total time | 82s (1.2s per mutation; baseline 1.1s) |
 
 A survivor is information, not a failure: it marks behaviour that none of the three checks the harness runs (golden, fee-basis, lint fixtures) exercises. `npm test` also runs other tests that the harness skips.
 
@@ -42,52 +43,52 @@ A survivor is information, not a failure: it marks behaviour that none of the th
 
 | id | location | caught by | time |
 |---|---|---|---|
-| month-index-offset | engine/src/index.ts:31 | golden, golden:fee-basis | 0.9s |
-| psf-year-divisor | engine/src/index.ts:41 | golden | 0.9s |
-| growth-step-boundary | engine/src/index.ts:50 | golden | 0.9s |
+| month-index-offset | engine/src/index.ts:31 | golden, golden:fee-basis | 1.0s |
+| psf-year-divisor | engine/src/index.ts:41 | golden | 1.1s |
+| growth-step-boundary | engine/src/index.ts:50 | golden | 1.1s |
 | growth-first-year | engine/src/index.ts:58 | golden | 1.0s |
-| sum-lower-bound | engine/src/index.ts:67 | golden, golden:fee-basis | 0.9s |
-| round2-floor | engine/src/index.ts:63 | golden | 0.9s |
+| sum-lower-bound | engine/src/index.ts:67 | golden, golden:fee-basis | 1.0s |
+| round2-floor | engine/src/index.ts:63 | golden | 1.1s |
 | round0-floor | engine/src/index.ts:62 | golden | 0.9s |
-| escalation-step-ceil | engine/src/index.ts:184 | golden | 0.9s |
+| escalation-step-ceil | engine/src/index.ts:184 | golden | 1.1s |
 | escalation-k-zero | engine/src/index.ts:185 | golden | 1.0s |
-| escalation-simple-interest | engine/src/index.ts:186 | golden | 0.9s |
-| cpi-floor-min | engine/src/index.ts:193 | golden | 1.0s |
-| cpi-cap-max | engine/src/index.ts:194 | golden | 1.0s |
-| renewal-probability-percent | engine/src/index.ts:278 | golden | 0.8s |
-| renewal-rent-percent | engine/src/index.ts:289 | golden | 1.0s |
-| new-tenant-downtime-start | engine/src/index.ts:302 | golden | 1.0s |
-| option-percent-of-market | engine/src/index.ts:342 | golden | 1.1s |
-| option-fixed-escalation | engine/src/index.ts:377 | golden | 1.0s |
-| free-rent-boundary | engine/src/index.ts:415 | golden | 1.1s |
-| contract-step-boundary | engine/src/index.ts:438 | golden | 1.0s |
-| abatement-end-boundary | engine/src/index.ts:465 | golden, golden:fee-basis | 0.9s |
-| controllable-default | engine/src/index.ts:493 | golden | 1.0s |
-| percent-fee-scale | engine/src/index.ts:502 | golden, golden:fee-basis | 0.9s |
-| expense-per-sf | engine/src/index.ts:509 | golden | 0.9s |
-| expense-below-line | engine/src/index.ts:513 | golden | 1.0s |
-| cap-percent-scale | engine/src/index.ts:539 | golden | 1.0s |
-| cap-skip | engine/src/index.ts:668 | golden | 1.0s |
+| escalation-simple-interest | engine/src/index.ts:186 | golden | 1.1s |
+| cpi-floor-min | engine/src/index.ts:193 | golden | 1.1s |
+| cpi-cap-max | engine/src/index.ts:194 | golden | 1.1s |
+| renewal-probability-percent | engine/src/index.ts:278 | golden | 0.9s |
+| renewal-rent-percent | engine/src/index.ts:289 | golden | 1.1s |
+| new-tenant-downtime-start | engine/src/index.ts:302 | golden | 1.1s |
+| option-percent-of-market | engine/src/index.ts:342 | golden | 1.3s |
+| option-fixed-escalation | engine/src/index.ts:377 | golden | 1.1s |
+| free-rent-boundary | engine/src/index.ts:415 | golden | 1.2s |
+| contract-step-boundary | engine/src/index.ts:438 | golden | 1.2s |
+| abatement-end-boundary | engine/src/index.ts:465 | golden, golden:fee-basis | 1.2s |
+| controllable-default | engine/src/index.ts:493 | golden | 1.3s |
+| percent-fee-scale | engine/src/index.ts:502 | golden, golden:fee-basis | 1.2s |
+| expense-per-sf | engine/src/index.ts:509 | golden | 1.4s |
+| expense-below-line | engine/src/index.ts:513 | golden | 1.3s |
+| cap-percent-scale | engine/src/index.ts:539 | golden | 1.1s |
+| cap-skip | engine/src/index.ts:668 | golden | 1.3s |
 | expiry-boundary | engine/src/index.ts:606 | golden | 1.0s |
-| fee-egr-floor | engine/src/index.ts:790 | golden:fee-basis | 1.0s |
-| gv-dedup | engine/src/index.ts:787 | golden | 1.0s |
-| cashflow-lc | engine/src/index.ts:801 | golden | 1.0s |
-| directcap-cap-rate | engine/src/index.ts:898 | golden | 1.0s |
-| directcap-mtm-discount | engine/src/index.ts:906 | golden | 1.0s |
-| terminal-cap-rate | engine/src/index.ts:984 | golden | 1.0s |
-| terminal-reassessment-rate | engine/src/index.ts:981 | golden | 1.1s |
-| terminal-unfunded | engine/src/index.ts:996 | golden | 0.9s |
-| reversion-discount | engine/src/index.ts:1000 | golden | 0.9s |
-| debt-ltv | engine/src/index.ts:1028 | golden | 0.9s |
-| debt-io-boundary | engine/src/index.ts:1045 | golden | 0.9s |
-| debt-amortization | engine/src/index.ts:1048 | golden | 0.9s |
-| debt-dscr | engine/src/index.ts:1064 | golden | 1.0s |
-| irr-bracket | engine/src/index.ts:1073 | golden | 0.9s |
-| returns-terminal | engine/src/index.ts:1098 | golden | 0.9s |
-| returns-levered-service | engine/src/index.ts:1111 | golden | 0.9s |
-| sensitivity-selling-costs | engine/src/index.ts:1168 | golden | 0.9s |
-| annual-rollup-months | engine/src/index.ts:1189 | golden, golden:fee-basis | 0.9s |
-| yield-cost-base | engine/src/index.ts:1224 | golden | 1.0s |
-| roll-rent-percent | engine/src/index.ts:1263 | golden | 0.9s |
-| inplace-vs-market-gap | engine/src/index.ts:1303 | golden | 0.9s |
+| fee-egr-floor | engine/src/index.ts:790 | golden:fee-basis | 1.2s |
+| gv-dedup | engine/src/index.ts:787 | golden | 1.1s |
+| cashflow-lc | engine/src/index.ts:801 | golden | 1.1s |
+| directcap-cap-rate | engine/src/index.ts:898 | golden | 1.2s |
+| directcap-mtm-discount | engine/src/index.ts:906 | golden | 1.3s |
+| terminal-cap-rate | engine/src/index.ts:984 | golden | 1.2s |
+| terminal-reassessment-rate | engine/src/index.ts:981 | golden | 1.2s |
+| terminal-unfunded | engine/src/index.ts:996 | golden | 1.2s |
+| reversion-discount | engine/src/index.ts:1000 | golden | 1.4s |
+| debt-ltv | engine/src/index.ts:1028 | golden | 1.4s |
+| debt-io-boundary | engine/src/index.ts:1045 | golden | 1.1s |
+| debt-amortization | engine/src/index.ts:1048 | golden | 1.1s |
+| debt-dscr | engine/src/index.ts:1064 | golden | 1.3s |
+| irr-bracket | engine/src/index.ts:1073 | golden | 1.1s |
+| returns-terminal | engine/src/index.ts:1098 | golden | 1.3s |
+| returns-levered-service | engine/src/index.ts:1111 | golden | 1.4s |
+| sensitivity-selling-costs | engine/src/index.ts:1168 | golden | 1.1s |
+| annual-rollup-months | engine/src/index.ts:1189 | golden, golden:fee-basis | 1.2s |
+| yield-cost-base | engine/src/index.ts:1224 | golden | 1.3s |
+| roll-rent-percent | engine/src/index.ts:1263 | golden | 1.2s |
+| inplace-vs-market-gap | engine/src/index.ts:1303 | golden | 1.1s |
 | portfolio-levered-debt | engine/src/index.ts:1473 | golden | 1.0s |

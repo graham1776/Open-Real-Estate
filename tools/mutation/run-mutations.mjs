@@ -5,7 +5,7 @@
 // recompiles the copy, and runs the golden checks against it. A mutation is
 //   KILLED    when at least one check fails (the suite noticed the bug),
 //   TIMEOUT   when a check or the compile timed out or could not be spawned (null
-//             exit status) and no other check failed; not counted as killed, not in the score,
+//             exit status, a signal, or an exit code >= 0xC0000000) and no other check failed; not counted as killed, not in the score,
 //   SURVIVED  when every check still passes (the suite cannot see that bug),
 //   INVALID   when the `find` text does not occur exactly once, the replacement
 //             is a no-op, or the mutated source does not compile.
@@ -21,7 +21,7 @@
 // Exit code is 0 unless --strict is given and a mutation survived (or the
 // unmutated baseline fails, which is always an error).
 
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, rmSync, symlinkSync, unlinkSync, lstatSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,7 +76,7 @@ const validate = (m) => {
 if (checkOnly) {
   let bad = 0;
   for (const m of all) { const v = validate(m); if (v) { bad++; console.log(`INVALID ${m.id}: ${v}`); } }
-  console.log(`${all.length - bad}/${all.length} mutations have a unique find`);
+  console.log(`${all.length - bad}/${all.length} mutations have a unique, non-empty find that differs from replace`);
   process.exit(bad ? 1 : 0);
 }
 
@@ -87,11 +87,18 @@ const cleanup = () => {
   if (keep || cleaned) return;
   cleaned = true;
   // Unlink the node_modules junction first so the shared install is never followed or deleted.
-  try { unlinkSync(join(work, "node_modules")); } catch { /* not created yet, or already gone */ }
+  const link = join(work, "node_modules");
+  try { unlinkSync(link); } catch { /* not created yet, or already gone */ }
+  let stillThere = false;
+  try { lstatSync(link); stillThere = true; } catch { /* gone, good */ }
+  if (stillThere) {
+    console.error(`warning: could not remove the node_modules link in ${work}; temp folder left in place. Remove the link first (Windows: rmdir "${link}"), then delete the folder.`);
+    return;
+  }
   try { rmSync(work, { recursive: true, force: true }); } catch { /* ignore */ }
 };
 process.on("exit", cleanup);
-for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { cleanup(); process.exit(sig === "SIGINT" ? 130 : 143); });
+// No signal handlers: the run is synchronous, so a handler would never fire. An interrupted run leaves its temp folder behind (see docs/testing-mutation.md).
 mkdirSync(join(work, "spec"), { recursive: true });
 cpSync(join(repo, "engine", "src"), join(work, "engine", "src"), { recursive: true });
 cpSync(join(repo, "engine", "golden"), join(work, "engine", "golden"), { recursive: true });
@@ -111,9 +118,12 @@ const CHECKS = [
   { name: "lint:fixtures", args: ["engine/golden/run-lint.mjs"] },
 ];
 
+// No verdict: timeout, spawn failure, killed by a signal, or a Windows NTSTATUS-style exit code (>= 0xC0000000, e.g. Ctrl+C).
+const noVerdict = (r) => r.status === null || r.signal != null || (r.status >>> 0) >= 0xC0000000;
+
 function build() {
   const r = spawnSync(process.execPath, [tsc, "-p", "engine"], { cwd: work, encoding: "utf8", timeout: 180000 });
-  return { ok: r.status === 0, timedOut: r.status === null, out: (r.stdout || "") + (r.stderr || "") };
+  return { ok: r.status === 0, timedOut: noVerdict(r), out: (r.stdout || "") + (r.stderr || "") };
 }
 
 function runChecks() {
@@ -122,9 +132,9 @@ function runChecks() {
   let detail = "";
   for (const c of CHECKS) {
     const r = spawnSync(process.execPath, c.args, { cwd: work, encoding: "utf8", timeout: 120000 });
-    if (r.status === null) {
-      // timeout or spawn failure: no verdict from this check
-      timedOut.push(c.name + (r.error && r.error.code ? ` (${r.error.code})` : ""));
+    if (noVerdict(r)) {
+      // timeout, spawn failure, signal or NTSTATUS exit: no verdict from this check
+      timedOut.push(c.name + (r.error && r.error.code ? ` (${r.error.code})` : r.signal ? ` (${r.signal})` : ""));
     } else if (r.status !== 0) {
       failed.push(c.name);
       if (!detail) {
