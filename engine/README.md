@@ -55,6 +55,26 @@ The [ORE Workbook](../excel/) is one: native Excel formulas, held to these outpu
 by `npm run excel:test`.
 Methodology changes must re-lock goldens with justification in the commit.
 
+### Warning pairs
+
+A warning is a contract: it fires if and only if the engine did what it says.
+`golden/warnings/` builds, for every engine warning code, a pair of files from a
+shipped example (one where the warning fires, one with the triggering field changed)
+and asserts that the warning appears in the first and not the second, and that the
+outputs the warning text speaks about move, stay equal to the plainly stated
+equivalent, or are not claimed about, as the case declares. A default that the text
+names (for example 0% CPI) is checked against a file that states it explicitly.
+
+```bash
+npm run warning-pairs           # part of npm test
+node engine/golden/warnings/run-warning-pairs.mjs --table
+```
+
+A new `warnings.add("code", ...)` in `engine/src/index.ts` fails the run until it has a case
+in `golden/warnings/cases.mjs` (or an entry in `UNPAIRED` with the reason). A known
+untruthful warning is listed under `allow` with the reason and its issue; the run
+fails when an allowed failure starts passing, so the entry cannot go stale.
+
 Planned package: `@ore-format/engine`. Layout: `src/` TypeScript sources,
 `dist/` committed build output (so the zero-build demo and static hosting
 work), `golden/` locked outputs + harness.
