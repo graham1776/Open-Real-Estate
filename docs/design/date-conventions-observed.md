@@ -14,7 +14,7 @@ row says otherwise. The market profile pays $2,500 a month, has 2 months of
 downtime and renews 0% of the time, so a lease's last billed month shows as a
 clean drop. Months below count from the analysis start (month 1 = January 2030).
 
-## The rule
+## What the engine does today
 
 A date is read as its calendar month. The day is dropped: `monthIndex` splits the
 string on "-" and uses year and month only. Everything else follows from that.
@@ -23,8 +23,8 @@ string on "-" and uses year and month only. Everything else follows from that.
   both whole months. No day is prorated.
 - A rent step, free-rent window, funding date or market term moves on whole
   calendar months.
-- Leap years do not enter: months, not days, are counted, so a term that crosses
-  February 29 behaves like any other 12-month stretch.
+- Months, not days, are counted. The `leap-year-term-escalation` fixture only
+  confirms there is no day-count effect on a 12-month step across February 29.
 
 ## Valid files
 
@@ -56,7 +56,7 @@ and the engine do today:
 
 | Case | Schema | Lint | Engine |
 |---|---|---|---|
-| `market-term-18-5-months` | rejects (integer) | no issue | Computes. After the 18-month second lease the next tenant does not start for 24 more months. |
+| `market-term-18-5-months` | rejects (integer) | no issue | Computes. After the 18-month second lease the unit then sits empty for 22 months (rent months 6-24, none in 25-46) and the next tenant starts in month 47 instead of 26. |
 | `date-month-13` (expiration 2030-13-01) | rejects | no issue | Computes; month 13 is read as the 13th month, so the lease bills 13 months. |
 | `date-month-unpadded` (2030-1) | rejects | no issue | Computes; read as January 2030. |
 | `date-feb-30`, `date-feb-29-non-leap` | reject | no issue | Compute; read as February 2030. |
