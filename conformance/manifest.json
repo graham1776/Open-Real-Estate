@@ -4,7 +4,7 @@
   "oreFormatVersion": "0.1.0",
   "comparison": {
     "rule": "exact",
-    "detail": "Output is parsed as JSON, re-serialized with 2-space indentation and the key order the file gives, and compared as text; this is how the repository's own goldens are checked today. Assertion entries compare one number with the stated absolute tolerance.",
+    "detail": "Output is parsed as JSON, re-serialized with 2-space indentation and the key order the file gives, and compared as text, with the informational engineVersion field removed from both sides; this is how the repository's own goldens are checked today. Assertion entries compare one number with the stated absolute tolerance.",
     "normative": true
   },
   "suites": {
@@ -18,56 +18,56 @@
           "input": "../examples/corporate-net-lease.ore",
           "inputSha256": "630ebc7e3158327771cd67c37e7024c5cdd6349207a5dc5c1ddf1333d0fe4401",
           "expected": "../engine/golden/corporate-net-lease.golden.json",
-          "expectedSha256": "c8f6f4d798fb91aed6f7c2723bc32a118376ffb553302341e453f32deb65cda8"
+          "expectedSha256": "910df9283ef6930e45c3ef0156318aeb7e15669165f0d795ea849b7d3dda8bb3"
         },
         {
           "id": "covered-land-play",
           "input": "../examples/covered-land-play.ore",
           "inputSha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7",
           "expected": "../engine/golden/covered-land-play.golden.json",
-          "expectedSha256": "76aef445af647ed01657d74cdfa69b0d100405b30e881eccd1bc00a2cf57a1eb"
+          "expectedSha256": "89cee1fc865d4f78241c99bf44216571b88a1d84590fa38956af1e48c79e0c09"
         },
         {
           "id": "estate-mark-to-market",
           "input": "../examples/estate-mark-to-market.ore",
           "inputSha256": "abbd1aa2b811dc602ed3067c18b6b5514089fa3bef76babfd2d025d642936498",
           "expected": "../engine/golden/estate-mark-to-market.golden.json",
-          "expectedSha256": "420af3bb5e4780cd35eca74258bb471dad796b9bf5cb11e9041050a7d7e97594"
+          "expectedSha256": "5d49c6d0dfbfe0f12207bf7b3cf8b5c7db183608f0b93ff9fb68a4bdb185b44a"
         },
         {
           "id": "multi-tenant-infill",
           "input": "../examples/multi-tenant-infill.ore",
           "inputSha256": "fc814c916fe238d5cb4960b36ae0c5137a37086edf6010678ac28ac8f8f81bda",
           "expected": "../engine/golden/multi-tenant-infill.golden.json",
-          "expectedSha256": "db84364c4d5b3213abb2b8c163c828b685f6545513fb442bb51bf0959ee94a64"
+          "expectedSha256": "538886f4bcd9ac06ae9e4dda53c1285ba44885f7eef8e8f103e6a11320146405"
         },
         {
           "id": "single-tenant-nnn",
           "input": "../examples/single-tenant-nnn.ore",
           "inputSha256": "0091ba1dd2fbd2b1a1572e3a5d5bfa52d95048962c9c9daed655ca8786484843",
           "expected": "../engine/golden/single-tenant-nnn.golden.json",
-          "expectedSha256": "3c1905d22dd9e3eb60e6994487fe900b47b1caf45f1f4b7610b0e0a0f3240621"
+          "expectedSha256": "a8e5164e742882fe7c31e2f8f0dee968eb66c60eca3401c03396e96247ac03b6"
         },
         {
           "id": "small-multifamily",
           "input": "../examples/small-multifamily.ore",
           "inputSha256": "fd0e2fcd0f2b7e3ae5ad3f54d48e4a6c9435627645998228317eb26d1f47e9a8",
           "expected": "../engine/golden/small-multifamily.golden.json",
-          "expectedSha256": "9937b79c88e5e99ef0a19aac4d626bed256df93e06d6cf28285da9f5f6d15a24"
+          "expectedSha256": "4664c3f899e2ad4bd2b8be24e7758473a3ec77538096b4b6fb07d4ac14d1a7dc"
         },
         {
           "id": "vacant-lease-up",
           "input": "../examples/vacant-lease-up.ore",
           "inputSha256": "ef57e2b8d8455756cbcae5db52feb924a33ceff8c02bab332ade7f69aec9c847",
           "expected": "../engine/golden/vacant-lease-up.golden.json",
-          "expectedSha256": "48a2b4d6fec5ffe951d09b752795b92809d8b5115a5c9133c93ff6dec55d908c"
+          "expectedSha256": "65521b0b74eb0c97247c5a5d97020f30899cc7b1ecf83d20497c357e44423abd"
         },
         {
           "id": "value-add-rollover",
           "input": "../examples/value-add-rollover.ore",
           "inputSha256": "6410a5f09a88326edbde0dae09f4835de18d7a497e88d957bfee41214d5a6683",
           "expected": "../engine/golden/value-add-rollover.golden.json",
-          "expectedSha256": "f82d3bd2ebec42d67947cc0817994c4699c3266a72bbe1889f52c4382ed185a9"
+          "expectedSha256": "2857ca69753e0df420fa62bafeee6c43379c4788878971d77e07ffd09bd16dfe"
         }
       ]
     },
@@ -121,7 +121,7 @@
             }
           ],
           "expected": "../engine/golden/portfolio.golden.json",
-          "expectedSha256": "a602497efc2be8d67049303e6a5e7282ed5e15897c6c94a1741495b10937df11"
+          "expectedSha256": "fa6bbb0acc6155982ca336664394b209b1be1cdb65dade0c78d9cb29c0508605"
         }
       ]
     },
@@ -573,56 +573,56 @@
           "input": "../excel/fixtures/stress-fee-basis.ore",
           "inputSha256": "8b8e88b5d09584667b11b740c28cc91d21bd35abb10e220cc5b58b62b9df9c69",
           "expected": "expected/excel-stress/stress-fee-basis.expected.json",
-          "expectedSha256": "da7b987be8a04fa5846da7d93fd7b97b87c4826cec92e782d329fbdda8062873"
+          "expectedSha256": "d82a1d3e2850cd441847030f1a31f9f0ac296528550a6b1dc972150d7083992a"
         },
         {
           "id": "stress-fee-floor",
           "input": "../excel/fixtures/stress-fee-floor.ore",
           "inputSha256": "1512389468198596ba0c5edb3eae09659302988f0dde6810f1631fc237f4287f",
           "expected": "expected/excel-stress/stress-fee-floor.expected.json",
-          "expectedSha256": "57ee60e888a6d846b6972f16cab5100260e99a917a3d933ed26eede7955397cd"
+          "expectedSha256": "ac4b61815229d74bdbb9d2a3c1e1d700d9d15aec6863f8680b86fb53d4a4acd9"
         },
         {
           "id": "stress-fee-simple",
           "input": "../excel/fixtures/stress-fee-simple.ore",
           "inputSha256": "aa6550acf8e33015aee82924ccd815e1a1d9a534fe8b641341d98fc5ce01b426",
           "expected": "expected/excel-stress/stress-fee-simple.expected.json",
-          "expectedSha256": "3316f1019ce80bd5b547199675c37127bbf9cef299fcf3285a00f3d632661e8f"
+          "expectedSha256": "b0a5d55ba0ef526ecbc6a275eb348040fc10dd27a62d8e96491255939c50284f"
         },
         {
           "id": "stress-multi-tenant",
           "input": "../excel/fixtures/stress-multi-tenant.ore",
           "inputSha256": "2509771bd710f77c580d860b8ad5310c552990122edf4fd7fa52a981ce10c8dc",
           "expected": "expected/excel-stress/stress-multi-tenant.expected.json",
-          "expectedSha256": "c5edebc9c6a8b8ab46c63012b93868b213a0459c3821078f0811d2abce871638"
+          "expectedSha256": "63fa16cbce6040c2512244afa90579c5cf31d270673509ce703da9c94ce8bd99"
         },
         {
           "id": "stress-rollover-profile",
           "input": "../excel/fixtures/stress-rollover-profile.ore",
           "inputSha256": "5da7c14f2aa6817ec84aed73c0d3151be3543af73aa1223895f787f829646e05",
           "expected": "expected/excel-stress/stress-rollover-profile.expected.json",
-          "expectedSha256": "b9a137fb5acff77b288bba8fb01fdf941f9f4210d09900ded862b86f879f8ecb"
+          "expectedSha256": "0fb2c22e094d01ae6a1026564d2fc7fabfeee0d6bf8df9e9682f6abdfb6466bb"
         },
         {
           "id": "stress-single-tenant",
           "input": "../excel/fixtures/stress-single-tenant.ore",
           "inputSha256": "ff7097cc13f01af57474dd33b647d21e3ddf414c36c22523527befa87f9974d8",
           "expected": "expected/excel-stress/stress-single-tenant.expected.json",
-          "expectedSha256": "48339f93e3828942d0b0bf7dedca44205538d50f192490f16a611143cc20e946"
+          "expectedSha256": "cbf1cf3d2512cd1bb3d056157cc4a78ad49d5af485b9314f968be683dd9328d2"
         },
         {
           "id": "stress-value-add",
           "input": "../excel/fixtures/stress-value-add.ore",
           "inputSha256": "278ce2a8d889578028db0f02550e53977e42e7790888fe30e17adf3aec9d3e6c",
           "expected": "expected/excel-stress/stress-value-add.expected.json",
-          "expectedSha256": "8e281ccd344530986df7dc897eb460df91e448f19b1e6f570511d3c7d0a4316c"
+          "expectedSha256": "e47436034f18de804014baf6bdf3a137cac17d19b2f280d66f244b8a4d930732"
         },
         {
           "id": "stress-zero-rate",
           "input": "../excel/fixtures/stress-zero-rate.ore",
           "inputSha256": "9a1a815b8608ba0e52a7f0de058cedaf3aa84ea824a20312019ad6bf6b95afd6",
           "expected": "expected/excel-stress/stress-zero-rate.expected.json",
-          "expectedSha256": "8c7cd866e20ac4ace0627a2722f2326c2a8e8b964e439bd1d58254aeb6ff9c52"
+          "expectedSha256": "8d5c62122552440a61f6517d1ce8b4009f7c59108b1d8bc150d06afac367f9e7"
         }
       ]
     }

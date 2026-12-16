@@ -9,7 +9,7 @@
 //
 // The example goldens, the portfolio golden and the invalid lint fixtures are NOT copied;
 // the manifest points at them where they already live. Each entry carries a sha256 of
-// its input and expected output (canonical JSON text; see README, "Hashes").
+// its input and expected output (canonical JSON text without engineVersion; see README, "Hashes").
 //
 // Run this after a consciously re-locked golden, a new example or fixture, or a methodology
 // change. The runner refuses to run an entry whose file no longer matches its hash, so a
@@ -29,7 +29,13 @@ import { computeAll } from "../../engine/dist/index.js";
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(here, "..");
 const rel = (p) => relative(here, p).split("\\").join("/");
-const canon = (text) => JSON.stringify(JSON.parse(text));
+// engineVersion is informational and dropped (any depth) before hashing, same as the runner.
+const strip = (v) => {
+  if (Array.isArray(v)) return v.map(strip);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => k !== "engineVersion").map(([k, x]) => [k, strip(x)]));
+  return v;
+};
+const canon = (text) => JSON.stringify(strip(JSON.parse(text)));
 const sha = (text) => createHash("sha256").update(canon(text)).digest("hex");
 const shaFile = (p) => sha(readFileSync(p, "utf8"));
 const list = (dir, ext) => readdirSync(dir).filter((f) => f.endsWith(ext)).sort();
@@ -151,7 +157,7 @@ const manifest = {
   oreFormatVersion: "0.1.0",
   comparison: {
     rule: "exact",
-    detail: "Output is parsed as JSON, re-serialized with 2-space indentation and the key order the file gives, and compared as text; this is how the repository's own goldens are checked today. Assertion entries compare one number with the stated absolute tolerance.",
+    detail: "Output is parsed as JSON, re-serialized with 2-space indentation and the key order the file gives, and compared as text, with the informational engineVersion field removed from both sides; this is how the repository's own goldens are checked today. Assertion entries compare one number with the stated absolute tolerance.",
     normative: true,
   },
   suites: {

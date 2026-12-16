@@ -10,6 +10,11 @@ the example files, locked golden outputs, invalid-file fixtures and workbook str
 fixtures where they already live, and adds the few files that did not exist as
 separate cases (the fee-basis cases and the stress-fixture outputs).
 
+The kit works only inside a full checkout of this repository. The manifest points at
+`../examples`, `../engine` and `../excel`, and the runner stops with a clear message if
+those files are missing. Start the runner from the repository root: `--cmd` is run in
+the directory you start the runner from, so a relative path in it is resolved there.
+
 ## Try it
 
 ```bash
@@ -22,7 +27,7 @@ That runs the TypeScript reference engine through the kit, through the
 
 ```bash
 node conformance/run-conformance.mjs --cmd "python my_ore_engine.py"
-node conformance/run-conformance.mjs --cmd "./my-engine" --out my-statement.json
+node conformance/run-conformance.mjs --cmd "node my-engine.mjs" --out my-statement.json
 node conformance/run-conformance.mjs --list
 node conformance/run-conformance.mjs --cmd "..." --suite lint-invalid --suite examples
 ```
@@ -31,7 +36,11 @@ The runner appends one mode word to your command (`engine`, `lint`, `portfolio`
 or `info`), so `--cmd "python my_ore_engine.py"` runs `python my_ore_engine.py engine`.
 It prints a pass or fail line for every case, a summary per suite, and a
 conformance statement (see below). The exit code is 0 only if every selected case
-passes.
+passes. It is 1 if any case fails or the engine identity is missing or wrong, and 2
+for a usage error or an incomplete checkout. With `--suite` the statement's result is
+`partial`, not `pass`, even when every selected case passes (exit code still 0).
+If a case times out (`--timeout`, default 60000 ms) only the shell that started your
+command is killed; a process it started may keep running.
 
 ## What is tested
 
@@ -52,7 +61,7 @@ Your executable is started once per case with one argument, the mode.
 
 | Mode | stdin | stdout |
 |---|---|---|
-| `info` | nothing | `{"name": "...", "version": "...", "formatVersion": "0.1.0"}` |
+| `info` | nothing | `{"name": "...", "version": "...", "formatVersion": "0.1.0"}`. All three must be non-empty strings, and `formatVersion` must equal the kit's `oreFormatVersion`, or the run fails (exit 1) before any case. |
 | `engine` | one `.ore` file | the full engine output as one JSON document |
 | `portfolio` | JSON array of `{"label": "...", "deal": { ...an .ore file... }}` | the full portfolio output as one JSON document |
 | `lint` | one `.ore` file | `{"schemaValid": true or false, "issues": [{"code", "severity", "path", "message"}, ...]}` |
@@ -76,7 +85,12 @@ Conformance is exact. The runner parses your JSON, writes it back out with 2-spa
 indentation and the key order you gave, and compares that text with the same
 treatment of the expected file. Every number must match to the last printed digit.
 The `fee-basis` assertions are the exception: they name a tolerance of 1 dollar per
-figure, in the manifest.
+figure, in the manifest (an assertion without a numeric `tolerance` fails).
+
+One field is excluded: `engineVersion` in the engine and portfolio outputs. It is
+informational, so an engine may report its own version there, and the reference
+engine's version can change without changing any locked output. The runner removes
+that key, at any depth, from both sides before comparing (and before hashing).
 
 This is what the repository's own golden check does. It is strict because the
 reference engine rounds in a specific way (JavaScript's `Math.round` on a scaled
@@ -101,9 +115,10 @@ into `spec/`, the exact rule above is the only rule.
 
 ## Hashes
 
-Each manifest entry carries a SHA-256 of its input and, where there is one, its
-expected output. The hash is taken over the canonical text of the JSON file: parsed
-and re-written with no whitespace, keys in file order. This makes the hash
+Each manifest entry carries a SHA-256 of its input and, for most suites, its
+expected output (the `fee-basis` and `lint-examples-clean` entries hash their input
+only). The hash is taken over the canonical text of the JSON file: parsed, with
+`engineVersion` removed, and re-written with no whitespace, keys in file order. This makes the hash
 independent of line endings and indentation. The runner recomputes the hash before
 running a case and fails the case if the file no longer matches. That catches a
 re-locked golden or edited fixture whose manifest was not rebuilt.
@@ -128,7 +143,11 @@ The runner ends by printing, and with `--out` saving, a small JSON document:
 }
 ```
 
-`complete` is false if you selected only some suites with `--suite`. A statement
+`result` is `pass` (every suite ran and passed), `partial` (you selected only some
+suites with `--suite` and all of them passed) or `fail`. `complete` is false for a
+`--suite` run. If the engine's `info` answer is missing, malformed or reports another
+format version, `engine` is null, `complete` is false, `result` is `fail` and
+`failureReason` says why. A statement
 is a claim a tool makes about itself; anyone can re-run the kit and compare. The
 kit says nothing about who may use the word "conformant". That is a governance
 decision for the maintainers (see `GOVERNANCE.md`), and until it is made, publish
@@ -143,6 +162,9 @@ the statement itself rather than a badge.
 - New workbook stress fixture: add it under `excel/fixtures/`, then rebuild the manifest.
   The builder writes its locked output to `conformance/expected/excel-stress/`.
 - `npm test` runs the kit against the reference engine, so a forgotten rebuild fails.
+  It also runs `conformance/runner.test.mjs`, which drives the runner with stub
+  engines to check the exit-code rules, empty and non-JSON output, a bad `info`
+  answer, `engineVersion` handling and the `partial` result.
 
 ## What the kit does not cover
 
