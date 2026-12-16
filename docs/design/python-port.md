@@ -105,12 +105,14 @@ review. None is reachable from the examples or the branch fixtures.
   digits. (`power` is the exception: it converts to doubles first.)
 - **String sort order.** `sorted()` orders by code point, JavaScript by UTF-16 code
   unit. They differ only for characters outside the Basic Multilingual Plane.
-- **Lone surrogates.** `to_json` raises on a lone surrogate in a string, where
-  `JSON.stringify` escapes it.
+- **Lone surrogates.** `to_json` writes a lone surrogate in a string as the raw character, which
+  fails when the text is encoded to a file; `JSON.stringify` writes the escape.
 - **`frames.py`.** The optional pandas helpers are not run in CI.
 - **`Math.pow`.** Python's `math.pow` and V8's pow are both libm-quality but not
-  guaranteed identical. Parity was checked on Windows (Node 26, Python 3.14) only;
-  Linux with Node 20 is first checked by CI. `power` maps every case where Python
+  guaranteed identical: about 3 in 10,000 random fractional pairs differ by one unit in
+  the last place. Output rounding hides this and the differential agrees on every case
+  tried, but it is agreement after rounding, not bit parity. This was checked on Windows
+  (Node 26, Python 3.14) only; Linux with Node 20 is first checked by CI. `power` maps every case where Python
   raises (overflow, zero to a negative power, negative base with a fractional
   exponent) to the double JavaScript returns, pinned by a unit test and the
   `negative-appreciation` branch fixture.
