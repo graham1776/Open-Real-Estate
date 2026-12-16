@@ -1,4 +1,4 @@
-// Hand-calculation oracle test: engine == independent oracle == paper numbers.
+// Hand-calculation oracle test: engine == oracle == paper numbers (IRR pins the engine's annualization convention).
 // Tolerances: dollar figures within 1 (absolute); percentages within 0.005
 // (the engine reports rates to 2 decimals). Paper numbers are the worksheets'
 // hand-derived values (worksheet-N.md), rounded to whole dollars / 2 decimals.
