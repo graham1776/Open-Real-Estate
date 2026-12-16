@@ -31,4 +31,4 @@ Within one year the rent is level, so each year is a 12-payment annuity discount
 | NPV at 7% against price | 4,125,567 - 4,000,000 | **125,567** |
 
 ## Unlevered IRR
-Flows: -4,000,000 at month 0, the rent above monthly, 4,280,397 added at month 60. No closed form; solve NPV(i) = 0 for the monthly rate i. The oracle script bisects on the monthly rate (200 halvings) and annualizes as (1 + i)^12 - 1. Annual IRR **7.77%**. It must sit above 7% because the DCF value (4,125,567) exceeds the price.
+Flows: -4,000,000 at month 0, the rent above monthly, 4,280,397 added at month 60. No closed form; solve NPV(i) = 0 for the monthly rate i. The oracle script bisects on the monthly rate (200 halvings) and annualizes as (1 + i)^12 - 1. Annual IRR **7.77%** (computed by the script, not derived by hand; pins the engine IRR convention). It must sit above 7% because the DCF value (4,125,567) exceeds the price.

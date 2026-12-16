@@ -1,6 +1,6 @@
 // Independent hand-calculation oracle for the three canonical deals.
-// Written from the spec conventions only (spec/data-dictionary.md: valuation.dcf,
-// valuation.directCap, lease.baseRent, lease.escalation, leasingProfiles). It does
+// Written from the spec conventions (spec/data-dictionary.md: valuation.dcf,
+// (IRR annualization is the exception: the spec does not define it, so that figure pins the engine convention.) // valuation.directCap, lease.baseRent, lease.escalation, leasingProfiles). It does
 // not import or read the engine. Plain JS doubles; every figure has two routes:
 // (a) a closed form (annuity / geometric series / par bond) and (b) an explicit
 // month-by-month cash-flow list discounted one month at a time. They must agree.
@@ -12,7 +12,7 @@
 //  * reversion = forward-year NOI (months hold+1..hold+12) / cap rate, discounted
 //    from the end of the final month at the same annual rate.
 //  * direct cap year1: NOI of the first 12 months / cap rate.
-//  * IRR (spec does NOT define it; see send/issue-irr-convention.md): the monthly
+//  * IRR (spec does NOT define it; not defined by the spec; the engine convention is pinned here and should be raised as an upstream issue): the monthly
 //    internal rate on the monthly flows, expressed as (1+i)^12 - 1.
 
 export const DEALS = {

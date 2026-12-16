@@ -36,4 +36,4 @@ i = 1.08^(1/12) - 1 = 0.00643403, v = 1/(1 + i). Sum of v^m for m = a..b is (v^(
 | NPV at 8% against price | 1,804,485 - 1,800,000 | **4,485** |
 
 ## Unlevered IRR
-Total inflows 540,000 + 2,000,000 against 1,800,000 out. Not closed form; solve NPV(i) = 0. Since NPV at 8% is a small positive 4,485, the IRR is a little above 8%: **8.06%**.
+Total inflows 540,000 + 2,000,000 against 1,800,000 out. Not closed form; solve NPV(i) = 0. Since NPV at 8% is a small positive 4,485, the IRR is a little above 8%: **8.06%** (computed by the script, not derived by hand).

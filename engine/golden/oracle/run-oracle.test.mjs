@@ -18,6 +18,7 @@ const PAPER = {
   1: { directCap: 2000000, pvOp: 496449, terminal: 2000000, pvTerm: 1361166, dcf: 1857615, npv: -142385, irrPercent: 6.17 },
   2: { directCap: 4000000, pvOp: 1073704, terminal: 4280397, pvTerm: 3051864, dcf: 4125567, npv: 125567, irrPercent: 7.77 },
   3: { directCap: 1666667, pvOp: 443319, terminal: 2000000, pvTerm: 1361166, dcf: 1804485, npv: 4485, irrPercent: 8.06 },
+  // mid case checks present value and DCF only (IRR and NPV are covered by the end-of-period cases).
   "1-mid": { pvOp: 498044, dcf: 1859210 },
 };
 
