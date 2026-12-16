@@ -4,6 +4,10 @@
 
 export const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 
+// The format version this tool reads and writes. Independent of the engine and
+// CLI package versions; bump it only when the schema pattern moves to a new line.
+export const SUPPORTED_FORMAT = "0.1.0";
+
 // { from: "0.1", to: "0.2", name: "...", apply(deal) -> { deal, changes: [{ op, path, to? }] } }
 export const STEPS = [];
 
@@ -24,9 +28,23 @@ function leafPaths(value, path = "", out = new Set()) {
 function lostPaths(before, after, changes) {
   const kept = leafPaths(after);
   const declared = changes.filter((c) => c.op === "rename" || c.op === "remove").map((c) => c.path);
-  return [...leafPaths(before)].filter(
+  const lost = [...leafPaths(before)].filter(
     (p) => !kept.has(p) && !declared.some((d) => p === d || p.startsWith(d + "/")),
   );
+  // A declared rename must really land: its target has to exist in the output.
+  const missing = changes
+    .filter((c) => c.op === "rename" && !(has(after, c.to)))
+    .map((c) => `${c.path} (renamed to ${c.to}, which is absent)`);
+  return [...lost, ...missing];
+}
+
+function has(value, path) {
+  let at = value;
+  for (const k of String(path).split("/").slice(1)) {
+    if (at === null || typeof at !== "object" || !Object.hasOwn(at, k)) return false;
+    at = at[k];
+  }
+  return true;
 }
 
 export function migrate(input, { to, current, steps = STEPS } = {}) {
@@ -41,6 +59,9 @@ export function migrate(input, { to, current, steps = STEPS } = {}) {
     return { status: "newer", message: `File is ${from}, newer than target ${goal}. Upgrade the tool; downgrades are not supported.` };
   }
 
+  for (const s of steps) {
+    if (s.from === s.to) throw new Error(`step ${s.name} has from === to (${s.from}); a step must advance one line`);
+  }
   let deal = structuredClone(input);
   const applied = [];
   const changes = [];

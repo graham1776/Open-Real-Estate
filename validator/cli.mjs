@@ -19,7 +19,7 @@ import { computeAll, lint, ENGINE_VERSION } from "../engine/dist/index.js";
 import { createStarterDeal } from "./starter-deal.js";
 import { dealTape, tapeToTSV } from "./tape.mjs";
 import { workbookWithTape } from "./xlsx.mjs";
-import { migrate } from "./migrate.mjs";
+import { migrate, SUPPORTED_FORMAT } from "./migrate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -290,14 +290,23 @@ function cmdMigrate(args) {
   } catch (e) {
     fail(`Could not read ${files[0]}: ${e.message}`);
   }
-  const r = migrate(deal, { to, current: ENGINE_VERSION });
+  let r;
+  try {
+    r = migrate(deal, { to, current: SUPPORTED_FORMAT });
+  } catch (e) {
+    fail(`Migration failed, nothing written: ${e.message}`);
+  }
   if (r.status === "invalid") fail(r.message);
   console.log(r.message);
   if (r.status === "no-path" || r.status === "newer") process.exit(1);
   if (r.status === "migrated") {
     for (const c of r.changes) console.log(`  ${c.op} ${c.path}${c.from ? ` ${c.from}` : ""}${c.to ? ` -> ${c.to}` : ""}`);
     if (out) {
-      writeFileSync(out, JSON.stringify(r.deal, null, 2) + "\n", { flag: "wx" });
+      try {
+        writeFileSync(out, JSON.stringify(r.deal, null, 2) + "\n", { flag: "wx" });
+      } catch (e) {
+        fail(`Could not write ${out}: ${e.message}`);
+      }
       console.log(`wrote ${out}`);
     } else console.log("dry run: pass --write <out.ore> to save a new file.");
   }

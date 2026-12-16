@@ -43,11 +43,33 @@ test("a fake step chains, leaves the input untouched and records provenance", ()
   assert.deepEqual(r.changes.map((c) => c.op), ["set", "rename"]);
 });
 
-test("two steps chain; a step that drops undeclared data throws", () => {
-  const second = { from: "0.2", to: "0.3", name: "noop", apply: (d) => ({ deal: structuredClone(d), changes: [] }) };
-  assert.equal(migrate(deal("0.1.0"), { to: "0.3", current: "0.1.0", steps: [fake, second] }).deal.formatVersion, "0.3.0");
+test("two steps chain in order; a step that drops undeclared data throws", () => {
+  const second = {
+    from: "0.2", to: "0.3", name: "rename-owner",
+    apply(d) {
+      const out = structuredClone(d);
+      out.property.owner = out.property.title;
+      delete out.property.title;
+      return { deal: out, changes: [{ op: "rename", path: "/property/title", to: "/property/owner" }] };
+    },
+  };
+  const r = migrate(deal("0.1.0"), { to: "0.3", current: "0.1.0", steps: [fake, second] });
+  assert.equal(r.deal.formatVersion, "0.3.0");
+  assert.equal(r.deal.property.owner, "A");
+  assert.equal("title" in r.deal.property, false);
+  assert.equal("name" in r.deal.property, false);
+  assert.deepEqual(r.changes.map((c) => `${c.op} ${c.path}`), ["set /formatVersion", "rename /property/name", "rename /property/title"]);
+  assert.deepEqual(r.applied, ["rename-old", "rename-owner"]);
+  assert.match(r.deal.provenance.notes, /\(rename-old, rename-owner\)/);
   const lossy = { from: "0.1", to: "0.2", name: "lossy", apply: (d) => ({ deal: { formatVersion: d.formatVersion }, changes: [] }) };
   assert.throws(() => migrate(deal("0.1.0"), { to: "0.2", current: "0.1.0", steps: [lossy] }), /dropped undeclared data/);
+});
+
+test("a rename whose target is absent, and a step with from === to, throw", () => {
+  const liar = { from: "0.1", to: "0.2", name: "liar", apply: (d) => ({ deal: structuredClone(d), changes: [{ op: "rename", path: "/property/name", to: "/property/nowhere" }] }) };
+  assert.throws(() => migrate(deal("0.1.0"), { to: "0.2", current: "0.1.0", steps: [liar] }), /dropped undeclared data/);
+  const loop = { from: "0.1", to: "0.1", name: "loop", apply: (d) => ({ deal: d, changes: [] }) };
+  assert.throws(() => migrate(deal("0.1.0"), { to: "0.2", current: "0.1.0", steps: [loop] }), /from === to/);
 });
 
 test("ore migrate CLI: current file, no path, usage, write protection", (t) => {
@@ -65,4 +87,11 @@ test("ore migrate CLI: current file, no path, usage, write protection", (t) => {
   assert.equal(run("migrate").status, 2);
   assert.equal(run("migrate", "d.ore", "--write", "d.ore").status, 2);
   assert.equal(run("migrate", "missing.ore").status, 2);
+  writeFileSync(join(cwd, "bad.ore"), "{ not json");
+  const bad = run("migrate", "bad.ore");
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /could not read/i);
+  writeFileSync(join(cwd, "exists.ore"), "x");
+  assert.equal(run("migrate", "d.ore", "--write", "exists.ore").status, 2);
+  assert.equal(readFileSync(join(cwd, "exists.ore"), "utf8"), "x");
 });

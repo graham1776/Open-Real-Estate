@@ -15,7 +15,8 @@ and users are never stranded.
 ore migrate <file.ore> [--to X.Y] [--write out.ore]
 ```
 
-- `--to` defaults to the line the tool supports.
+- `--to` defaults to the format line the tool supports (`SUPPORTED_FORMAT` in
+  `validator/migrate.mjs`, independent of the engine and CLI package versions).
 - Without `--write` it is a dry run: it prints the declared changes and writes nothing.
 - With `--write` it writes a new file and refuses to overwrite an existing one,
   including the input. The original is never modified.
