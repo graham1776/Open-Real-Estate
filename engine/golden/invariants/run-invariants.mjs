@@ -45,18 +45,18 @@ const rel = (p) => p.slice(root.length + 1).replaceAll("\\", "/");
 // key: "<law id> :: <path relative to repo root>"
 const KNOWN_FAILURES = new Map([
   ["sensitivity-centre :: examples/vacant-lease-up.ore",
-    "Sensitivity grid prices the exit at the bare cap; the DCF loads the cap with the tax reassessment rate. Issue: sensitivity grid ignores the tax-reassessment load on the exit cap (send/issue-sensitivity-exit-cap.md)."],
+    "Sensitivity grid prices the exit at the bare cap; the DCF loads the cap with the tax reassessment rate. Known engine defect: the sensitivity grid ignores the tax-reassessment load on the exit cap (to be tracked as an upstream issue)."],
   ["sensitivity-centre :: examples/value-add-rollover.ore",
-    "Same cause as vacant-lease-up: tax-reassessment load missing from the sensitivity exit cap (send/issue-sensitivity-exit-cap.md)."],
+    "Same cause as vacant-lease-up: tax-reassessment load missing from the sensitivity exit cap."],
   ["sensitivity-centre :: excel/fixtures/stress-value-add.ore",
-    "Same cause: this fixture carries a tax reassessment and a capped terminal value (send/issue-sensitivity-exit-cap.md)."],
+    "Same cause: this fixture carries a tax reassessment and a capped terminal value."],
 ]);
 
 // The printed NOI bridge does not foot: free rent and absorption vacancy are
 // shown as revenue lines, but scheduledBaseRent is already net of both, so
 // summing the printed lines undershoots effective gross revenue by exactly
 // those two amounts. Every file with free rent or absorption vacancy in year 1
-// shows it. Issue: send/issue-noi-bridge-does-not-foot.md.
+// shows it. Known engine defect, to be tracked as an upstream issue.
 const BRIDGE_NOT_FOOTING = [
   "examples/estate-mark-to-market.ore",
   "examples/multi-tenant-infill.ore",
@@ -71,7 +71,7 @@ const BRIDGE_NOT_FOOTING = [
 ];
 for (const f of BRIDGE_NOT_FOOTING) {
   KNOWN_FAILURES.set(`noi-bridge-as-printed :: ${f}`,
-    "Printed bridge lines do not sum to effective gross revenue: free rent and absorption vacancy are memo lines already netted out of scheduledBaseRent (send/issue-noi-bridge-does-not-foot.md).");
+    "Printed bridge lines do not sum to effective gross revenue: free rent and absorption vacancy are memo lines already netted out of scheduledBaseRent.");
 }
 
 // -------------------------------------------------------------- helpers
