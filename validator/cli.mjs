@@ -19,6 +19,7 @@ import { computeAll, lint, ENGINE_VERSION } from "../engine/dist/index.js";
 import { createStarterDeal } from "./starter-deal.js";
 import { dealTape, tapeToTSV } from "./tape.mjs";
 import { workbookWithTape } from "./xlsx.mjs";
+import { migrate } from "./migrate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -269,6 +270,39 @@ function cmdExcel(paths, out, withEngine) {
   console.log(`wrote ${target} (${rows.length} tape rows${withEngine ? ", engine outputs included for the Check sheet" : ""})`);
 }
 
+// ---------- migrate ----------
+
+function cmdMigrate(args) {
+  let to, out;
+  const files = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--to") to = args[++i];
+    else if (args[i] === "--write") out = args[++i];
+    else files.push(args[i]);
+  }
+  if (files.length !== 1 || to === undefined && args.includes("--to") || out === undefined && args.includes("--write")) {
+    fail("Usage: ore migrate <file.ore> [--to X.Y] [--write out.ore]");
+  }
+  if (out && (out === files[0] || existsSync(out))) fail(`Will not overwrite ${out}; migrate writes a new file.`);
+  let deal;
+  try {
+    deal = JSON.parse(readFileSync(files[0], "utf8"));
+  } catch (e) {
+    fail(`Could not read ${files[0]}: ${e.message}`);
+  }
+  const r = migrate(deal, { to, current: ENGINE_VERSION });
+  if (r.status === "invalid") fail(r.message);
+  console.log(r.message);
+  if (r.status === "no-path" || r.status === "newer") process.exit(1);
+  if (r.status === "migrated") {
+    for (const c of r.changes) console.log(`  ${c.op} ${c.path}${c.from ? ` ${c.from}` : ""}${c.to ? ` -> ${c.to}` : ""}`);
+    if (out) {
+      writeFileSync(out, JSON.stringify(r.deal, null, 2) + "\n", { flag: "wx" });
+      console.log(`wrote ${out}`);
+    } else console.log("dry run: pass --write <out.ore> to save a new file.");
+  }
+}
+
 // ---------- entry ----------
 
 const USAGE = `ORE validator CLI v${CLI_VERSION} (engine v${ENGINE_VERSION})
@@ -294,6 +328,10 @@ Usage:
                                         sheets, the engine rebuilt in native
                                         formulas, and a Check sheet comparing
                                         it to this engine's outputs.
+  ore migrate <file.ore> [--to X.Y] [--write out.ore]
+                                        Upgrade a file to a newer format version
+                                        through registered steps. Dry run unless
+                                        --write; always writes a new file.
   ore --version                         Print version.
 
 A .ore file is standard JSON; the schema lives in /spec/schema and the engine
@@ -311,6 +349,10 @@ if (command === "init") {
   } else {
     cmdInit(rest0);
   }
+  process.exit(0);
+}
+if (command === "migrate") {
+  cmdMigrate(rest0);
   process.exit(0);
 }
 let outPath = null;
