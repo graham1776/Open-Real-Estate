@@ -1,6 +1,6 @@
 {
   "engineVersion": "0.1.0",
-  "dealCount": 14,
+  "dealCount": 15,
   "deals": [
     {
       "label": "stress-fee-basis",
@@ -133,6 +133,19 @@
       "unleveredIRRPercent": 8.42
     },
     {
+      "label": "negative-appreciation",
+      "name": "2200 Kittyhawk Court",
+      "cityState": "Prairie Junction, TX",
+      "buildingSF": 298400,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.28,
+      "inPlaceVsMarketPercent": 2.05,
+      "year1NOI": 4613261,
+      "concludedValue": null,
+      "valuePerSF": null,
+      "unleveredIRRPercent": null
+    },
+    {
       "label": "no-market",
       "name": "Branch test: no market assumptions, no price",
       "cityState": "El Monte, CA",
@@ -186,45 +199,45 @@
     }
   ],
   "totals": {
-    "buildingSF": 1362680,
-    "occupiedSF": 747880,
+    "buildingSF": 1661080,
+    "occupiedSF": 1046280,
     "vacantSF": 107800,
-    "occupancyPercent": 54.88,
-    "inPlaceAnnualBaseRent": 11755532,
-    "inPlaceWARentPerSFPerMonth": 1.31,
-    "marketWARentPerSFPerMonth": 1.38,
-    "inPlaceVsMarketPercent": -5.16,
-    "year1NOI": 8684676,
+    "occupancyPercent": 62.99,
+    "inPlaceAnnualBaseRent": 16323117,
+    "inPlaceWARentPerSFPerMonth": 1.3,
+    "marketWARentPerSFPerMonth": 1.36,
+    "inPlaceVsMarketPercent": -4.15,
+    "year1NOI": 13297937,
     "stabilizedAtMarketNOI": null,
     "purchasePrice": null,
-    "concludedValue": 223766496,
-    "concludedValuePerSF": 164.21
+    "concludedValue": null,
+    "concludedValuePerSF": null
   },
   "leaseMetrics": {
-    "waltYearsByRent": 2.21,
-    "waltYearsBySF": 2.15,
-    "rollNext12ByRentPercent": 21.98,
-    "rollNext12BySFPercent": 21.2
+    "waltYearsByRent": 3.18,
+    "waltYearsBySF": 3.15,
+    "rollNext12ByRentPercent": 15.83,
+    "rollNext12BySFPercent": 15.15
   },
   "cashFlows": {
     "annual": [
       {
         "year": 1,
         "months": 12,
-        "scheduledBaseRent": 11613026,
+        "scheduledBaseRent": 14277450,
         "freeRent": -701293,
         "absorptionVacancy": -1207736,
-        "expenseRecoveries": 2665601,
+        "expenseRecoveries": 3162107,
         "generalVacancy": -149373,
         "creditLoss": -88507,
-        "effectiveGrossRevenue": 14040747,
-        "operatingExpenses": -4931102,
-        "managementFee": -424969,
-        "noi": 8684676,
-        "belowTheLine": -166438,
+        "effectiveGrossRevenue": 17201678,
+        "operatingExpenses": -5380194,
+        "managementFee": -472383,
+        "noi": 11349100,
+        "belowTheLine": -183845,
         "tiCosts": -675905,
         "lcCosts": -819894,
-        "cashFlow": 7022439
+        "cashFlow": 9669457
       },
       {
         "year": 2,
@@ -392,16 +405,16 @@
   },
   "returns": {
     "unlevered": {
-      "irrPercent": -0.12,
-      "equityMultiple": 0.99,
-      "totalProfit": -2485956,
-      "initialInvestment": 307564500
+      "irrPercent": null,
+      "equityMultiple": null,
+      "totalProfit": null,
+      "initialInvestment": 394782000
     },
     "levered": {
-      "irrPercent": -1.57,
-      "equityMultiple": 0.9,
-      "totalProfit": -24907201,
-      "initialEquity": 246077550
+      "irrPercent": null,
+      "equityMultiple": null,
+      "totalProfit": null,
+      "initialEquity": 333295050
     },
     "includedDeals": [
       "stress-fee-basis",
@@ -414,6 +427,7 @@
       "stress-zero-rate",
       "empty-roll",
       "expired-lease",
+      "negative-appreciation",
       "profile-order",
       "tax-and-exclusions"
     ],
@@ -426,46 +440,62 @@
     {
       "year": 2024,
       "sf": 45120,
-      "percentOfPortfolioSF": 3.31,
+      "percentOfPortfolioSF": 2.72,
       "expiringAnnualRent": 978185
     },
     {
       "year": 2026,
       "sf": 94500,
-      "percentOfPortfolioSF": 6.93,
+      "percentOfPortfolioSF": 5.69,
       "expiringAnnualRent": 1338120
     },
     {
       "year": 2027,
       "sf": 149800,
-      "percentOfPortfolioSF": 10.99,
+      "percentOfPortfolioSF": 9.02,
       "expiringAnnualRent": 1800048
     },
     {
       "year": 2028,
       "sf": 282960,
-      "percentOfPortfolioSF": 20.76,
+      "percentOfPortfolioSF": 17.03,
       "expiringAnnualRent": 4883192
     },
     {
       "year": 2030,
       "sf": 144900,
-      "percentOfPortfolioSF": 10.63,
+      "percentOfPortfolioSF": 8.72,
       "expiringAnnualRent": 2729093
     },
     {
       "year": 2031,
       "sf": 30600,
-      "percentOfPortfolioSF": 2.25,
+      "percentOfPortfolioSF": 1.84,
       "expiringAnnualRent": 569901
+    },
+    {
+      "year": 2032,
+      "sf": 298400,
+      "percentOfPortfolioSF": 17.96,
+      "expiringAnnualRent": 4755294
     }
   ],
   "topTenants": [
     {
+      "name": "Meridian Compute Systems, Inc.",
+      "sf": 298400,
+      "annualRent": 4567585,
+      "percentOfPortfolioRent": 27.98,
+      "earliestExpiration": "2032-02-29",
+      "deals": [
+        "negative-appreciation"
+      ]
+    },
+    {
       "name": "Pacific Coast Fulfillment LLC",
       "sf": 180480,
       "annualRent": 3284720,
-      "percentOfPortfolioRent": 27.94,
+      "percentOfPortfolioRent": 20.12,
       "earliestExpiration": "2024-02-28",
       "deals": [
         "expired-lease",
@@ -478,7 +508,7 @@
       "name": "Hermanos Produce Distribution Inc.",
       "sf": 191100,
       "annualRent": 2974608,
-      "percentOfPortfolioRent": 25.3,
+      "percentOfPortfolioRent": 18.22,
       "earliestExpiration": "2027-03-31",
       "deals": [
         "no-market",
@@ -494,7 +524,7 @@
       "name": "Sunpath Logistics Corp",
       "sf": 144900,
       "annualRent": 2521260,
-      "percentOfPortfolioRent": 21.45,
+      "percentOfPortfolioRent": 15.45,
       "earliestExpiration": "2030-10-31",
       "deals": [
         "no-market",
@@ -510,7 +540,7 @@
       "name": "Brightline Cabinet Works LLC",
       "sf": 113400,
       "annualRent": 1605744,
-      "percentOfPortfolioRent": 13.66,
+      "percentOfPortfolioRent": 9.84,
       "earliestExpiration": "2026-12-31",
       "deals": [
         "no-market",
@@ -525,7 +555,7 @@
       "name": "Meridian Plastics Manufacturing Co.",
       "sf": 112000,
       "annualRent": 1264800,
-      "percentOfPortfolioRent": 10.76,
+      "percentOfPortfolioRent": 7.75,
       "earliestExpiration": "2027-08-31",
       "deals": [
         "stress-value-add",
@@ -536,7 +566,7 @@
       "name": "Forward Commit Tenant",
       "sf": 6000,
       "annualRent": 104400,
-      "percentOfPortfolioRent": 0.89,
+      "percentOfPortfolioRent": 0.64,
       "earliestExpiration": "2031-09-30",
       "deals": [
         "stress-multi-tenant"
@@ -726,7 +756,7 @@
     },
     {
       "code": "returns_partial",
-      "message": "Portfolio returns include 12 of 14 deals; excluded (no purchase price or DCF): no-market, no-price."
+      "message": "Portfolio returns include 13 of 15 deals; excluded (no purchase price or DCF): no-market, no-price."
     }
   ]
 }
