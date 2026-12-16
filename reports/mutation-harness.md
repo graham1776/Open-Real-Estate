@@ -1,6 +1,6 @@
 # Mutation harness report
 
-Run: 2026-12-16, 70 mutation(s), sequential, golden checks only (golden, golden:fee-basis, lint:fixtures).
+Run: 2026-12-15, 70 mutation(s), sequential, golden checks only (golden, golden:fee-basis, lint:fixtures).
 
 | | count |
 |---|---|
@@ -10,7 +10,7 @@ Run: 2026-12-16, 70 mutation(s), sequential, golden checks only (golden, golden:
 | Mutation score (killed / valid) | 70.0% |
 | Total time | 69s (1.0s per mutation; baseline 1.0s) |
 
-A survivor is information, not a failure: it marks behaviour that no golden file, lint fixture or fee-basis check exercises.
+A survivor is information, not a failure: it marks behaviour that none of the three checks the harness runs (golden, fee-basis, lint fixtures) exercises. `npm test` also runs other tests that the harness skips.
 
 ## Survivors
 

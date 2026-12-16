@@ -68,7 +68,7 @@
   "file": "engine/src/index.ts",
   "find": "if (k <= 0) return 1;",
   "replace": "if (k < 0) return 1;",
-  "note": "No-step guard k <= 0 changed to k < 0 (expected equivalent: pow(x, 0) is 1)"
+  "note": "No-step guard k <= 0 changed to k < 0 (the result is the same, but a warning changes, so a golden notices)"
  },
  {
   "id": "escalation-simple-interest",

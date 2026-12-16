@@ -4,6 +4,8 @@
 // Applies ONE small deliberate bug at a time to a TEMP copy of engine/src/index.ts,
 // recompiles the copy, and runs the golden checks against it. A mutation is
 //   KILLED    when at least one check fails (the suite noticed the bug),
+//   TIMEOUT   when a check or the compile timed out or could not be spawned (null
+//             exit status) and no other check failed; not counted as killed, not in the score,
 //   SURVIVED  when every check still passes (the suite cannot see that bug),
 //   INVALID   when the `find` text does not occur exactly once, the replacement
 //             is a no-op, or the mutated source does not compile.
@@ -14,12 +16,12 @@
 //   node tools/mutation/run-mutations.mjs --limit 5       run the first 5
 //   node tools/mutation/run-mutations.mjs --report reports/mutation-harness.md
 //   node tools/mutation/run-mutations.mjs --strict         exit 1 if anything survived
-//   node tools/mutation/run-mutations.mjs --check          only verify every `find` is unique
+//   node tools/mutation/run-mutations.mjs --check          only verify every `find` is a unique, non-empty text that differs from `replace`
 //
 // Exit code is 0 unless --strict is given and a mutation survived (or the
 // unmutated baseline fails, which is always an error).
 
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, rmSync, symlinkSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,6 +57,7 @@ if (only) {
 if (limit != null) selected = selected.slice(0, limit);
 
 // ---- helpers ---------------------------------------------------------------
+const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const count = (text, needle) => { let n = 0, i = 0; while ((i = text.indexOf(needle, i)) !== -1) { n++; i += needle.length; } return n; };
 const sources = new Map();
 const sourceOf = (rel) => {
@@ -79,8 +82,16 @@ if (checkOnly) {
 
 // ---- temp copy -------------------------------------------------------------
 const work = mkdtempSync(join(tmpdir(), "ore-mutation-"));
-const cleanup = () => { if (!keep) { try { rmSync(work, { recursive: true, force: true }); } catch { /* ignore */ } } };
+let cleaned = false;
+const cleanup = () => {
+  if (keep || cleaned) return;
+  cleaned = true;
+  // Unlink the node_modules junction first so the shared install is never followed or deleted.
+  try { unlinkSync(join(work, "node_modules")); } catch { /* not created yet, or already gone */ }
+  try { rmSync(work, { recursive: true, force: true }); } catch { /* ignore */ }
+};
 process.on("exit", cleanup);
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { cleanup(); process.exit(sig === "SIGINT" ? 130 : 143); });
 mkdirSync(join(work, "spec"), { recursive: true });
 cpSync(join(repo, "engine", "src"), join(work, "engine", "src"), { recursive: true });
 cpSync(join(repo, "engine", "golden"), join(work, "engine", "golden"), { recursive: true });
@@ -102,23 +113,27 @@ const CHECKS = [
 
 function build() {
   const r = spawnSync(process.execPath, [tsc, "-p", "engine"], { cwd: work, encoding: "utf8", timeout: 180000 });
-  return { ok: r.status === 0, out: (r.stdout || "") + (r.stderr || "") };
+  return { ok: r.status === 0, timedOut: r.status === null, out: (r.stdout || "") + (r.stderr || "") };
 }
 
 function runChecks() {
   const failed = [];
+  const timedOut = [];
   let detail = "";
   for (const c of CHECKS) {
     const r = spawnSync(process.execPath, c.args, { cwd: work, encoding: "utf8", timeout: 120000 });
-    if (r.status !== 0) {
-      failed.push(c.name + (r.error && r.error.code === "ETIMEDOUT" ? " (timeout)" : ""));
+    if (r.status === null) {
+      // timeout or spawn failure: no verdict from this check
+      timedOut.push(c.name + (r.error && r.error.code ? ` (${r.error.code})` : ""));
+    } else if (r.status !== 0) {
+      failed.push(c.name);
       if (!detail) {
         const line = ((r.stdout || "") + (r.stderr || "")).split(/\r?\n/).find((l) => /FAIL|Error|mismatch/i.test(l));
         detail = (line || "").trim().slice(0, 140);
       }
     }
   }
-  return { failed, detail };
+  return { failed, timedOut, detail };
 }
 
 // ---- baseline --------------------------------------------------------------
@@ -128,7 +143,7 @@ const b = build();
 if (!b.ok) { console.error("baseline does not compile:\n" + b.out); process.exit(2); }
 const base = runChecks();
 const baseSecs = (Date.now() - t0) / 1000;
-if (base.failed.length) { console.error(`baseline FAILS (${base.failed.join(", ")}); fix the tree before mutating.`); process.exit(2); }
+if (base.failed.length || base.timedOut.length) { console.error(`baseline FAILS (${base.failed.concat(base.timedOut).join(", ")}); fix the tree before mutating.`); process.exit(2); }
 console.log(`baseline ok (${baseSecs.toFixed(1)}s). running ${selected.length} mutation(s) sequentially in ${work}`);
 
 // ---- run -------------------------------------------------------------------
@@ -142,12 +157,16 @@ for (const m of selected) {
   } else {
     writeFileSync(srcFile, pristine.replace(m.find, () => m.replace));
     const bd = build();
-    if (!bd.ok) {
+    if (bd.timedOut) {
+      status = "TIMEOUT"; detail = "compile timed out or could not start";
+    } else if (!bd.ok) {
       status = "INVALID"; detail = "does not compile: " + (bd.out.split(/\r?\n/)[0] || "").slice(0, 120);
     } else {
       const r = runChecks();
       killedBy = r.failed; detail = r.detail;
-      status = r.failed.length ? "KILLED" : "SURVIVED";
+      if (r.failed.length) status = "KILLED";
+      else if (r.timedOut.length) { status = "TIMEOUT"; detail = "no verdict: " + r.timedOut.join(", "); }
+      else status = "SURVIVED";
     }
   }
   const secs = (Date.now() - started) / 1000;
@@ -157,10 +176,10 @@ for (const m of selected) {
 writeFileSync(srcFile, pristine);
 
 const n = (s) => results.filter((r) => r.status === s).length;
-const killed = n("KILLED"), survived = n("SURVIVED"), invalidN = n("INVALID");
+const killed = n("KILLED"), survived = n("SURVIVED"), invalidN = n("INVALID"), timeoutN = n("TIMEOUT");
 const valid = killed + survived;
 const total = results.reduce((a, r) => a + r.secs, 0);
-console.log(`\nkilled ${killed}, survived ${survived}, invalid ${invalidN} (of ${results.length}); ` +
+console.log(`\nkilled ${killed}, survived ${survived}, invalid ${invalidN}, timeout ${timeoutN} (of ${results.length}); ` +
   `score ${valid ? ((100 * killed) / valid).toFixed(1) : "n/a"}%; ${total.toFixed(0)}s total, ${(results.length ? total / results.length : 0).toFixed(1)}s per mutation`);
 
 // ---- report ----------------------------------------------------------------
@@ -172,12 +191,12 @@ if (reportPath) {
   const src = pristine;
   const md = [];
   md.push("# Mutation harness report", "");
-  md.push(`Run: ${new Date().toISOString().slice(0, 10)}, ${results.length} mutation(s), sequential, golden checks only (golden, golden:fee-basis, lint:fixtures).`, "");
+  md.push(`Run: ${localDate()}, ${results.length} mutation(s), sequential, golden checks only (golden, golden:fee-basis, lint:fixtures).`, "");
   md.push("| | count |", "|---|---|");
-  md.push(`| Killed (a check failed) | ${killed} |`, `| Survived (every check still passed) | ${survived} |`, `| Invalid (not applicable) | ${invalidN} |`);
+  md.push(`| Killed (a check failed) | ${killed} |`, `| Survived (every check still passed) | ${survived} |`, `| Invalid (not applicable) | ${invalidN} |`, `| Timeout (no verdict, excluded from the score) | ${timeoutN} |`);
   md.push(`| Mutation score (killed / valid) | ${valid ? ((100 * killed) / valid).toFixed(1) : "n/a"}% |`);
   md.push(`| Total time | ${total.toFixed(0)}s (${(results.length ? total / results.length : 0).toFixed(1)}s per mutation; baseline ${baseSecs.toFixed(1)}s) |`, "");
-  md.push("A survivor is information, not a failure: it marks behaviour that no golden file, lint fixture or fee-basis check exercises.", "");
+  md.push("A survivor is information, not a failure: it marks behaviour that none of the three checks the harness runs (golden, fee-basis, lint fixtures) exercises. `npm test` also runs other tests that the harness skips.", "");
   const surv = results.filter((r) => r.status === "SURVIVED");
   md.push("## Survivors", "");
   if (!surv.length) md.push("None.", "");
@@ -194,6 +213,12 @@ if (reportPath) {
     for (const r of bad) md.push(`- ${r.id}: ${r.detail}`);
     md.push("");
   }
+  const to = results.filter((r) => r.status === "TIMEOUT");
+  if (to.length) {
+    md.push("## Timeout (no verdict)", "");
+    for (const r of to) md.push(`- ${r.id}: ${r.detail}`);
+    md.push("");
+  }
   md.push("## Killed", "", "| id | location | caught by | time |", "|---|---|---|---|");
   for (const r of results.filter((x) => x.status === "KILLED")) {
     md.push(`| ${r.id} | engine/src/index.ts:${lines(src, r.find)} | ${r.killedBy.join(", ")} | ${r.secs.toFixed(1)}s |`);
@@ -205,4 +230,4 @@ if (reportPath) {
   console.log(`report written to ${out}`);
 }
 
-process.exit(strict && (survived > 0 || invalidN > 0) ? 1 : 0);
+process.exit(strict && (survived > 0 || invalidN > 0 || timeoutN > 0) ? 1 : 0);
