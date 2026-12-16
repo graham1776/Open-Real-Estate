@@ -31,4 +31,6 @@ python -m unittest discover -s python/tests   # goldens and lint fixtures
 node python/tests/differential.mjs            # both engines on varied inputs
 ```
 
-An engine change in TypeScript changes `engine.py` too.
+The TypeScript engine is the reference. Proposed, not yet settled: an engine
+change also updates `engine.py` in the same pull request (see
+`docs/design/python-port.md`, "For the maintainer").

@@ -40,12 +40,33 @@ def div(a, b):
     return INF if a > 0 else -INF
 
 
+def _is_odd_integer(x):
+    return math.isfinite(x) and x == math.floor(x) and abs(x) < 2 ** 53 and int(x) % 2 == 1
+
+
 def power(base, exponent):
-    """Math.pow, returning Infinity where Python would raise."""
+    """Math.pow. Python raises or returns exact ints or complex numbers where JS
+    returns a double (Infinity, NaN, a rounded value), so this works on doubles
+    and maps each exception to the value JS gives."""
     try:
-        return base ** exponent
-    except (OverflowError, ZeroDivisionError):
-        return INF
+        b = float(base)
+    except OverflowError:  # an int beyond the double range
+        b = INF if base > 0 else -INF
+    e = float(exponent)
+    if e == 0:
+        return 1.0
+    if e != e:
+        return NAN
+    if abs(b) == 1 and math.isinf(e):
+        return NAN  # C gives 1; JS gives NaN
+    try:
+        return math.pow(b, e)
+    except OverflowError:
+        return -INF if b < 0 and _is_odd_integer(e) else INF
+    except ValueError:
+        if b == 0:  # zero to a negative power
+            return -INF if math.copysign(1.0, b) < 0 and _is_odd_integer(e) else INF
+        return NAN  # negative base, fractional exponent
 
 
 def js_number(x):

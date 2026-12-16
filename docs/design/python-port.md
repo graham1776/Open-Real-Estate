@@ -95,6 +95,26 @@ as `spec/validation.md` already says.
 Target: no never-executed block in the TypeScript calculation code that a
 schema-valid file can reach.
 
+### Known divergences
+
+Places where the port is not bit-identical to JavaScript by construction, found in
+review. None is reachable from the examples or the branch fixtures.
+
+- **Integers above 2^53.** JavaScript holds every number as a double; Python ints
+  stay exact. A schema-valid file with an integer that large can differ in its low
+  digits. (`power` is the exception: it converts to doubles first.)
+- **String sort order.** `sorted()` orders by code point, JavaScript by UTF-16 code
+  unit. They differ only for characters outside the Basic Multilingual Plane.
+- **Lone surrogates.** `to_json` raises on a lone surrogate in a string, where
+  `JSON.stringify` escapes it.
+- **`frames.py`.** The optional pandas helpers are not run in CI.
+- **`Math.pow`.** Python's `math.pow` and V8's pow are both libm-quality but not
+  guaranteed identical. Parity was checked on Windows (Node 26, Python 3.14) only;
+  Linux with Node 20 is first checked by CI. `power` maps every case where Python
+  raises (overflow, zero to a negative power, negative base with a fractional
+  exponent) to the double JavaScript returns, pinned by a unit test and the
+  `negative-appreciation` branch fixture.
+
 ### CI
 
 A second job in `test.yml`: set up Python 3.10 and the newest release, install the
