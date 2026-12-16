@@ -11,7 +11,7 @@
 //   claim     what the warning text says, in a few words, and which outputs it concerns
 //   sections  top-level engine output sections compared (omit: every numeric output)
 //   triggerText  one-line description for the report table
-//   allow     { reason, issue, checks? } for a known untruthful warning (see send/issue-*.md)
+//   allow     { reason, issue, checks }  (checks required) for a known untruthful warning (plain description of the known behaviour)
 //   kind      "portfolio" for computePortfolio cases (trigger() returns the entries)
 
 const get = (d, path) => path.split(".").reduce((x, k) => x?.[k], d);
@@ -114,7 +114,10 @@ export const CASES = [
     triggerText: "taxReassessment without effectiveTaxRatePercent",
     trigger: (d) => { delete d.valuation.taxReassessment.effectiveTaxRatePercent; },
     clean: (d) => { d.valuation.taxReassessment.effectiveTaxRatePercent = 0.9; },
-    equiv: (d) => { d.valuation.taxReassessment.effectiveTaxRatePercent = (1290000 / 112000000) * 100; },
+    equiv: (d, orig) => {
+      const taxes = orig.expenses.items.find((e) => e.category === "real_estate_taxes").amount;
+      d.valuation.taxReassessment.effectiveTaxRatePercent = (taxes / orig.valuation.purchasePrice) * 100;
+    },
     expect: "moves", claim: "rate derived as current taxes / purchase price: DCF, direct cap, year-1 NOI",
   },
   {
@@ -165,19 +168,21 @@ export const CASES = [
     code: "expense_cap_applied", base: "multi-tenant-infill",
     triggerText: "NNN lease with a 2% cumulative cap (shipped example); cap binds",
     clean: (d) => { delete lease(d, "L-300").reimbursement.expenseCap; },
-    expect: "moves", claim: "cap applied to recoverable controllable expenses: recoveries and NOI",
-    sections: ["noiBridgeYear1", "noi", "dcf"],
+    expect: "moves", claim: "cap applied to recoverable controllable expenses: recoveries from year 2 and the DCF move (year-1 recoveries and NOI are unchanged: the cap compounds from year 2)",
+    sections: ["cashFlows", "dcf"],
+    movesPaths: ["cashFlows.annual[1].expenseRecoveries", "cashFlows.annual[2].expenseRecoveries", "dcf.pvOperating"],
+    samePaths: ["cashFlows.annual[0].expenseRecoveries", "cashFlows.annual[0].noi"],
   },
   {
     code: "expense_cap_applied", id: "cap-not-binding", base: "multi-tenant-infill",
     triggerText: "NNN lease with a 50% cap that never binds",
     trigger: (d) => { lease(d, "L-300").reimbursement.expenseCap.capPercent = 50; },
     clean: (d) => { delete lease(d, "L-300").reimbursement.expenseCap; },
-    expect: "moves", claim: "cap applied to recoverable controllable expenses: recoveries and NOI",
-    sections: ["noiBridgeYear1", "noi", "dcf"],
+    expect: "moves", claim: "cap applied to recoverable controllable expenses: recoveries from year 2 and the DCF move (year-1 recoveries and NOI are unchanged: the cap compounds from year 2)",
+    sections: ["cashFlows", "dcf"],
     allow: {
       reason: "text says the cap was applied; it fires whenever a cap is stated, even when it never reduces a recovery",
-      issue: "send/issue-cap-warning-when-not-binding.md",
+      issue: "known engine behaviour; to be filed upstream",
       checks: ["numbers move (a) vs (b)"],
     },
   },
@@ -214,7 +219,7 @@ export const CASES = [
     sections: ["directCap"],
     allow: {
       reason: "warning fires for every noiBasis but the add-back is only done for year1; on other bases the exclusion is silently ignored",
-      issue: "send/issue-exclusions-warning-ignored-basis.md",
+      issue: "known engine behaviour; to be filed upstream",
       checks: ["numbers move (a) vs (b)"],
     },
   },

@@ -70,10 +70,15 @@ npm run warning-pairs           # part of npm test
 node engine/golden/warnings/run-warning-pairs.mjs --table
 ```
 
-A new `warnings.add("code", ...)` in `engine/src/index.ts` fails the run until it has a case
-in `golden/warnings/cases.mjs` (or an entry in `UNPAIRED` with the reason). A known
-untruthful warning is listed under `allow` with the reason and its issue; the run
-fails when an allowed failure starts passing, so the entry cannot go stale.
+The runner scans `engine/src/index.ts` for every `.add(` call on a Warnings-typed
+receiver (any receiver name, including aliases of one). Each call must pass a plain string
+literal code (single, double or backtick quotes; letters, digits, underscore) or be an
+explicit entry in the runner's `DYNAMIC_SITES` list; any other form fails the run. A new
+literal code fails the run until it has a case in `golden/warnings/cases.mjs` (or an entry
+in `UNPAIRED` with the reason). The scanner is self-tested on every run. A known untruthful
+warning is listed under `allow` with the reason and the specific checks it excuses (`checks`
+is required); the run fails when an allowed failure starts passing, so the entry cannot go
+stale.
 
 Planned package: `@ore-format/engine`. Layout: `src/` TypeScript sources,
 `dist/` committed build output (so the zero-build demo and static hosting

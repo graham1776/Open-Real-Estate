@@ -16,15 +16,20 @@
 //                        named outputs must equal those of the file where the simplified
 //                        thing is stated plainly;
 //        expect "none"   the text makes no numeric claim (a disclosure); only 1 is asserted.
+//      A case may also list movesPaths / samePaths: exact output paths that must move or
+//      must stay equal, so a claim about one figure is checked on that figure.
 //   3. optionally an "equiv" file that states the engine's default explicitly: its outputs
 //      must equal (a), proving the default the text names is the one actually used.
 // A case that fails on purpose carries an `allow` entry (reason + issue file) and is reported
 // as ALLOWED; if an allowed failure starts passing, the runner fails so the entry is removed.
-// The runner also scans engine/src/index.ts for warning codes and fails if any code has
-// neither a case nor an UNPAIRED entry, so a new warning cannot ship unpaired.
+// The runner also scans engine/src/index.ts for every `.add(` call on a Warnings-typed
+// receiver (any receiver name, including aliases). Each call must pass a plain string
+// literal code ('x', "x" or `x`, letters, digits, underscore) or be an explicit entry in
+// DYNAMIC_SITES; anything else fails the run. Every literal code must have a case or an
+// UNPAIRED entry, so a new warning cannot ship unpaired. The scanner is self-tested first.
 // Outputs compared are the numeric fields of the engine output (warnings excluded).
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -39,7 +44,6 @@ const showTable = process.argv.includes("--table");
 // ---- schema validity: every fixture must be a valid .ore file
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
-import { readdirSync } from "node:fs";
 const schemaDir = join(root, "spec", "schema");
 for (const f of readdirSync(schemaDir).filter((f) => f.endsWith(".schema.json"))) {
   ajv.addSchema(JSON.parse(readFileSync(join(schemaDir, f), "utf8")));
@@ -136,6 +140,8 @@ for (const c of CASES) {
   const moved = d.length > 0;
   if (c.expect === "moves") checks.push({ name: "numbers move (a) vs (b)", ok: moved, detail: moved ? "" : `claim: ${c.claim}; nothing moved in ${c.sections?.join(",") ?? "all outputs"}` });
   else if (c.expect === "same") checks.push({ name: "numbers equal (a) vs (b)", ok: !moved, detail: `claim: ${c.claim}; moved: ${d.slice(0, 3).join(" | ")}` });
+  for (const pth of c.movesPaths ?? []) checks.push({ name: `moves: ${pth}`, ok: d.some((x) => x.startsWith(pth + ":")), detail: `claim: ${c.claim}; ${pth} did not move` });
+  for (const pth of c.samePaths ?? []) checks.push({ name: `unchanged: ${pth}`, ok: fa.has(pth) && !d.some((x) => x.startsWith(pth + ":")), detail: `claim: ${c.claim}; ${pth} moved or is missing` });
   if (eq) {
     const oe = run(kind, eq);
     const de = differences(fa, fingerprint(oe, c.sections));
@@ -163,9 +169,94 @@ for (const c of CASES) {
   rows.push({ code: c.code, id: (c.id ?? c.base ?? "portfolio") + (c.lintInvalid ? ` (lint error ${c.lintInvalid} in the fixture)` : ""), trigger: c.triggerText, expect: c.expect, moved: c.expect === "none" ? "n/a" : moved ? "yes" : "no", truthful: status === "PASS" ? "y" : status === "ALLOWED" ? "n (allow-listed)" : "n" });
 }
 
-// ---- coverage: every code in the engine source has a case or an UNPAIRED reason
+// ---- coverage: every warning code in the engine source has a case or an UNPAIRED reason
+// A `.add(` whose first argument is not a plain literal code is allowed only here.
+const DYNAMIC_SITES = {
+  "w.code": "portfolio re-emits each deal's own warning under a label; those codes are paired individually",
+};
+
+// Scan source text for `.add(` calls on Warnings-typed receivers.
+// Receivers: names declared `: Warnings`, assigned `new Warnings(`, or aliased from one.
+// Returns { codes: Set<string>, dynamic: string[], unrecognised: string[], sites: number }.
+function scanWarningSites(text) {
+  const receivers = new Set();
+  for (const m of text.matchAll(/([A-Za-z_$][\w$]*)\??\s*:\s*Warnings\b/g)) receivers.add(m[1]);
+  for (const m of text.matchAll(/([A-Za-z_$][\w$]*)\s*=\s*new\s+Warnings\s*\(/g)) receivers.add(m[1]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const m of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:[\w$]+\.)*([A-Za-z_$][\w$]*)\s*[;\n]/g)) {
+      if (receivers.has(m[2]) && !receivers.has(m[1])) { receivers.add(m[1]); grew = true; }
+    }
+  }
+  const out = { codes: new Set(), dynamic: [], unrecognised: [], sites: 0 };
+  for (const m of text.matchAll(/(.)\.add\(/g)) {
+    const before = text.slice(0, m.index + 1);
+    const rm = /([A-Za-z_$][\w$]*)$/.exec(before);
+    if (!rm) { // receiver is a call result, index or similar: cannot be classified
+      if (/[)\]]$/.test(before)) out.unrecognised.push(`non-identifier receiver before .add( near: ${text.slice(Math.max(0, m.index - 20), m.index + 30).replace(/\s+/g, " ")}`);
+      continue;
+    }
+    if (!receivers.has(rm[1])) continue;
+    out.sites++;
+    const rest = text.slice(m.index + m[0].length);
+    const lit = /^\s*(["'`])([A-Za-z0-9_]+)\1\s*[,)]/.exec(rest);
+    if (lit) { out.codes.add(lit[2]); continue; }
+    const arg = /^\s*([^,)]*?)\s*[,)]/.exec(rest)?.[1] ?? rest.slice(0, 30);
+    if (arg in DYNAMIC_SITES) out.dynamic.push(arg);
+    else out.unrecognised.push(`${rm[1]}.add(${arg}...`);
+  }
+  return out;
+}
+
+function selfTestScanner() {
+  const problems = [];
+  const want = (name, ok) => { if (!ok) problems.push(name); };
+  const sample = [
+    "class W { add(c: string) {} }",
+    "function f(warnings: Warnings, ctx: Ctx) {",
+    '  warnings.add("dq_code", "m");',
+    "  warnings.add('sq_code', 'm');",
+    "  warnings.add(`bt_code`, 'm');",
+    '  warnings.add("Up_Code2", "m");',
+    "  const alias = warnings;",
+    '  alias.add("via_alias", "m");',
+    '  ctx.w2.add("not_a_warning_receiver");',
+    "  const other: Warnings = new Warnings();",
+    '  other.add("renamed_receiver", "m");',
+    "  warnings.add(codeVar, 'm');",
+    "  warnings.add(`pre_${x}`, 'm');",
+    '  warnings.add("a" + b, "m");',
+    "  warnings.add(w.code, 'm');",
+    "  getWarnings().add('call_receiver', 'm');",
+    "  seen.add('ignored_set');",
+    "}",
+  ].join("\n");
+  const r = scanWarningSites(sample);
+  for (const c of ["dq_code", "sq_code", "bt_code", "Up_Code2", "via_alias", "renamed_receiver"]) want(`captures ${c}`, r.codes.has(c));
+  want("ignores unrelated receivers", !r.codes.has("not_a_warning_receiver") && !r.codes.has("ignored_set"));
+  want("flags a variable code", r.unrecognised.some((u) => u.includes("codeVar")));
+  want("flags a templated code", r.unrecognised.some((u) => u.includes("pre_${x}")));
+  want("flags a concatenated code", r.unrecognised.some((u) => u.includes('"a" + b')));
+  want("flags a call-result receiver", r.unrecognised.some((u) => u.includes("non-identifier receiver")));
+  want("reports the allow-listed dynamic site", r.dynamic.includes("w.code") && !r.unrecognised.some((u) => u.includes("w.code")));
+  want("counts every Warnings site", r.sites === 10);
+  return problems;
+}
+
+const selfProblems = selfTestScanner();
+for (const p of selfProblems) fail(`scanner self-test: ${p}`);
+
+// Allow-list entries must name the checks they excuse, so a new failure cannot hide behind them.
+for (const c of CASES) {
+  if (c.allow && !(Array.isArray(c.allow.checks) && c.allow.checks.length)) fail(`${c.code} [${c.id ?? c.base ?? "portfolio"}]: allow entry must list the checks it excuses (allow.checks)`);
+}
+
 const src = readFileSync(join(root, "engine", "src", "index.ts"), "utf8");
-const found = new Set([...src.matchAll(/arnings\.add\(\s*"([a-z_]+)"/g)].map((m) => m[1]));
+const scan = scanWarningSites(src);
+for (const u of scan.unrecognised) fail(`unrecognised warnings .add( form (use a plain literal code or add it to DYNAMIC_SITES): ${u}`);
+for (const d of Object.keys(DYNAMIC_SITES)) if (!scan.dynamic.includes(d)) fail(`DYNAMIC_SITES lists "${d}" but no such call remains in the engine`);
+const found = scan.codes;
+if (!found.size) fail("coverage scan found no warning codes at all; the scanner is broken");
 const covered = new Set(CASES.map((c) => c.code));
 for (const code of found) {
   if (!covered.has(code) && !(code in UNPAIRED)) fail(`warning code "${code}" is emitted by the engine but has no pairing case and no UNPAIRED reason`);
