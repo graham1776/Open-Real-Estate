@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .jscompat import get, js_keys, to_json, truthy
+from .jscompat import get, js_keys, js_string, to_json, truthy
 
 _RENEWAL_ONLY_FIELDS = ("renewalTermMonths", "renewalCount", "rentBasis", "fixedRent", "percentOfMarket")
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -69,8 +69,8 @@ def lint(deal):
     version = d.get("formatVersion")
     if not truthy(version):
         problems.append(_issue("error", "missing", "formatVersion is required.", "/formatVersion"))
-    elif not _VERSION.fullmatch(str(version)):
-        problems.append(_issue("error", "version", f"formatVersion {version} is not 0.1.x.", "/formatVersion"))
+    elif not _VERSION.fullmatch(js_string(version)):
+        problems.append(_issue("error", "version", f"formatVersion {js_string(version)} is not 0.1.x.", "/formatVersion"))
     if not truthy(d.get("property")):
         problems.append(_issue("error", "missing", "property module is required.", "/property"))
     elif not truthy(get(get(d["property"], "physical"), "buildingSF")):
@@ -90,8 +90,10 @@ def lint(deal):
         if not truthy(get(rent_roll, "asOfDate")):
             problems.append(_issue("error", "missing", "rentRoll.asOfDate is required.", "/rentRoll/asOfDate"))
         for i, lease in enumerate(_list(get(rent_roll, "leases"))):
-            if not isinstance(lease, dict):
+            if not isinstance(lease, (dict, list)):
                 continue
+            if isinstance(lease, list):  # TS: an array is an object with no fields
+                lease = {}
             for f in _LEASE_REQUIRED:
                 if lease.get(f) is None:
                     problems.append(_issue("error", "missing", f"leases[{i}] missing {f}.", _pointer("rentRoll", "leases", i, f)))
@@ -154,11 +156,13 @@ def lint(deal):
 def _option_issues(i, options):
     out = []
     for j, opt in enumerate(_list(options)):
-        if not isinstance(opt, dict):
+        if not isinstance(opt, (dict, list)):
             continue
+        if isinstance(opt, list):  # TS: an array is an object with no fields
+            opt = {}
         base = ("rentRoll", "leases", i, "options", j)
         kind = opt.get("type")
-        shown = "missing" if kind is None else kind
+        shown = "missing" if kind is None else js_string(kind)
         if kind != "renewal":
             for field in _RENEWAL_ONLY_FIELDS:
                 if opt.get(field) is not None:
@@ -249,8 +253,10 @@ def _unused_profile_issues(d, profiles):
     used = set()
     rent_roll = d.get("rentRoll")
     for space in _list(get(rent_roll, "leases")) + _list(get(rent_roll, "vacantSuites")):
-        if not isinstance(space, dict):
+        if not isinstance(space, (dict, list)):
             continue
+        if isinstance(space, list):  # TS: an array is an object with no fields
+            space = {}
         space_type = space.get("spaceType")
         if isinstance(space_type, str):
             if space_type in profiles:
