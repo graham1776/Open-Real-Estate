@@ -42,7 +42,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: npm ci
-      - run: pip install ./python
+      # the pandas and validate extras: frames and schema validation are tested too
+      - run: pip install "./python[all]"
       # the Python engine reproduces every golden output, text for text
       - run: python -m unittest discover -s python/tests
       # both engines on seeded variations of the examples
