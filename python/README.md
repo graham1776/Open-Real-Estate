@@ -190,8 +190,16 @@ first, and `npm run build` after any engine change):
 pip install -e "./python[all]"
 python -m unittest discover -s python/tests               # goldens, lint fixtures, API, CLI, frames
 npm ci && npm run build
-node python/tests/differential.mjs --cases 600 --seed 1   # both engines on seeded variations
+npm run parity                                            # both engines: every .ore file, then 600 seeded variations
 ```
+
+`npm run parity` compares the two engines strictly (identical output text and
+lint results, no tolerance), first on every schema-valid `.ore` file under
+`examples/`, `excel/fixtures/` and `engine/golden/` and on two portfolios, then
+on the seeded variations. `compute_all` expects schema-valid input; invalid
+input raises `OreInputError` and is outside the parity run, which skips files
+the schema rejects. Known port gaps go in `python/tests/known_differences.json`
+(empty today); they are counted apart from matches.
 
 Without pandas or jsonschema installed, their tests are skipped, not failed.
 `spec/schema/*.json` is copied into `python/src/ore_format/schema/` so the
