@@ -96,8 +96,8 @@ function cannot be left unported. Where one differs, the table says how.
 | `computeAll`, `computePortfolio` | `compute_all`, `compute_portfolio` |
 | `lint` and its helpers | `lint.py`: `lint`, `_pointer`, `_issue`, `_enum_issues`, `_rollover_profile_issues`, `_unused_profile_issues`, `_space_type_issue`, `_snake_case` |
 
-**Python-only helpers** in `engine.py` (11), each a small repeated pattern in the
-TypeScript made into a function:
+**Python-only helpers** in `engine.py` (the first eleven below stand in for a repeated
+pattern in the TypeScript; the last five exist only in Python):
 
 | Helper | Stands for |
 |---|---|
@@ -112,6 +112,11 @@ TypeScript made into a function:
 | `_hold_months` | the inline `holdPeriodMonths ?? holdPeriodYears * 12` |
 | `_terminal_noi` | the inline terminal-NOI basis switch in `computeDCF` |
 | `_total` | a left-to-right total used by returns |
+| `_profile_path`, `_whole_months` | build a JSON path; refuse a fractional month count (see Known divergences) |
+| `_horizon_for` | the monthly model length: hold plus 36 months, at least 48 (one place for a rule TypeScript repeats) |
+| `_is_number`, `_check_deal` | the input checks that raise `OreInputError` |
+
+`lint.py` also has a small `_list` helper, and `engine.py` has the `Warnings` and `_Ctx` classes.
 
 **The lint split.** The TypeScript `lint` is one long function with its option and
 rent-step checks inline. `lint.py` moves those into `_option_issues` and
@@ -202,7 +207,9 @@ reachable from the examples or the branch fixtures.
   `leaseId` or `leasedSF`, a portfolio entry without a label, a deal that is not an
   object), instead of a bare `KeyError`. A rent unit outside the enum still differs:
   the reference carries `NaN` through the model and prints `null`; the port does not
-  mirror that. Valid input stays text-exact.
+  mirror that. Not every invalid shape is covered: a fractional value in a field the
+  schema types as an integer (for example `renewalTermMonths`, `holdPeriodMonths`) can
+  still raise a plain `TypeError`. Valid input stays text-exact.
 - **Integers above 2^53.** JavaScript holds every number as a double; the port now
   converts a computed integer of that size to a float before printing, so the text
   is JavaScript's shortest form, not Python's exact digits. (Fixed in the rework;
@@ -242,12 +249,12 @@ machine, the ratio is the claim):
 
 | Input | Python | Node |
 |---|---|---|
-| `examples/estate-mark-to-market.ore`, the largest example (mean of five warm runs) | 0.05 s | 0.014 s |
-| 100 / 200 / 300 leases, one call each (the multi-tenant example's first lease repeated, 200 SF each, expiries spread over six years) | 0.12 / 0.22 / 0.32 s | 0.04 / 0.07 / 0.09 s |
+| `examples/estate-mark-to-market.ore`, the largest example (mean of five warm runs) | 0.05 to 0.08 s | 0.014 to 0.022 s |
+| 100 / 200 / 300 leases, one call each (the multi-tenant example's first lease repeated, 200 SF each, expiries spread over six years) | 0.12 to 0.17 / 0.22 to 0.33 / 0.32 to 0.49 s | 0.04 to 0.05 / 0.07 to 0.10 / 0.09 to 0.15 s |
 
-The review measured the same shape on its own synthetic files (0.31 / 0.44 / 0.90 s
-against 0.06 / 0.11 / 0.23 s for 100 / 200 / 300 leases, and 0.086 s against 0.032 s
-for the largest example on a cold first call). Caching pure results such as
+Two measurement passes, one on a quiet machine and one on a loaded one, give the
+ranges above. The ratio, about 3 to 4 times slower than Node, was steady, and the
+Python output text was identical in every run. Caching pure results such as
 `expenses_at` is allowed. Vectorising is not, unless the output text stays identical.
 
 ## Not in this change
