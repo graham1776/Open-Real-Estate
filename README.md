@@ -114,6 +114,7 @@ JSON; tools that refuse unknown extensions can use `.ore.json`.
 | Format reference | [`reference.html`](https://graham1776.github.io/Open-Real-Estate/reference.html), [`llms.txt`](llms.txt) | Published; generated from the spec (`npm run llms`) |
 | Validator CLI | [`validator/`](validator/) | Working: `init` / `validate` / `summarize` / `compute` / `tape` / `excel` (`npm run cli -- validate examples`) |
 | Excel workbook | [`excel/`](excel/) | Working: reader sheets + engine in native formulas; matches the engine on every example and stress fixture (`npm run excel:test`); Import button in the `.xlsm` |
+| Python port | [`python/`](python/) | Same outputs as the TypeScript engine, text for text; compared against it in CI (design: [`docs/design/python-port.md`](docs/design/python-port.md)) |
 | Documentation site | [`docs/`](docs/) | Decision and design notes; site not started |
 
 ## Why the math is open too
