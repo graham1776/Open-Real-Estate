@@ -1,8 +1,19 @@
 #!/usr/bin/env node
-// Runs the TypeScript and Python engines on seeded variations of every example
-// and branch file, and requires the same output text and the same lint results.
+// Cross-engine parity. Runs the TypeScript and Python engines on
+//   (a) every valid .ore file under examples/, excel/fixtures/ and engine/golden/
+//       (invalid fixtures are skipped), plus two portfolios: the examples, and the
+//       fixtures with the golden branch files; then
+//   (b) seeded variations of the examples and branch files.
 //
 //   node python/tests/differential.mjs [--cases 600] [--seed 1] [--keep DIR]
+//   npm run parity -- [--cases 600] [--seed 1]
+//
+// Strict: a case passes only when the Python output text is identical to the
+// reference text and the lint results (code, severity, path and message) are
+// identical. There is no numeric tolerance. A mismatch prints the case, the JSON
+// path and both values. A case listed in python/tests/known_differences.json
+// ([{ "case": "<label printed on a MISMATCH line>", "cause": "<named port gap>" }],
+// empty today) is still compared, but is counted apart and never in the match figure.
 //
 // Only schema-valid variations are compared. A variation the reference engine
 // throws on is skipped, since there is no output to match. The generator edits the
@@ -19,7 +30,7 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { computeAll, lint } from "../../engine/dist/index.js";
+import { computeAll, computePortfolio, lint } from "../../engine/dist/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
@@ -46,6 +57,17 @@ const schemaDir = join(root, "spec", "schema");
 for (const f of readdirSync(schemaDir)) ajv.addSchema(JSON.parse(readFileSync(join(schemaDir, f), "utf8")));
 const valid = ajv.getSchema("https://oreformat.org/schema/0.1.0/ore.schema.json");
 
+const oreFiles = (dir) => readdirSync(join(root, dir), { withFileTypes: true })
+  .sort((a, b) => (a.name < b.name ? -1 : 1))
+  .flatMap((e) => e.isDirectory() ? oreFiles(`${dir}/${e.name}`)
+    : e.name.endsWith(".ore") ? [`${dir}/${e.name}`] : []);
+const allFiles = ["examples", "excel/fixtures", "engine/golden"].flatMap(oreFiles)
+  .map((label) => ({ label, deal: JSON.parse(readFileSync(join(root, label), "utf8")) }));
+const portfolioOf = (dirs) => allFiles
+  .filter((b) => dirs.some((d) => b.label.startsWith(`${d}/`)) && !b.label.includes("/invalid/") && valid(structuredClone(b.deal)))
+  .map((b) => ({ label: b.label.split("/").pop().replace(/\.ore$/, ""), deal: b.deal }));
+
+// the variations start from these files (the order fixes the stream for a seed)
 const bases = ["examples", "excel/fixtures", "engine/golden/branches"].flatMap((dir) =>
   readdirSync(join(root, dir)).filter((f) => f.endsWith(".ore")).sort()
     .map((f) => JSON.parse(readFileSync(join(root, dir, f), "utf8"))));
@@ -196,8 +218,28 @@ mutations.splice(mutations.length - 1, 0, ...structureMutations);
 const removeModule = mutations[mutations.length - 1];
 
 const cases = [];
+const run = (label, kind, input, lintIt) => {
+  const clean = JSON.parse(JSON.stringify(input));
+  let out;
+  try {
+    out = JSON.stringify(kind === "portfolio" ? computePortfolio(clean) : computeAll(clean), null, 2);
+  } catch {
+    return false; // the reference has no output to match
+  }
+  const issues = lintIt ? lint(clean).map((p) => [p.code, p.severity, p.path ?? null, p.message]) : null;
+  cases.push({ label, kind, deal: clean, out, issues });
+  return true;
+};
+let files = 0;
+for (const b of allFiles) {
+  if (valid(structuredClone(b.deal)) && run(b.label, "deal", b.deal, true)) files++;
+}
+let portfolios = 0;
+if (run("portfolio of examples/", "portfolio", portfolioOf(["examples"]), false)) portfolios++;
+if (run("portfolio of excel/fixtures/ + engine/golden/branches/", "portfolio", portfolioOf(["excel/fixtures", "engine/golden/branches"]), false)) portfolios++;
+const fixed = cases.length;
 let tried = 0;
-while (cases.length < wanted && tried < wanted * 20) {
+while (cases.length - fixed < wanted && tried < wanted * 20) {
   tried++;
   const deal = structuredClone(pick(bases));
   for (let i = int(1, 6); i > 0; i--) {
@@ -207,14 +249,7 @@ while (cases.length < wanted && tried < wanted * 20) {
   }
   const clean = JSON.parse(JSON.stringify(deal));
   if (!valid(clean)) continue;
-  let out;
-  try {
-    out = JSON.stringify(computeAll(clean), null, 2);
-  } catch {
-    continue;
-  }
-  const issues = lint(clean).map((p) => [p.code, p.severity, p.path ?? null]);
-  cases.push({ deal: clean, out, issues });
+  run(`generated #${cases.length - fixed}`, "deal", clean, true);
 }
 
 const keep = arg("--keep", null);
@@ -226,30 +261,74 @@ writeFileSync(casesPath, JSON.stringify(cases));
 const runner = `
 import json, sys
 sys.path.insert(0, sys.argv[2])
-from ore_format import compute_all, lint, to_json
+from ore_format import compute_all, compute_portfolio, lint, to_json
 cases = json.load(open(sys.argv[1], encoding="utf-8"))
-bad = []
-for n, case in enumerate(cases):
+known = {k["case"]: k for k in json.load(open(sys.argv[3], encoding="utf-8"))}
+
+def diff(a, b, path, out):
+    """a = python, b = reference; exact. Appends (path, python value, reference value)."""
+    if len(out) >= 5:
+        return
+    if isinstance(a, dict) and isinstance(b, dict):
+        if list(a) != list(b):
+            out.append((path + " (keys)", list(a), list(b)))
+            return
+        for k in a:
+            diff(a[k], b[k], f"{path}.{k}" if path else k, out)
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            out.append((path + " (length)", len(a), len(b)))
+            return
+        for n, (x, y) in enumerate(zip(a, b)):
+            diff(x, y, f"{path}[{n}]", out)
+    elif type(a) is not type(b) or a != b:
+        out.append((path, a, b))
+
+bad, matches, allowlisted = [], 0, 0
+for case in cases:
+    label = case["label"]
+    found = []
     try:
-        got = to_json(compute_all(case["deal"]))
-        issues = [[p["code"], p["severity"], p.get("path")] for p in lint(case["deal"])]
+        if case["kind"] == "portfolio":
+            got, issues = to_json(compute_portfolio(case["deal"])), None
+        else:
+            got = to_json(compute_all(case["deal"]))
+            issues = [[p["code"], p["severity"], p.get("path"), p.get("message")] for p in lint(case["deal"])]
+        if issues != case["issues"]:
+            if isinstance(issues, list) and isinstance(case["issues"], list):
+                for n in range(max(len(issues), len(case["issues"]))):
+                    x = issues[n] if n < len(issues) else None
+                    y = case["issues"][n] if n < len(case["issues"]) else None
+                    if x != y:
+                        found.append((f"lint[{n}] (code, severity, path, message)", x, y))
+                        break
+            else:
+                found.append(("lint", issues, case["issues"]))
+        if got != case["out"]:
+            before = len(found)
+            diff(json.loads(got), json.loads(case["out"]), "", found)
+            if len(found) == before:
+                found.append(("output text", "differs", "reference text (same values, different text)"))
     except Exception as error:
-        bad.append((n, f"raised {type(error).__name__}: {error}"))
-        continue
-    if got != case["out"]:
-        a, b = got.split("\\n"), case["out"].split("\\n")
-        i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-        bad.append((n, f"line {i + 1}: python {a[i:i+1]} reference {b[i:i+1]}"))
-    elif issues != case["issues"]:
-        bad.append((n, f"lint: python {issues} reference {case['issues']}"))
-for n, why in bad[:15]:
-    print(f"case {n}: {why}")
-print(f"{len(cases) - len(bad)} of {len(cases)} cases match")
+        found.append(("python raised", f"{type(error).__name__}: {error}", "no error"))
+    if not found:
+        matches += 1
+    elif label in known:
+        allowlisted += 1
+    else:
+        bad.append((label, found))
+for label, found in bad[:15]:
+    print(f"MISMATCH {label}")
+    for path, a, b in found:
+        print(f"    {path}: python {json.dumps(a)[:400]} | typescript {json.dumps(b)[:400]}")
+print(f"{matches} of {len(cases)} cases match; {allowlisted} allowlisted (known differences, not counted as matches); {len(bad)} mismatches")
 sys.exit(1 if bad else 0)
 `;
 const python = process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
-const run = spawnSync(python, ["-c", runner, casesPath, join(root, "python", "src")], { stdio: "inherit" });
+const pySrc = arg("--python-src", join(root, "python", "src")); // a copy, to test that a planted bug fails
+const result = spawnSync(python, ["-c", runner, casesPath, pySrc, join(here, "known_differences.json")], { stdio: "inherit" });
 if (!keep) rmSync(work, { recursive: true, force: true });
-console.log(`seed ${arg("--seed", 1)}, ${tried} variations tried`);
-if (cases.length < wanted) console.error(`only ${cases.length} valid cases of ${wanted} requested`);
-process.exit(run.status === 0 && cases.length === wanted ? 0 : 1);
+const generated = cases.length - fixed;
+console.log(`${files} files, ${portfolios} portfolios, ${generated} generated variations (seed ${arg("--seed", 1)}, ${tried} tried)`);
+if (generated < wanted) console.error(`only ${generated} valid generated cases of ${wanted} requested`);
+process.exit(result.status === 0 && generated === wanted ? 0 : 1);
