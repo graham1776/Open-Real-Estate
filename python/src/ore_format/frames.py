@@ -14,7 +14,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from .engine import _hold_months, build_model, compute_all
+from .engine import _horizon_for as _engine_horizon_for
+from .engine import build_model, compute_all
 from .errors import OreInputError
 from .types import Deal
 
@@ -33,11 +34,8 @@ def _pandas() -> Any:
 
 
 def _horizon_for(deal: Deal) -> int:
-    # TODO: switch to engine._horizon_for(dcf) once the engine track lands it, so
-    # the hold-period rule and the "+36 months, at least 48" horizon live in one place.
-    dcf = (deal.get("valuation") or {}).get("dcf")
-    hold = 12 if dcf is None else _hold_months(dcf)
-    return max(hold + 36, 48)
+    """Months of the monthly model for this deal (the engine's own rule)."""
+    return _engine_horizon_for((deal.get("valuation") or {}).get("dcf"))
 
 
 def annual_frame(deal: Deal) -> "pd.DataFrame":
