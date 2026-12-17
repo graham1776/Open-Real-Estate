@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import math
 
-from .jscompat import NAN, div, js_keys, js_number, js_round, power, round0, round2, truthy
+from .errors import OreInputError
+from .jscompat import NAN, div, js_floor, js_keys, js_number, js_round, power, round0, round2, truthy, utf16_key
 
 ENGINE_VERSION = "0.1.0"
 
@@ -135,8 +136,11 @@ def _empty_streams(h):
 
 
 def _add_into(dst, src, weight):
+    # Mutates dst in place. src is often a memoized entry shared through
+    # _rollover_streams, so it is only ever read here.
     for k in _STREAM_KEYS:
-        dst[k][:] = [a + weight * b for a, b in zip(dst[k], src[k])]
+        if any(src[k]):  # adding an all-zero stream changes nothing
+            dst[k][:] = [a + weight * b for a, b in zip(dst[k], src[k])]
 
 
 class _Ctx:
@@ -157,6 +161,29 @@ def _start_of(deal):
 
 def _growth_of(deal, key):
     return _obj(_obj(deal.get("marketAssumptions")).get("growth")).get(key)
+
+
+def _profile_path(ctx, profile, *field):
+    base = "marketAssumptions.leasingProfiles"
+    for key, value in _profiles_of(ctx.deal).items():
+        if value is profile:
+            base += "." + key
+            break
+    return ".".join((base,) + field)
+
+
+def _whole_months(value, ctx, profile, *field):
+    """A month count as an int. A whole float (3.0) is accepted; a fractional one
+    is not: the TypeScript engine mishandles it (it silently drops the new-tenant
+    lease, upstream issue #93), so this port refuses it and names the field."""
+    if isinstance(value, float):
+        if value != value or math.isinf(value) or value != math.floor(value):
+            raise OreInputError(
+                f"{js_number(value)} is not supported: a fractional month count is not supported (see upstream issue #93); use a whole number of months.",
+                _profile_path(ctx, profile, *field),
+            )
+        return int(value)
+    return value
 
 
 def _profiles_of(deal):
@@ -212,7 +239,7 @@ def _escalation_factor(esc, months_into_lease, ctx):
     if esc is None or esc.get("type") == "none":
         return 1
     freq = _first(esc.get("frequencyMonths"), 12)
-    k = math.floor(months_into_lease / freq)
+    k = js_floor(div(months_into_lease, freq))
     if k <= 0:
         return 1
     if esc.get("type") == "fixed_percent":
@@ -297,7 +324,8 @@ def _rollover_streams(t, sf, profile, ctx, memo):
 
     p = _first(profile.get("renewalProbabilityPercent"), 0) / 100
     term = profile["termMonths"]
-    downtime = _first(profile.get("downtimeMonths"), 0)
+    term = _whole_months(term, ctx, profile, "termMonths")
+    downtime = _whole_months(_first(profile.get("downtimeMonths"), 0), ctx, profile, "downtimeMonths")
     nnn = _is_nnn(profile)
     if _first(profile.get("reimbursementStructure"), "nnn") == "mg":
         ctx.warnings.add("market_mg_simplified", "MG leasing profile: first-calendar-year base year means near-zero recoveries early in each market lease; engine models zero recoveries for market MG leases.")
@@ -308,7 +336,8 @@ def _rollover_streams(t, sf, profile, ctx, memo):
         br = _empty_streams(h)
         rate0 = (_first(profile.get("renewalRentPercentOfMarket"), 100) / 100) * _market_rate(profile, sf, t, ctx)
         renewal = _obj(profile.get("renewal"))
-        _lease_segment(br, t, term, rate0, _first(renewal.get("freeRentMonths"), 0), nnn, sf, esc, ctx)
+        free = _whole_months(_first(renewal.get("freeRentMonths"), 0), ctx, profile, "renewal", "freeRentMonths")
+        _lease_segment(br, t, term, rate0, free, nnn, sf, esc, ctx)
         if t >= 0:  # a rollover before month 0 (lease already expired) books no cost
             br["ti"][t] += _first(renewal.get("tiPerSF"), 0) * sf
             br["lc"][t] += (_first(renewal.get("lcPercentOfRent"), 0) / 100) * _term_rent_total(rate0, esc, term, ctx)
@@ -323,7 +352,8 @@ def _rollover_streams(t, sf, profile, ctx, memo):
         s = t + downtime
         rate0 = _market_rate(profile, sf, min(s, h - 1), ctx)
         new = _obj(profile.get("newTenant"))
-        _lease_segment(bn, s, term, rate0, _first(new.get("freeRentMonths"), 0), nnn, sf, esc, ctx)
+        free = _whole_months(_first(new.get("freeRentMonths"), 0), ctx, profile, "newTenant", "freeRentMonths")
+        _lease_segment(bn, s, term, rate0, free, nnn, sf, esc, ctx)
         if 0 <= s < h:
             bn["ti"][s] += _first(new.get("tiPerSF"), 0) * sf
             bn["lc"][s] += (_first(new.get("lcPercentOfRent"), 0) / 100) * _term_rent_total(rate0, esc, term, ctx)
@@ -370,15 +400,16 @@ def _rollover_with_renewal_option(t, sf, profile, ctx, memo, ov):
         return out
     nxt = _rollover_profile_of(ctx, profile)
     p = _first(profile.get("renewalProbabilityPercent"), 0) / 100
-    term = profile["termMonths"]
-    downtime = _first(profile.get("downtimeMonths"), 0)
+    term = _whole_months(profile["termMonths"], ctx, profile, "termMonths")
+    downtime = _whole_months(_first(profile.get("downtimeMonths"), 0), ctx, profile, "downtimeMonths")
     nnn = _is_nnn(profile)
 
     if p > 0:
         br = _empty_streams(h)
         esc = None if ov["isFixed"] else profile.get("escalation")  # a fixed option holds flat
         renewal = _obj(profile.get("renewal"))
-        _lease_segment(br, t, ov["termMonths"], ov["rate0"], _first(renewal.get("freeRentMonths"), 0), nnn, sf, esc, ctx)
+        free = _whole_months(_first(renewal.get("freeRentMonths"), 0), ctx, profile, "renewal", "freeRentMonths")
+        _lease_segment(br, t, ov["termMonths"], ov["rate0"], free, nnn, sf, esc, ctx)
         if t >= 0:
             br["ti"][t] += _first(renewal.get("tiPerSF"), 0) * sf
             br["lc"][t] += (_first(renewal.get("lcPercentOfRent"), 0) / 100) * _term_rent_total(ov["rate0"], esc, ov["termMonths"], ctx)
@@ -392,7 +423,8 @@ def _rollover_with_renewal_option(t, sf, profile, ctx, memo, ov):
         rate0 = _market_rate(profile, sf, min(s, h - 1), ctx)
         new = _obj(profile.get("newTenant"))
         esc = profile.get("escalation")
-        _lease_segment(bn, s, term, rate0, _first(new.get("freeRentMonths"), 0), nnn, sf, esc, ctx)
+        free = _whole_months(_first(new.get("freeRentMonths"), 0), ctx, profile, "newTenant", "freeRentMonths")
+        _lease_segment(bn, s, term, rate0, free, nnn, sf, esc, ctx)
         if 0 <= s < h:
             bn["ti"][s] += _first(new.get("tiPerSF"), 0) * sf
             bn["lc"][s] += (_first(new.get("lcPercentOfRent"), 0) / 100) * _term_rent_total(rate0, esc, term, ctx)
@@ -452,7 +484,7 @@ def _contract_rate(lease, m, ctx):
         base = _monthly_total(last["amount"], unit, lease["leasedSF"])
         since = m - last_start
         if esc.get("type") == "fixed_amount":
-            k = math.floor(since / _first(esc.get("frequencyMonths"), 12))
+            k = js_floor(div(since, _first(esc.get("frequencyMonths"), 12)))
             rate = base + _monthly_total(_first(esc.get("amount"), 0), unit, lease["leasedSF"]) * k
         else:
             rate = base * _escalation_factor(esc, since, ctx)
@@ -635,7 +667,7 @@ def build_model(deal, horizon, warnings=None):
                 if reimb.get("excludedExpenses"):
                     mg_recov[m] += share * _lease_recov_base(ctx, m, lease)
                 else:
-                    total["recovNNN"][m] += sf * (share / (sf / building_sf))  # SF honoring stated share
+                    total["recovNNN"][m] += sf * div(share, div(sf, building_sf))  # SF honoring stated share
                 if admin_markup != 1:
                     mg_recov[m] += share * _lease_recov_base(ctx, m, lease) * (admin_markup - 1)
                 if cap_ceil:
@@ -693,16 +725,17 @@ def build_model(deal, horizon, warnings=None):
         memo = {}
         bn = _empty_streams(horizon)
         sf = suite["sf"]
-        downtime = _first(profile.get("downtimeMonths"), 0)
+        downtime = _whole_months(_first(profile.get("downtimeMonths"), 0), ctx, profile, "downtimeMonths")
         nnn = _first(profile.get("reimbursementStructure"), "nnn") not in ("mg", "gross")
         for m in range(0, min(downtime, horizon)):
             bn["pot"][m] += _market_rate(profile, sf, m, ctx)
         s = downtime
-        term = profile["termMonths"]
+        term = _whole_months(profile["termMonths"], ctx, profile, "termMonths")
         esc = profile.get("escalation")
         new = _obj(profile.get("newTenant"))
         rate0 = _market_rate(profile, sf, min(s, horizon - 1), ctx)
-        _lease_segment(bn, s, term, rate0, _first(new.get("freeRentMonths"), 0), nnn, sf, esc, ctx)
+        free = _whole_months(_first(new.get("freeRentMonths"), 0), ctx, profile, "newTenant", "freeRentMonths")
+        _lease_segment(bn, s, term, rate0, free, nnn, sf, esc, ctx)
         if s < horizon:
             bn["ti"][s] += _first(new.get("tiPerSF"), 0) * sf
             bn["lc"][s] += (_first(new.get("lcPercentOfRent"), 0) / 100) * _term_rent_total(rate0, esc, term, ctx)
@@ -906,6 +939,12 @@ def _hold_months(dcf):
     return months if months is not None else dcf["holdPeriodYears"] * 12
 
 
+def _horizon_for(dcf):
+    """Months the monthly model runs: the hold plus 36, at least 48. dcf may be None."""
+    hold = _hold_months(dcf) if dcf is not None else 12
+    return max(hold + 36, 48)
+
+
 def _terminal_noi(deal, model, tv, hold, warnings):
     basis = _first(tv.get("noiBasis"), "forward_year")
     if basis == "forward_year":
@@ -1041,6 +1080,7 @@ def _irr_annual(cashflows):
 
     lo, hi = -0.08, 0.5
     flo, fhi = npv(lo), npv(hi)
+    # JS: NaN > 0 is false, so a NaN product would fall through; Python needs the explicit NaN test
     if math.isnan(flo) or math.isnan(fhi) or flo * fhi > 0:
         return None
     for _ in range(200):
@@ -1224,8 +1264,46 @@ def _compute_lease_metrics(deal, start, ctx0):
 
 # ------------------------------------------------------------- compute_all
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _check_deal(deal):
+    """Raise OreInputError (with a path) for structure the engine cannot do without.
+
+    This port is stricter than the TypeScript engine on invalid input: where TS
+    returns output or a TypeError, this raises. Valid input is unaffected."""
+    if not isinstance(deal, dict):
+        raise OreInputError("the deal must be a JSON object.")
+    rent_roll = deal.get("rentRoll")
+    if not isinstance(rent_roll, dict):
+        raise OreInputError("rentRoll is required and must be an object.", "rentRoll")
+    prop = deal.get("property")
+    if not isinstance(prop, dict):
+        raise OreInputError("property is required and must be an object.", "property")
+    physical = prop.get("physical")
+    if not isinstance(physical, dict):
+        raise OreInputError("property.physical is required and must be an object.", "property.physical")
+    sf = physical.get("buildingSF")
+    if not _is_number(sf) or not sf > 0 or math.isinf(sf):
+        raise OreInputError("buildingSF is required and must be a number greater than 0.", "property.physical.buildingSF")
+    if _start_of(deal) is None:
+        raise OreInputError("rentRoll.asOfDate is required (or valuation.analysisStartDate).", "rentRoll.asOfDate")
+    leases = rent_roll.get("leases")
+    if not isinstance(leases, list):
+        raise OreInputError("rentRoll.leases is required and must be an array.", "rentRoll.leases")
+    for i, lease in enumerate(leases):
+        where = f"rentRoll.leases[{i}]"
+        if not isinstance(lease, dict):
+            raise OreInputError("a lease must be an object.", where)
+        for field in ("leaseId", "leasedSF"):
+            if lease.get(field) is None:
+                raise OreInputError(f"{field} is required.", f"{where}.{field}")
+
+
 def compute_all(deal):
     """Every output for one deal: the same structure as computeAll()."""
+    _check_deal(deal)
     warnings = Warnings()
     start = _start_of(deal)
     prop = deal["property"]
@@ -1239,7 +1317,7 @@ def compute_all(deal):
     gap = _PROPERTY_TYPE_GAPS.get(prop.get("propertyType"))
     if gap:
         warnings.add("property_type_coverage", f'propertyType "{prop.get("propertyType")}": {gap} Every lease in the file is computed as written.')
-    horizon = max(hold + 36, 48)
+    horizon = _horizon_for(dcf_in)
     model = build_model(deal, horizon, warnings)
 
     # occupancy at asOf
@@ -1351,8 +1429,23 @@ _MODEL_KEYS = (
 
 def compute_portfolio(entries):
     """Roll up several deals. entries: [{"label": str, "deal": dict}, ...]."""
+    if not isinstance(entries, list) or not entries:
+        raise OreInputError("a portfolio needs at least one entry: [{label, deal}, ...].", "entries")
+    for i, e in enumerate(entries):
+        if not isinstance(e, dict):
+            raise OreInputError("an entry must be an object with a label and a deal.", f"entries[{i}]")
+        if e.get("label") is None:
+            raise OreInputError("label is required.", f"entries[{i}].label")
+        if "deal" not in e:
+            raise OreInputError("deal is required.", f"entries[{i}].deal")
     warnings = Warnings()
-    per = [(e["label"], e["deal"], compute_all(e["deal"])) for e in entries]
+    per = []
+    for i, e in enumerate(entries):
+        try:
+            per.append((e["label"], e["deal"], compute_all(e["deal"])))
+        except OreInputError as err:
+            message = str(err)[len(err.path) + 2:] if err.path else str(err)
+            raise OreInputError(message, f"entries[{i}].deal" + ("." + err.path if err.path else "")) from None
     for label, _, out in per:
         for w in out["warnings"]:
             warnings.add(w["code"], f"[{label}] {w['message']}", label + "|" + w["code"] + "|" + w["message"])
@@ -1422,7 +1515,7 @@ def compute_portfolio(entries):
     excluded = []
     for (label, deal, _), hold in zip(per, holds):
         local = Warnings()
-        model = build_model(deal, max(hold + 36, 48), local)
+        model = build_model(deal, _horizon_for(_obj(deal.get("valuation")).get("dcf")), local)
         for k in _MODEL_KEYS:
             for m in range(hold):
                 combined[k][m] += model[k][m]
@@ -1503,7 +1596,7 @@ def compute_portfolio(entries):
         "annualRent": round0(t["annualRent"]),
         "percentOfPortfolioRent": round2((t["annualRent"] / in_place) * 100) if in_place > 0 else None,
         "earliestExpiration": t["earliestExpiration"],
-        "deals": sorted(t["deals"]),
+        "deals": sorted(t["deals"], key=utf16_key),  # Array.sort: UTF-16 code-unit order
     } for name, t in sorted(tenants.items(), key=lambda kv: -kv[1]["annualRent"])[:10]]
 
     return {
