@@ -55,7 +55,11 @@ def div(a, b):
 
 def js_floor(x):
     """Math.floor: Infinity and NaN stay as they are (math.floor raises on them)."""
-    return math.floor(x) if math.isfinite(x) else x
+    if not math.isfinite(x):
+        return x
+    if x == 0 and math.copysign(1.0, x) < 0:
+        return -0.0  # Math.floor(-0) is -0
+    return math.floor(x)
 
 
 def js_string(x):

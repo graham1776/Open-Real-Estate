@@ -61,9 +61,14 @@ python/
   src/ore_format/
     engine.py             # mirrors engine/src/index.ts, function for function
     lint.py               # mirrors lint() and COMPUTED_ENUMS
-    jscompat.py           # js_round, js_number, js_keys, to_json
+    jscompat.py           # JavaScript number and string rules: js_round, js_number, js_string, to_json
+    errors.py             # OreInputError, with a JSON-Pointer-style path
+    io.py                 # load() and validate() / check() (schema validation is an optional extra)
+    cli.py, __main__.py   # `python -m ore_format` and the `ore-py` script
+    types.py, py.typed    # TypedDicts for the plain-dict results; typing marker
     frames.py             # optional pandas tables
-  tests/                  # goldens, lint fixtures, extension policy, differential
+    schema/               # copies of spec/schema/*.json, kept in sync by a test
+  tests/                  # goldens, lint fixtures, oracle comparisons, differential, installed-package check
 ```
 
 ### Function mapping
@@ -126,7 +131,14 @@ compute_all(deal: dict) -> dict
 compute_portfolio(entries: list[dict]) -> dict   # {"label", "deal"}
 lint(deal: object) -> list[dict]
 to_json(output: dict) -> str                     # same text as JSON.stringify(x, null, 2)
+load(source) -> dict                             # a .ore / .ore.json path, or JSON text
+validate(deal) -> list[dict]                     # JSON Schema issues (needs the [validate] extra)
+check(deal) -> list[dict]                        # validate, then lint
+annual_frame / monthly_frame / rent_roll_frame / sensitivity_frame   # pandas, optional
 ```
+
+`python/README.md` is the user-facing reference for these, the command line and the
+pandas tables.
 
 Output keys keep their JSON names (`indicatedValue`), so one data dictionary
 serves both engines. Function names are snake_case.
@@ -142,7 +154,9 @@ as `spec/validation.md` already says.
 1. **Branch fixtures**, in `engine/golden/branches/`: small synthetic files that
    reach the paths no example reaches, each with a locked golden. They are
    language-neutral, so they tighten conformance for any implementation. They stay
-   out of `examples/`, so `portfolio.golden.json` does not move.
+   out of `examples/`, so `engine/golden/portfolio.golden.json` does not move
+   (`engine/golden/branches/portfolio.golden.json` aggregates every branch file, so it
+   does grow with them).
 2. **Differential test** (`python/tests/differential.mjs`, needs the npm dev
    dependencies and a built `engine/dist`): a seeded script that varies the
    examples, branch files and Excel fixtures, keeps the schema-valid ones, runs both
@@ -199,7 +213,8 @@ reachable from the examples or the branch fixtures.
   `Array.sort` does, not by code point. Fixed in the rework.
 - **Lone surrogates.** `to_json` writes a lone surrogate in a string as the lowercase
   escape, as `JSON.stringify` does. Fixed in the rework.
-- **`frames.py`.** The optional pandas helpers are not run in CI.
+- **`frames.py`.** The optional pandas helpers are tested (the CI job installs the
+  `[all]` extra), but they are a convenience layer with no TypeScript counterpart.
 - **`Math.pow`.** Python's `math.pow` and V8's pow are both libm-quality but not
   guaranteed identical: about 3 in 10,000 random fractional pairs differ by one unit in
   the last place. V8's own pow is not correctly rounded either, so this cannot be
@@ -213,7 +228,10 @@ reachable from the examples or the branch fixtures.
 ### CI
 
 A second job in `test.yml`: set up Python 3.10 and the newest release, install the
-package, run its tests and the differential test. The existing job is unchanged.
+package with its extras (`pip install "./python[all]"`), check the installed copy
+(`python/tests/check_installed.py`: schemas, `py.typed`, the console script, and
+`compute` output equal to a golden file, run from a temporary directory), run the unit
+tests and the differential test. The existing job is unchanged.
 
 ### Performance
 
