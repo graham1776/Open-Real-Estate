@@ -24,9 +24,19 @@ class SchemaSync(unittest.TestCase):
                 self.assertEqual(lf(VENDORED / spec.name), lf(spec), f"copy {spec.name} into python/src/ore_format/schema/ (LF line endings)")
 
     def test_vendored_copies_are_lf(self):
+        # The working tree may carry CRLF (core.autocrlf on Windows); what matters
+        # is the committed blob. Skip when this is not a git checkout.
+        import shutil
+        import subprocess
+
+        if shutil.which("git") is None:
+            self.skipTest("git not available")
         for path in VENDORED.glob("*.json"):
             with self.subTest(path.name):
-                self.assertNotIn(b"\r", path.read_bytes())
+                out = subprocess.run(["git", "-C", str(VENDORED), "cat-file", "-p", f":0:./{path.name}"], capture_output=True)
+                if out.returncode != 0:
+                    self.skipTest("not a git checkout")
+                self.assertNotIn(b"\r", out.stdout)
 
     def test_ids_match_the_schema_urls(self):
         import json
