@@ -1,0 +1,148 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "2200 Kittyhawk Court",
+    "cityState": "Prairie Junction, TX",
+    "market": "Dallas-Fort Worth",
+    "submarket": "DFW Airport",
+    "buildingSF": 298400,
+    "yearBuilt": 1979,
+    "clearHeightFt": 26
+  },
+  "occupancy": {
+    "buildingSF": 298400,
+    "occupiedSF": 298400,
+    "vacantSF": 0,
+    "occupancyPercent": 100
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 5.67,
+    "waltYearsBySF": 5.67,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 4567585,
+    "inPlaceWARentPerSFPerMonth": 1.28,
+    "marketRentPerSFPerMonth": 1.25,
+    "inPlaceVsMarketPercent": 2.05
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 769872,
+    "belowTheLineAnnual": 29840,
+    "managementFeePercentOfEGR": 1.5
+  },
+  "noi": {
+    "year1NOI": 4613261,
+    "stabilizedAtMarketNOI": 4476000
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 4613261,
+    "freeRent": 0,
+    "absorptionVacancy": 0,
+    "expenseRecoveries": 851849,
+    "generalVacancy": 0,
+    "creditLoss": 0,
+    "effectiveGrossRevenue": 5465110,
+    "operatingExpenses": -769872,
+    "managementFee": -81977,
+    "noi": 4613261,
+    "belowTheLine": -29840,
+    "tiCosts": 0,
+    "lcCosts": 0,
+    "cashFlow": 4583421
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 7,
+        "scheduledBaseRent": 2664425,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 496506,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 3160931,
+        "operatingExpenses": -449092,
+        "managementFee": -47414,
+        "noi": 2664425,
+        "belowTheLine": -17407,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 2647018,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": 5.13
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "year1",
+    "basisNOI": 4613261,
+    "capRatePercent": 5.4,
+    "grossValue": 85430759,
+    "adjustmentsApplied": [],
+    "indicatedValue": 85430759,
+    "perSF": 286.3
+  },
+  "dcf": {
+    "holdMonths": 7,
+    "discountRatePercent": 7.25,
+    "reversionDiscountRatePercent": 7.25,
+    "pvOperating": 2586152,
+    "terminalGross": null,
+    "terminalNet": null,
+    "pvTerminal": null,
+    "indicatedValue": null,
+    "perSF": null,
+    "unfundedObligationsDeducted": null
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": {
+      "irrPercent": null,
+      "npvAtDiscountRate": null,
+      "equityMultiple": null,
+      "totalProfit": null
+    },
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": null,
+      "year1MarketPercent": 5.13
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      6.25,
+      6.75,
+      7.25,
+      7.75,
+      8.25
+    ],
+    "exitCapRatesPercent": null,
+    "values": [
+      [
+        null
+      ],
+      [
+        null
+      ],
+      [
+        null
+      ],
+      [
+        null
+      ],
+      [
+        null
+      ]
+    ]
+  },
+  "concluded": {
+    "value": null,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": []
+}

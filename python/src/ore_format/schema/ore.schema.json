@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oreformat.org/schema/0.1.0/ore.schema.json",
+  "title": "ORE Deal File",
+  "description": "Root schema for an ORE (Open Real Estate) deal file. A .ore file is a single, self-contained JSON document conforming to this schema — all deal data and calculation assumptions travel together in one file. v0.1 scope: US property of any type (deepest engine coverage is industrial), DCF and direct capitalization.",
+  "type": "object",
+  "required": ["formatVersion", "property", "rentRoll"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": true },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "Optional URL of the published ORE JSON Schema this file conforms to, e.g. https://oreformat.org/schema/0.1.0/ore.schema.json. Carrying it lets any reader — editor, validator, or LLM — resolve field definitions from the file alone."
+    },
+    "formatVersion": {
+      "type": "string",
+      "pattern": "^0\\.1\\.\\d+$",
+      "description": "ORE format version this file conforms to (semver). This schema validates 0.1.x files."
+    },
+    "property": { "$ref": "property.schema.json" },
+    "rentRoll": { "$ref": "rentRoll.schema.json" },
+    "expenses": { "$ref": "expenses.schema.json" },
+    "marketAssumptions": { "$ref": "marketAssumptions.schema.json" },
+    "valuation": { "$ref": "valuation.schema.json" },
+    "debt": { "$ref": "debt.schema.json" },
+    "provenance": { "$ref": "provenance.schema.json" }
+  }
+}
