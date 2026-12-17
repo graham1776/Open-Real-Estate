@@ -1,8 +1,9 @@
 # Design: Python port of the reference engine (#37)
 
-Status: built, awaiting review. Researched against `main` at `0962c7e`; built on
-the percent-fee change (#76) and the 0% loan fix (#78). The findings below describe
-the engine before this change added its branch goldens.
+Status: built and reworked after an independent review (six reviewers, 16 December
+2026); the rework tracks are in review. Researched against `main` at `0962c7e`; built
+on the percent-fee change (#76) and the 0% loan fix (#78). The research findings below
+describe the engine before this change added its branch goldens.
 
 ## Goal
 
@@ -42,8 +43,11 @@ raises:
 **Two defects in the TypeScript engine**, both reproduced on schema-valid files
 that lint clean:
 
-1. An amortizing loan at `interestRatePercent: 0` computes `0 / 0`. Year-1 debt
-   service, DSCR and levered returns come out `null`, with no warning.
+1. An amortizing loan at `interestRatePercent: 0` computed `0 / 0`; year-1 debt
+   service, DSCR and levered returns came out `null`, with no warning. **Fixed**
+   upstream in #78 and locked by `engine/golden/debt.test.mjs`, which the Python
+   suite mirrors (`DebtMirror` in `python/tests/test_engine_features.py`), and by
+   the `debt-corners` branch fixture.
 2. `directCap.excludeExpenseIds` is ignored unless `noiBasis` is `year1`, but the
    `exclusions_added_back` warning still says the expenses were added back.
 
@@ -59,8 +63,59 @@ python/
     lint.py               # mirrors lint() and COMPUTED_ENUMS
     jscompat.py           # js_round, js_number, js_keys, to_json
     frames.py             # optional pandas tables
-  tests/                  # goldens, lint fixtures, extension policy
+  tests/                  # goldens, lint fixtures, extension policy, differential
 ```
+
+### Function mapping
+
+`engine.py` keeps the order of `engine/src/index.ts`. Every top-level TypeScript
+function has a Python function of the same name in snake_case; a private TypeScript
+function gets a leading underscore. `python/tests/test_structure.py` reads
+`index.ts` and fails when a function has no Python counterpart, so a new TypeScript
+function cannot be left unported. Where one differs, the table says how.
+
+| TypeScript (`index.ts`) | Python (`engine.py`) |
+|---|---|
+| `monthIndex`, `yearOf`, `monthlyTotal`, `rateForYear`, `growthFactor`, `sum` | `_month_index`, `_year_of`, `_monthly_total`, `_rate_for_year`, `_growth_factor`, `_sum` (explicit left-to-right loop) |
+| `emptyStreams`, `addInto` | `_empty_streams`, `_add_into` (mutates `dst` in place, as the TypeScript does) |
+| `resolveTaxReassessment`, `itemGrowthCurve`, `escalationFactor` | `_resolve_tax_reassessment`, `_item_growth_curve`, `_escalation_factor` |
+| `profileFor`, `rolloverProfileOf`, `marketRate`, `blendedMarketMonthlyRent` | `_profile_for`, `_rollover_profile_of`, `_market_rate`, `_blended_market_monthly_rent` |
+| `rolloverStreams`, `resolveRenewalOption`, `rolloverWithRenewalOption` | `_rollover_streams` (memo keyed by `id(profile)`), `_resolve_renewal_option`, `_rollover_with_renewal_option` |
+| `leaseSegment`, `termRentTotal`, `contractRate`, `abatement` | `_lease_segment`, `_term_rent_total`, `_contract_rate`, `_abatement` |
+| `isControllable`, `expensesAt`, `leaseRecovBase`, `capCeilingsAnnual` | `_is_controllable`, `_expenses_at`, `_lease_recov_base`, `_cap_ceilings_annual` |
+| `buildModel` | `build_model` |
+| `stabilizedAnnualNOI`, `pvOf` | `_stabilized_annual_noi`, `_pv_of` |
+| `computeDirectCap`, `computeDCF`, `buildDebt` | `compute_direct_cap`, `compute_dcf`, `build_debt` |
+| `irrAnnual`, `computeReturns`, `computeSensitivity` | `_irr_annual` (carries the NaN guard), `compute_returns`, `compute_sensitivity` |
+| `annualTable`, `withYieldOnCost`, `computeLeaseMetrics` | `annual_table`, `_with_yield_on_cost`, `_compute_lease_metrics` |
+| `computeAll`, `computePortfolio` | `compute_all`, `compute_portfolio` |
+| `lint` and its helpers | `lint.py`: `lint`, `_pointer`, `_issue`, `_enum_issues`, `_rollover_profile_issues`, `_unused_profile_issues`, `_space_type_issue`, `_snake_case` |
+
+**Python-only helpers** in `engine.py` (11), each a small repeated pattern in the
+TypeScript made into a function:
+
+| Helper | Stands for |
+|---|---|
+| `_first` | `a ?? b ?? c`: the first value that is not `None` (Python `or` would skip `0`) |
+| `_obj` | `x ?? {}` before an optional chain |
+| `_start_of` | `deal.valuation?.analysisStartDate ?? deal.rentRoll.asOfDate` |
+| `_growth_of` | `deal.marketAssumptions?.growth?.[key]` |
+| `_profiles_of` | the leasing-profile table, or `{}` |
+| `_expense_items` | `deal.expenses?.items ?? []` |
+| `_tax_override` | the reassessed tax line, as `(expenseId, annual amount)` |
+| `_is_nnn` | the inline "profile recovers like a net lease" test |
+| `_hold_months` | the inline `holdPeriodMonths ?? holdPeriodYears * 12` |
+| `_terminal_noi` | the inline terminal-NOI basis switch in `computeDCF` |
+| `_total` | a left-to-right total used by returns |
+
+**The lint split.** The TypeScript `lint` is one long function with its option and
+rent-step checks inline. `lint.py` moves those into `_option_issues` and
+`_rent_step_issues`, called from `lint` in the same order, so the issue list comes
+out in the same order. Lint does no JSON Schema validation: a clean lint is not a
+schema-valid file.
+
+Helpers with no Python twin by name are listed, with reasons, in
+`test_structure.py`: `leasingProfilesOf` and `expenseIdsOf` are inlined in `lint()`.
 
 No runtime dependencies. `pip install ore-format[pandas]` adds the tables.
 
@@ -88,29 +143,67 @@ as `spec/validation.md` already says.
    reach the paths no example reaches, each with a locked golden. They are
    language-neutral, so they tighten conformance for any implementation. They stay
    out of `examples/`, so `portfolio.golden.json` does not move.
-2. **Differential test**: a seeded script that varies the examples (enums, nulls,
-   zeros, dates, terms), keeps the schema-valid ones, runs both engines and
-   compares the text. It runs in CI with a fixed seed.
+2. **Differential test** (`python/tests/differential.mjs`, needs the npm dev
+   dependencies and a built `engine/dist`): a seeded script that varies the
+   examples, branch files and Excel fixtures, keeps the schema-valid ones, runs both
+   engines and compares the text and the lint results. It edits scalars (enums, nulls,
+   zeros, dates, terms) and also whole parts: it clones and deletes leases, adds and
+   removes expense items, leasing profiles, vacant suites, debt, `dcf`, `directCap`
+   and `reconciliation`, and varies `buildingSF`, `analysisStartDate`, base rent,
+   expense amounts and units, hold months (1 to 360), the debt grid, expense caps that
+   bind from year 2 on, and free rent that ends at the horizon. It runs in CI with a
+   fixed seed; `--cases 600` takes about 10 s. Fractional `downtimeMonths` and
+   `freeRentMonths` are left out (see the divergences). With the rework, seeds 1, 2
+   and 3 agree on all 600 cases each, and seed 7 on 3,000. Planted bugs (a cap
+   formula off by one year, a TI funded at the horizon, a gross-up guard) are caught
+   by seed 1.
+3. **Reference oracle** (`python/tests/ts_oracle.mjs`, called by `oracle.py`): runs
+   the TypeScript engine on a JSON request. The unit suite uses it for what has no
+   golden file: lint message text on every invalid fixture, example and branch file;
+   schema-invalid but computable deals (a stated conclusion left out, an option
+   without its rent, an empty profile table, debt with neither amount); and
+   one-deal and mixed-start portfolios, which reach the zero-denominator guards.
+   Those tests skip, with a message, when node or `engine/dist` is missing.
+4. **Structure test** (`test_structure.py`): every function in `index.ts` has a
+   Python twin.
 
 Target: no never-executed block in the TypeScript calculation code that a
 schema-valid file can reach.
 
 ### Known divergences
 
-Places where the port is not bit-identical to JavaScript by construction, found in
-review. None is reachable from the examples or the branch fixtures.
+Places where the port differs from the TypeScript engine, found in review. None is
+reachable from the examples or the branch fixtures.
 
-- **Integers above 2^53.** JavaScript holds every number as a double; Python ints
-  stay exact. A schema-valid file with an integer that large can differ in its low
-  digits. (`power` is the exception: it converts to doubles first.)
-- **String sort order.** `sorted()` orders by code point, JavaScript by UTF-16 code
-  unit. They differ only for characters outside the Basic Multilingual Plane.
-- **Lone surrogates.** `to_json` writes a lone surrogate in a string as the raw character, which
-  fails when the text is encoded to a file; `JSON.stringify` writes the escape.
+- **Fractional months raise an error instead of mirroring the reference.** A
+  fractional `downtimeMonths` on a vacant suite (and the same class of input, such as
+  a fractional `freeRentMonths`) makes the TypeScript engine silently drop the new
+  tenant's lease, the defect reported upstream as issue #93. The port does not copy
+  that: it raises `OreInputError` naming the field and the issue. This is a
+  divergence on purpose; when #93 is fixed in the reference, the port should follow
+  and the error go away.
+- **Stricter on invalid input.** On a file the schema rejects, the TypeScript engine
+  often returns output; the port raises `OreInputError` with a path where required
+  structure is missing (`rentRoll`, `property.physical.buildingSF`, a lease's
+  `leaseId` or `leasedSF`, a portfolio entry without a label, a deal that is not an
+  object), instead of a bare `KeyError`. A rent unit outside the enum still differs:
+  the reference carries `NaN` through the model and prints `null`; the port does not
+  mirror that. Valid input stays text-exact.
+- **Integers above 2^53.** JavaScript holds every number as a double; the port now
+  converts a computed integer of that size to a float before printing, so the text
+  is JavaScript's shortest form, not Python's exact digits. (Fixed in the rework;
+  `power` always converted to doubles.)
+- **Sign of zero.** `js_round` and `div` keep the sign of a zero result as JavaScript
+  does (`-0` prints as `0` in output text either way). Fixed in the rework.
+- **String sort order.** Portfolio deal labels are sorted by UTF-16 code unit, as
+  `Array.sort` does, not by code point. Fixed in the rework.
+- **Lone surrogates.** `to_json` writes a lone surrogate in a string as the lowercase
+  escape, as `JSON.stringify` does. Fixed in the rework.
 - **`frames.py`.** The optional pandas helpers are not run in CI.
 - **`Math.pow`.** Python's `math.pow` and V8's pow are both libm-quality but not
   guaranteed identical: about 3 in 10,000 random fractional pairs differ by one unit in
-  the last place. Output rounding hides this and the differential agrees on every case
+  the last place. V8's own pow is not correctly rounded either, so this cannot be
+  closed from the Python side. Output rounding hides this and the differential agrees on every case
   tried, but it is agreement after rounding, not bit parity. This was checked on Windows
   (Node 26, Python 3.14) only; Linux with Node 20 is first checked by CI. `power` maps every case where Python
   raises (overflow, zero to a negative power, negative base with a fractional
@@ -124,18 +217,41 @@ package, run its tests and the differential test. The existing job is unchanged.
 
 ### Performance
 
-Pure Python, in the same order of operations. The TypeScript engine takes 0.6 s on
-a 300-lease file with 12-month terms; the port will be much slower on such files
-(not yet measured). Caching pure results such as `expenses_at` is allowed.
-Vectorising is not, unless the output text stays identical.
+Pure Python, in the same order of operations: three to five times slower than the
+TypeScript engine, roughly linear in the number of leases, text identical. Measured
+with Python 3.14 and Node 26 on Windows 11 (one laptop; absolute times vary by
+machine, the ratio is the claim):
+
+| Input | Python | Node |
+|---|---|---|
+| `examples/estate-mark-to-market.ore`, the largest example (mean of five warm runs) | 0.05 s | 0.014 s |
+| 100 / 200 / 300 leases, one call each (the multi-tenant example's first lease repeated, 200 SF each, expiries spread over six years) | 0.12 / 0.22 / 0.32 s | 0.04 / 0.07 / 0.09 s |
+
+The review measured the same shape on its own synthetic files (0.31 / 0.44 / 0.90 s
+against 0.06 / 0.11 / 0.23 s for 100 / 200 / 300 leases, and 0.086 s against 0.032 s
+for the largest example on a cold first call). Caching pure results such as
+`expenses_at` is allowed. Vectorising is not, unless the output text stays identical.
 
 ## Not in this change
 
-A Python CLI, JSON Schema validation, the Excel workbook, publishing to PyPI
-(`ore-format` returned no package there; the maintainer should own the name).
+The Excel workbook, and publishing to PyPI (`ore-format` returned no package there;
+the maintainer should own the name).
 
 Defects are not fixed inside the port. The port mirrors the TypeScript engine, and
-a fix lands in both.
+a fix lands in both. The two deliberate exceptions are in the divergences above.
+
+## What the review found
+
+Six reviewers worked from the built port in December 2026. Output fidelity held:
+3,598 of 3,600 schema-valid mutated deals matched the reference text exactly, and the
+two that did not were the fractional-months crash and the integer-above-2^53 print.
+Lint matched on every corpus file and every probe it was given. The weaknesses were
+around the edges: a raw exception on invalid input, a thin test suite (70 planted
+bugs, 13 survived, mostly in expense caps, the free-rent boundary and portfolio zero
+guards), a differential generator that only varied scalars, no mapping from the
+TypeScript functions to the Python ones, and a stale performance note. The rework
+tracks address these; the tests described above are the track that closes the
+test gaps, and it adds nine branch fixtures plus the oracle tests.
 
 ## Order of work
 
