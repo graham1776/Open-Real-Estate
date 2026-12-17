@@ -138,7 +138,9 @@ def sensitivity_frame(deal: Deal) -> "pd.DataFrame":
 
     Index `discountRatePercent`, columns `exitCapRatePercent` (both percentage
     numbers); values are indicated values in whole dollars (int64). Raises
-    `OreInputError` if the file has no DCF.
+    `OreInputError` if the file has no DCF. When the terminal value does not use
+    an exit cap (the engine reports `exitCapRatesPercent: null`, for example a
+    land-residual terminal value), there is one column, named `indicatedValue`.
     """
     pd = _pandas()
     grid = compute_all(deal)["sensitivity"]
@@ -147,6 +149,10 @@ def sensitivity_frame(deal: Deal) -> "pd.DataFrame":
     frame = pd.DataFrame(
         grid["values"],
         index=pd.Index(grid["discountRatesPercent"], name="discountRatePercent", dtype="float64"),
-        columns=pd.Index(grid["exitCapRatesPercent"], name="exitCapRatePercent", dtype="float64"),
+        columns=(
+            pd.Index(grid["exitCapRatesPercent"], name="exitCapRatePercent", dtype="float64")
+            if grid["exitCapRatesPercent"] is not None
+            else pd.Index(["indicatedValue"], name="exitCapRatePercent")
+        ),
     )
     return frame.astype("int64")

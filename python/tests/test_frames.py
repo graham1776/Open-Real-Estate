@@ -105,6 +105,15 @@ class Frames(unittest.TestCase):
         self.assertEqual(frame.columns.tolist(), grid["exitCapRatesPercent"])
         self.assertEqual(frame.index.name, "discountRatePercent")
 
+    def test_sensitivity_frame_without_exit_caps(self):
+        # a land-residual terminal value has no exit cap: the grid has one column
+        deal = load(ROOT / "examples" / "covered-land-play.ore")
+        grid = compute_all(deal)["sensitivity"]
+        self.assertIsNone(grid["exitCapRatesPercent"])
+        frame = self.frames.sensitivity_frame(deal)
+        self.assertEqual(frame.columns.tolist(), ["indicatedValue"])
+        self.assertEqual(frame.values.tolist(), grid["values"])
+
     def test_sensitivity_without_dcf(self):
         deal = json.loads(json.dumps(load(DCF_EXAMPLES[0])))
         deal["valuation"].pop("dcf")

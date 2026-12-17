@@ -59,7 +59,15 @@ def _cmd_check(args: argparse.Namespace) -> int:
 
 def _cmd_compute(args: argparse.Namespace) -> int:
     def run(_name: str, deal: Any) -> bool:
-        print(to_json(compute_all(deal)))
+        # write LF on every platform, so the output equals the golden files byte for byte
+        text = to_json(compute_all(deal)) + "\n"
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is None:  # stdout replaced by a text stream (tests, notebooks)
+            sys.stdout.write(text)
+        else:
+            sys.stdout.flush()
+            buffer.write(text.encode("utf-8"))
+            buffer.flush()
         return False
 
     return _each_file([args.file], run)

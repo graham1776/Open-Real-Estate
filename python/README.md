@@ -141,7 +141,7 @@ Keys of the result, in order (the shapes are the reference engine's
 | `cashFlows.annual` | one row per analysis year (see the pandas section for the columns) |
 | `directCap`, `dcf`, `debt` | the valuation methods and the loan; `null` when the file does not ask for them |
 | `returns` | `unlevered`, `levered`, `yieldOnCost` |
-| `sensitivity` | `discountRatesPercent`, `exitCapRatesPercent`, `values` (rows are discount rates) |
+| `sensitivity` | `discountRatesPercent`, `exitCapRatesPercent` (`null` when the terminal value uses no exit cap), `values` (rows are discount rates) |
 | `concluded` | `value` and `source` of the concluded value |
 | `warnings` | `[{"code", "message"}]`: methodology notes, for example conventions the engine does not model for the property type |
 
@@ -178,7 +178,7 @@ Frames and units:
 | `annual_frame(deal)` | `year` | `months`, the money columns of `cashFlows.annual` as `int64` dollars per year, `yieldOnCostPercent` and `marketYieldOnCostPercent` as `float64` |
 | `monthly_frame(deal, horizon=None)` | `month` | the same money names as float64 dollars per month, plus `potentialBaseRent` (rent if fully leased) and `occupiedSF`; same signs as the annual frame, so twelve months sum to the year before rounding; default horizon is the hold plus 36 months, at least 48 |
 | `rent_roll_frame(deal)` | `leaseId` | `tenant`, `suite`, `leasedSF` (float64), `commencementDate`, `expirationDate` (ISO strings), `rentUnit`, `currentRent` (the rent step in force on `asOfDate`, in `rentUnit`) |
-| `sensitivity_frame(deal)` | `discountRatePercent` | one column per `exitCapRatePercent`; `int64` indicated values; raises `OreInputError` if the file has no DCF |
+| `sensitivity_frame(deal)` | `discountRatePercent` | one column per `exitCapRatePercent` (a single `indicatedValue` column when the terminal value uses no exit cap, where `sensitivity.exitCapRatesPercent` is `null`); `int64` indicated values; raises `OreInputError` if the file has no DCF |
 
 ## Conformance and development
 

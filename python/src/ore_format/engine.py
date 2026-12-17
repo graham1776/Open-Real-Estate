@@ -139,7 +139,9 @@ def _add_into(dst, src, weight):
     # Mutates dst in place. src is often a memoized entry shared through
     # _rollover_streams, so it is only ever read here.
     for k in _STREAM_KEYS:
-        if any(src[k]):  # adding an all-zero stream changes nothing
+        # Adding an all-zero stream changes nothing, unless the weight is not finite
+        # (JS gives inf * 0 = NaN): keep that case, it only arises from invalid input.
+        if not math.isfinite(weight) or any(src[k]):
             dst[k][:] = [a + weight * b for a, b in zip(dst[k], src[k])]
 
 
