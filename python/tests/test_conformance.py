@@ -8,6 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 
+sys.path.insert(0, str(ROOT / "python" / "tests"))
+
+import oracle  # noqa: E402
 from ore_format import compute_all, compute_portfolio, lint, to_json  # noqa: E402
 from ore_format.jscompat import js_keys, js_number, js_round, power  # noqa: E402
 from ore_format.lint import COMPUTED_ENUMS  # noqa: E402
@@ -74,10 +77,13 @@ class Goldens(unittest.TestCase):
                 self.assertEqual(to_json(compute_all(with_extensions(load(f)))), golden_text(GOLDEN / f"{f.stem}.golden.json"))
 
     def test_input_is_not_modified(self):
-        deal = load(sorted(EXAMPLES.glob("*.ore"))[0])
-        before = json.dumps(deal)
-        compute_all(deal)
-        self.assertEqual(json.dumps(deal), before)
+        files = sorted(EXAMPLES.glob("*.ore")) + sorted(BRANCHES.glob("*.ore")) + sorted(FIXTURES.glob("*.ore"))
+        for f in files:
+            with self.subTest(f.name):
+                deal = load(f)
+                before = json.dumps(deal)
+                compute_all(deal)
+                self.assertEqual(json.dumps(deal), before)
 
 
 class Lint(unittest.TestCase):
@@ -89,6 +95,19 @@ class Lint(unittest.TestCase):
                 expected = load(f.with_name(f.stem + ".lint.json"))["issues"]
                 got = [{"code": p["code"], "severity": p["severity"], "path": p.get("path")} for p in lint(load(f))]
                 self.assertEqual(got, expected)
+
+    @oracle.requires_reference
+    def test_messages_match_the_reference_engine(self):
+        """The stored .lint.json files hold code, severity and path only; the message text is
+        compared live against the TypeScript lint, on every invalid fixture, example and branch file."""
+        files = sorted((GOLDEN / "invalid").glob("*.ore")) + sorted(EXAMPLES.glob("*.ore")) + sorted(BRANCHES.glob("*.ore"))
+        self.assertTrue(files)
+        for f in files:
+            with self.subTest(f.name):
+                deal = load(f)
+                want = [(p["severity"], p["code"], p["message"], p.get("path")) for p in oracle.ask("lint", deal=deal)["issues"]]
+                got = [(p["severity"], p["code"], p["message"], p.get("path")) for p in lint(deal)]
+                self.assertEqual(got, want)
 
     def test_examples_have_no_errors(self):
         for f in sorted(EXAMPLES.glob("*.ore")):
