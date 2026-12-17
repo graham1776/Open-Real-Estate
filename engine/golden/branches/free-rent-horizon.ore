@@ -129,7 +129,15 @@
             "endDate": "2030-05-31",
             "percentAbated": 100
           }
-        ]
+        ],
+        "tenantImprovements": {
+          "amountPerSF": 6,
+          "fundingDate": "2030-06-01"
+        },
+        "leasingCommissions": {
+          "totalAmount": 15000,
+          "fundingDate": "2030-06-15"
+        }
       },
       {
         "leaseId": "L-LATE",
@@ -163,7 +171,13 @@
             "endDate": "2030-08-31",
             "percentAbated": 100
           }
-        ]
+        ],
+        "tenantImprovements": {
+          "totalAmount": 40000
+        },
+        "leasingCommissions": {
+          "amountPerSF": 1.5
+        }
       }
     ],
     "vacantSuites": [
