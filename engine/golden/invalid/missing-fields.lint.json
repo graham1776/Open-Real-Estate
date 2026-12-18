@@ -1,0 +1,45 @@
+{
+  "schemaValid": false,
+  "issues": [
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/formatVersion"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/property/physical/buildingSF"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/asOfDate"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/leases/0/tenant"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/leases/0/commencementDate"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/leases/0/expirationDate"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/leases/0/baseRent"
+    },
+    {
+      "code": "missing",
+      "severity": "error",
+      "path": "/rentRoll/leases/0/reimbursement"
+    }
+  ]
+}

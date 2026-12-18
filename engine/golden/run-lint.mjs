@@ -93,6 +93,46 @@ for (const f of readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort(
   }
 }
 
+// sublease-unknown-field alone proves nothing: a schema without lease.sublease
+// would reject that file too (unknown lease key). The same file with the key
+// spelled correctly must be accepted, so the rejection above is down to the typo.
+{
+  const label = "sublease-unknown-field with the key corrected is schema-valid";
+  const deal = JSON.parse(readFileSync(join(invalidDir, "sublease-unknown-field.ore"), "utf8"));
+  const sub = deal.rentRoll.leases[0].sublease;
+  sub.primeTenantRemainsObligated = sub.primeTenantRemainObligated;
+  delete sub.primeTenantRemainObligated;
+  const typoFixed = validateSchema(deal) === true;
+  const typo = structuredClone(deal);
+  typo.rentRoll.leases[0].sublease.rentKnwon = true; // a different misspelling must still fail
+  if (typoFixed && validateSchema(typo) !== true) console.log(`PASS  ${label}`);
+  else { failures++; console.error(`FAIL  ${label}: corrected=${typoFixed}`); }
+}
+
+// Each constraint on lease.sublease rejects a file that breaks it.
+{
+  const base = JSON.parse(readFileSync(join(examplesDir, "covered-land-play.ore"), "utf8"));
+  const accepts = (change) => {
+    const deal = structuredClone(base);
+    change(deal.rentRoll.leases[0].sublease);
+    return validateSchema(deal) === true;
+  };
+  const rejected = {
+    "no subtenant": (s) => { delete s.subtenant; },
+    "no subtenant name": (s) => { delete s.subtenant.name; },
+    "empty subtenant name": (s) => { s.subtenant.name = ""; },
+    "unknown subtenant key": (s) => { s.subtenant.dba = "x"; },
+    "zero sf": (s) => { s.sf = 0; },
+    "bad expiration date": (s) => { s.expirationDate = "2031-13-40"; },
+    "text for a boolean": (s) => { s.rentKnown = "no"; },
+    "non-text description": (s) => { s.subtenant.description = 5; },
+  };
+  const slipped = Object.keys(rejected).filter((k) => accepts(rejected[k]));
+  const onlyName = accepts((s) => { for (const k of Object.keys(s)) if (k !== "subtenant") delete s[k]; delete s.subtenant.industry; delete s.subtenant.description; });
+  if (!slipped.length && onlyName) console.log("PASS  sublease constraints");
+  else { failures++; console.error(`FAIL  sublease constraints: accepted=${slipped.join(", ")} nameOnly=${onlyName}`); }
+}
+
 const schemaDir = join(root, "spec", "schema");
 for (const rule of COMPUTED_ENUMS) {
   const [file, pointer] = rule.schema.split("#");

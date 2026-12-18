@@ -1,0 +1,180 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Synthetic annual discounting, mid period",
+    "cityState": "Exampleville, VT",
+    "market": null,
+    "submarket": null,
+    "buildingSF": 10000,
+    "yearBuilt": null,
+    "clearHeightFt": null
+  },
+  "occupancy": {
+    "buildingSF": 10000,
+    "occupiedSF": 10000,
+    "vacantSF": 0,
+    "occupancyPercent": 100
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 20,
+    "waltYearsBySF": 20,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 120000,
+    "inPlaceWARentPerSFPerMonth": 1,
+    "marketRentPerSFPerMonth": 1,
+    "inPlaceVsMarketPercent": 0
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 20000,
+    "belowTheLineAnnual": 0,
+    "managementFeePercentOfEGR": null
+  },
+  "noi": {
+    "year1NOI": 100000,
+    "stabilizedAtMarketNOI": 100000
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 120000,
+    "freeRent": 0,
+    "absorptionVacancy": 0,
+    "expenseRecoveries": 0,
+    "generalVacancy": 0,
+    "creditLoss": 0,
+    "effectiveGrossRevenue": 120000,
+    "operatingExpenses": -20000,
+    "managementFee": 0,
+    "noi": 100000,
+    "belowTheLine": 0,
+    "tiCosts": 0,
+    "lcCosts": 0,
+    "cashFlow": 100000
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 120000,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 120000,
+        "operatingExpenses": -20000,
+        "managementFee": 0,
+        "noi": 100000,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 100000,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 120000,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 120000,
+        "operatingExpenses": -20000,
+        "managementFee": 0,
+        "noi": 100000,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 100000,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 120000,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 120000,
+        "operatingExpenses": -20000,
+        "managementFee": 0,
+        "noi": 100000,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 100000,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      }
+    ]
+  },
+  "directCap": null,
+  "dcf": {
+    "holdMonths": 36,
+    "discountRatePercent": 8,
+    "reversionDiscountRatePercent": 8,
+    "pvOperating": 267820,
+    "terminalGross": 1300000,
+    "terminalNet": 1300000,
+    "pvTerminal": 1031982,
+    "indicatedValue": 1299802,
+    "perSF": 129.98,
+    "unfundedObligationsDeducted": null
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": null,
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": null,
+      "year1MarketPercent": null
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      7,
+      7.5,
+      8,
+      8.5,
+      9
+    ],
+    "exitCapRatesPercent": null,
+    "values": [
+      [
+        1332649
+      ],
+      [
+        1316077
+      ],
+      [
+        1299802
+      ],
+      [
+        1283816
+      ],
+      [
+        1268113
+      ]
+    ]
+  },
+  "concluded": {
+    "value": 1299802,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": [
+    {
+      "code": "annual_timing",
+      "message": "discountTiming \"annual\": cash flows aggregated by year and discounted annually, per the file."
+    }
+  ]
+}

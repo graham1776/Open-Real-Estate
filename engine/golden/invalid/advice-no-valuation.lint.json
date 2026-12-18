@@ -1,0 +1,10 @@
+{
+  "schemaValid": true,
+  "issues": [
+    {
+      "code": "advice",
+      "severity": "warning",
+      "path": "/valuation"
+    }
+  ]
+}

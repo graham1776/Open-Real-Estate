@@ -109,6 +109,20 @@ export interface Lease {
         form?: string;
     };
     guarantor?: string;
+    sublease?: Sublease;
+    notes?: string;
+}
+/** Disclosure only: the prime lease still drives every cash flow. */
+export interface Sublease {
+    subtenant: {
+        name: string;
+        industry?: string;
+        description?: string;
+    };
+    sf?: number;
+    primeTenantRemainsObligated?: boolean;
+    expirationDate?: string;
+    rentKnown?: boolean;
     notes?: string;
 }
 export interface Escalation {

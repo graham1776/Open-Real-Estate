@@ -1,0 +1,110 @@
+{
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Oracle 1 flat rent",
+    "propertyType": "industrial",
+    "tenancy": "single",
+    "description": "Synthetic: one gross lease, flat rent, no expenses.",
+    "address": {
+      "street1": "1 Oracle Way",
+      "city": "Exampleville",
+      "postalCode": "90000",
+      "state": "CA",
+      "country": "US"
+    },
+    "physical": {
+      "buildingSF": 10000
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2026-01-01",
+    "leases": [
+      {
+        "leaseId": "L-1",
+        "tenant": {
+          "name": "Synthetic Tenant A"
+        },
+        "leasedSF": 10000,
+        "commencementDate": "2026-01-01",
+        "expirationDate": "2040-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_month",
+          "schedule": [
+            {
+              "startDate": "2026-01-01",
+              "amount": 1.0
+            }
+          ]
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-0",
+        "name": "No expenses (placeholder)",
+        "category": "other",
+        "amount": 0,
+        "amountUnit": "total_per_year",
+        "recoverable": false
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "asOfDate": "2026-01-01",
+    "growth": {
+      "marketRent": 0,
+      "expenses": 0
+    },
+    "generalVacancyPercent": 0,
+    "creditLossPercent": 0,
+    "leasingProfiles": {
+      "general": {
+        "marketRent": {
+          "amount": 1.0,
+          "unit": "per_sf_per_month"
+        },
+        "termMonths": 60,
+        "downtimeMonths": 0,
+        "renewalProbabilityPercent": 100,
+        "reimbursementStructure": "gross"
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2026-01-01",
+    "methods": [
+      "dcf",
+      "direct_cap"
+    ],
+    "purchasePrice": 2000000,
+    "dcf": {
+      "holdPeriodYears": 5,
+      "discountRatePercent": 8,
+      "discountTiming": "monthly",
+      "periodConvention": "end",
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 6,
+        "noiBasis": "forward_year",
+        "sellingCostsPercent": 0
+      }
+    },
+    "directCap": {
+      "capRatePercent": 6,
+      "noiBasis": "year1"
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-15T00:00:00Z",
+    "generatedBy": {
+      "name": "ORE oracle",
+      "role": "other"
+    },
+    "confidentiality": "None. Synthetic hand-calculation deal."
+  }
+}

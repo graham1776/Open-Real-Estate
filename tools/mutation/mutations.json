@@ -1,0 +1,513 @@
+[
+ {
+  "id": "month-index-offset",
+  "file": "engine/src/index.ts",
+  "find": "return (y - sy) * 12 + (m - sm);",
+  "replace": "return (y - sy) * 12 + (m - sm) + 1;",
+  "note": "Month index shifted by one month"
+ },
+ {
+  "id": "psf-year-divisor",
+  "file": "engine/src/index.ts",
+  "find": "case \"per_sf_per_year\": return (amount * sf) / 12;",
+  "replace": "case \"per_sf_per_year\": return (amount * sf) / 11;",
+  "note": "Per-SF annual rent divided by 11 instead of 12"
+ },
+ {
+  "id": "growth-step-boundary",
+  "file": "engine/src/index.ts",
+  "find": "if (step.fromYear <= year1based) rate = step.annualPercent;",
+  "replace": "if (step.fromYear < year1based) rate = step.annualPercent;",
+  "note": "Growth curve step takes effect one year late (<= to <)"
+ },
+ {
+  "id": "growth-first-year",
+  "file": "engine/src/index.ts",
+  "find": "for (let y = 1; y <= Math.floor(m / 12); y++) f *=",
+  "replace": "for (let y = 1; y < Math.floor(m / 12); y++) f *=",
+  "note": "Growth factor skips the last completed year (<= to <)"
+ },
+ {
+  "id": "sum-lower-bound",
+  "file": "engine/src/index.ts",
+  "find": "for (let i = Math.max(0, from); i < Math.min(a.length, to); i++) s += a[i]!;",
+  "replace": "for (let i = Math.max(1, from); i < Math.min(a.length, to); i++) s += a[i]!;",
+  "note": "Range sum never includes month 0"
+ },
+ {
+  "id": "round2-floor",
+  "file": "engine/src/index.ts",
+  "find": "const round2 = (x: number) => Math.round(x * 100) / 100;",
+  "replace": "const round2 = (x: number) => Math.floor(x * 100) / 100;",
+  "note": "Two-decimal rounding truncates instead of rounding"
+ },
+ {
+  "id": "round0-floor",
+  "file": "engine/src/index.ts",
+  "find": "const round0 = (x: number) => Math.round(x);",
+  "replace": "const round0 = (x: number) => Math.floor(x);",
+  "note": "Whole-dollar rounding truncates instead of rounding"
+ },
+ {
+  "id": "tax-rate-percent",
+  "file": "engine/src/index.ts",
+  "find": "(currentTaxAnnual / price) * 100;",
+  "replace": "(currentTaxAnnual / price) * 10;",
+  "note": "Implied effective tax rate off by a factor of 10",
+  "gap": "A golden with valuation.taxReassessment and no effectiveTaxRatePercent (the derived-rate path, warning tax_rate_derived). Every example that reassesses states the rate."
+ },
+ {
+  "id": "escalation-step-ceil",
+  "file": "engine/src/index.ts",
+  "find": "const k = Math.floor(monthsIntoLease / freq);",
+  "replace": "const k = Math.ceil(monthsIntoLease / freq);",
+  "note": "Escalation steps arrive at the start of each period instead of the end (floor to ceil)"
+ },
+ {
+  "id": "escalation-k-zero",
+  "file": "engine/src/index.ts",
+  "find": "if (k <= 0) return 1;",
+  "replace": "if (k < 0) return 1;",
+  "note": "No-step guard k <= 0 changed to k < 0 (the result is the same, but a warning changes, so a golden notices)"
+ },
+ {
+  "id": "escalation-simple-interest",
+  "file": "engine/src/index.ts",
+  "find": "return Math.pow(1 + (esc.rate ?? 0) / 100, k);",
+  "replace": "return 1 + ((esc.rate ?? 0) / 100) * k;",
+  "note": "Fixed-percent escalation compounds linearly instead of geometrically"
+ },
+ {
+  "id": "cpi-floor-min",
+  "file": "engine/src/index.ts",
+  "find": "r = Math.max(r, esc.cpiFloorPercent);",
+  "replace": "r = Math.min(r, esc.cpiFloorPercent);",
+  "note": "CPI floor applied as a ceiling"
+ },
+ {
+  "id": "cpi-cap-max",
+  "file": "engine/src/index.ts",
+  "find": "r = Math.min(r, esc.cpiCapPercent);",
+  "replace": "r = Math.max(r, esc.cpiCapPercent);",
+  "note": "CPI cap applied as a floor"
+ },
+ {
+  "id": "profile-blend-guard",
+  "file": "engine/src/index.ts",
+  "find": "if (den <= 0) return marketRate(profiles[keys[0]!]!",
+  "replace": "if (den < 0) return marketRate(profiles[keys[0]!]!",
+  "note": "Zero-weight blend guard den <= 0 changed to den < 0",
+  "gap": "Probably equivalent: only differs when the blend weights sum to exactly zero. A fixture with a zero-weight profile mix would pin it."
+ },
+ {
+  "id": "rollover-horizon-guard",
+  "file": "engine/src/index.ts",
+  "find": "  if (t >= h) return out;\n  const next = rolloverProfileOf(ctx, profile);\n\n",
+  "replace": "  if (t > h) return out;\n  const next = rolloverProfileOf(ctx, profile);\n\n",
+  "note": "Rollover horizon guard t >= h changed to t > h",
+  "gap": "Probably equivalent: a rollover that starts exactly at the horizon contributes nothing either way. A horizon-boundary golden would settle it."
+ },
+ {
+  "id": "renewal-probability-percent",
+  "file": "engine/src/index.ts",
+  "find": "const p = (profile.renewalProbabilityPercent ?? 0) / 100;\n  const T = profile.termMonths;\n  const D = profile.downtimeMonths ?? 0;\n  const nnn = (profile.reimbursementStructure ?? \"nnn\") === \"nnn\" || (profile.reimbursementStructure ?? \"nnn\") === \"nn\";\n  if (",
+  "replace": "const p = (profile.renewalProbabilityPercent ?? 0) / 10;\n  const T = profile.termMonths;\n  const D = profile.downtimeMonths ?? 0;\n  const nnn = (profile.reimbursementStructure ?? \"nnn\") === \"nnn\" || (profile.reimbursementStructure ?? \"nnn\") === \"nn\";\n  if (",
+  "note": "Generic rollover renewal probability scaled by 10"
+ },
+ {
+  "id": "renewal-rent-percent",
+  "file": "engine/src/index.ts",
+  "find": "const rate0 = ((profile.renewalRentPercentOfMarket ?? 100) / 100) * marketRate(profile, sf, t, ctx);",
+  "replace": "const rate0 = marketRate(profile, sf, t, ctx);",
+  "note": "Renewal rent ignores renewalRentPercentOfMarket"
+ },
+ {
+  "id": "new-tenant-downtime-start",
+  "file": "engine/src/index.ts",
+  "find": "    const s = t + D;\n    if (s < h || true) {",
+  "replace": "    const s = t + D + 1;\n    if (s < h || true) {",
+  "note": "New-tenant lease starts one month after downtime ends"
+ },
+ {
+  "id": "option-percent-of-market",
+  "file": "engine/src/index.ts",
+  "find": "optRent = (opt.percentOfMarket / 100) * market;",
+  "replace": "optRent = (opt.percentOfMarket / 10) * market;",
+  "note": "Percent-of-market renewal option rent scaled by 10"
+ },
+ {
+  "id": "option-rent-capped-at-market",
+  "file": "engine/src/index.ts",
+  "find": "rate0: Math.min(optRent, market),",
+  "replace": "rate0: optRent,",
+  "note": "Renewal option rent no longer capped at market",
+  "gap": "A golden whose renewal option (fixed or percent_of_market) is ABOVE projected market at expiry, so the cap at market bites. Existing options are at or below market."
+ },
+ {
+  "id": "option-fixed-escalation",
+  "file": "engine/src/index.ts",
+  "find": "const esc = ov.isFixed ? undefined : profile.escalation;",
+  "replace": "const esc = profile.escalation;",
+  "note": "Fixed-rent renewal option escalates like the market profile"
+ },
+ {
+  "id": "free-rent-boundary",
+  "file": "engine/src/index.ts",
+  "find": "if (t < freeMonths) dst.free[m]! += rate;",
+  "replace": "if (t <= freeMonths) dst.free[m]! += rate;",
+  "note": "One extra free-rent month on market leases (< to <=)"
+ },
+ {
+  "id": "contract-step-boundary",
+  "file": "engine/src/index.ts",
+  "find": "if (monthIndex(s.startDate, ctx.start) <= m) { step = s; found = true; }",
+  "replace": "if (monthIndex(s.startDate, ctx.start) < m) { step = s; found = true; }",
+  "note": "Rent schedule step takes effect a month late (<= to <)"
+ },
+ {
+  "id": "contract-escalation-after-last",
+  "file": "engine/src/index.ts",
+  "find": "if (esc && esc.type !== \"none\" && lastStart <= m) {",
+  "replace": "if (esc && esc.type !== \"none\" && lastStart < m) {",
+  "note": "Escalation after the last schedule step begins a month late",
+  "gap": "Probably equivalent: at the month the last step starts the escalation count is zero, so the factor is 1 either way."
+ },
+ {
+  "id": "fixed-amount-step",
+  "file": "engine/src/index.ts",
+  "find": "rate = base + monthlyTotal(esc.amount ?? 0, lease.baseRent.unit, lease.leasedSF) * k;",
+  "replace": "rate = base + monthlyTotal(esc.amount ?? 0, lease.baseRent.unit, lease.leasedSF) * (k + 1);",
+  "note": "Fixed-amount escalation applies one extra step",
+  "gap": "A golden with a fixed_amount escalation on an in-place lease (no example uses fixed_amount at all)."
+ },
+ {
+  "id": "abatement-end-boundary",
+  "file": "engine/src/index.ts",
+  "find": "&& m <= monthIndex(fr.endDate, ctx.start)) {",
+  "replace": "&& m < monthIndex(fr.endDate, ctx.start)) {",
+  "note": "Free-rent window excludes its end month (<= to <)"
+ },
+ {
+  "id": "abatement-percent",
+  "file": "engine/src/index.ts",
+  "find": "const pct = (fr.percentAbated ?? 100) / 100;",
+  "replace": "const pct = 1;",
+  "note": "Partial free rent always abates 100 percent",
+  "gap": "A golden with a partial rent abatement (percentAbated below 100). The only abatement in the examples is 100 percent."
+ },
+ {
+  "id": "controllable-default",
+  "file": "engine/src/index.ts",
+  "find": "return !(item.category === \"real_estate_taxes\" || item.category === \"insurance\" || item.category === \"utilities\");",
+  "replace": "return !(item.category === \"real_estate_taxes\" || item.category === \"insurance\");",
+  "note": "Utilities treated as controllable (cap-eligible)"
+ },
+ {
+  "id": "percent-fee-scale",
+  "file": "engine/src/index.ts",
+  "find": "const f = item.amount / 100;",
+  "replace": "const f = item.amount / 10;",
+  "note": "Percent-of-EGR expense scaled by 10"
+ },
+ {
+  "id": "expense-per-sf",
+  "file": "engine/src/index.ts",
+  "find": "let annual = item.amountUnit === \"per_sf_per_year\" ? item.amount * ctx.buildingSF : item.amount;",
+  "replace": "let annual = item.amount;",
+  "note": "Per-SF expenses treated as annual totals"
+ },
+ {
+  "id": "expense-below-line",
+  "file": "engine/src/index.ts",
+  "find": "if (item.belowTheLine) out.belowLine += monthly;",
+  "replace": "if (false) out.belowLine += monthly;",
+  "note": "Below-the-line expenses folded into operating expenses"
+ },
+ {
+  "id": "cap-percent-scale",
+  "file": "engine/src/index.ts",
+  "find": "const c = cap.capPercent / 100;",
+  "replace": "const c = cap.capPercent / 10;",
+  "note": "Expense cap percent scaled by 10"
+ },
+ {
+  "id": "cap-basis-default",
+  "file": "engine/src/index.ts",
+  "find": "const basis = cap.basis ?? \"cumulative_compounded\";\n  const base",
+  "replace": "const basis = cap.basis ?? \"cumulative\";\n  const base",
+  "note": "Default cap basis changed from compounded to cumulative",
+  "gap": "A golden with an expense cap that leaves basis out, run long enough (3+ years) for cumulative and compounded to differ. The example states the basis explicitly."
+ },
+ {
+  "id": "cap-non-cumulative-prev",
+  "file": "engine/src/index.ts",
+  "find": "prevPaid = Math.min(actual(y), ceiling);",
+  "replace": "prevPaid = ceiling;",
+  "note": "Non-cumulative cap ignores the prior year's billed amount",
+  "gap": "A golden with expenseCap.basis non_cumulative. No example uses that basis."
+ },
+ {
+  "id": "cap-skip",
+  "file": "engine/src/index.ts",
+  "find": "if (excess > 0) mgRecov[m]! -= share * excess * adminMarkup;",
+  "replace": "if (excess > 1e12) mgRecov[m]! -= share * excess * adminMarkup;",
+  "note": "Expense cap never reduces recoveries"
+ },
+ {
+  "id": "expiry-boundary",
+  "file": "engine/src/index.ts",
+  "find": "const expiry = monthIndex(lease.expirationDate, ctx.start) + 1;",
+  "replace": "const expiry = monthIndex(lease.expirationDate, ctx.start);",
+  "note": "In-place lease ends a month early (drop the + 1 on expiration)"
+ },
+ {
+  "id": "prorata-share",
+  "file": "engine/src/index.ts",
+  "find": "const share = (lease.reimbursement.proRataSharePercent ?? (lease.leasedSF / ctx.buildingSF) * 100) / 100;",
+  "replace": "const share = (lease.leasedSF / ctx.buildingSF);",
+  "note": "Stated pro-rata share ignored in favor of SF share",
+  "gap": "A golden where proRataSharePercent differs from leasedSF over buildingSF. Every stated share (100) equals the SF share."
+ },
+ {
+  "id": "mg-stop-per-sf",
+  "file": "engine/src/index.ts",
+  "find": "mgBaseMonthly = (r.expenseStopPerSF * lease.leasedSF) / 12 / share;",
+  "replace": "mgBaseMonthly = (r.expenseStopPerSF * lease.leasedSF) / 12;",
+  "note": "Expense stop not converted to a building-level base",
+  "gap": "A golden with a modified-gross lease using expenseStopPerSF (warning mg_stop_applied). None of the examples does."
+ },
+ {
+  "id": "mg-base-year-deflation",
+  "file": "engine/src/index.ts",
+  "find": "mgBaseMonthly = recovNow / Math.pow(1 + g / 100, Math.max(0, yearsBack));",
+  "replace": "mgBaseMonthly = recovNow;",
+  "note": "Estimated base-year expenses not deflated",
+  "gap": "A golden with a modified-gross lease that states baseYear but not baseYearExpenseAmount (warning mg_base_year_estimated). The example states the exact amount, so the deflation path never runs."
+ },
+ {
+  "id": "ti-funding-month",
+  "file": "engine/src/index.ts",
+  "find": "Math.max(0, monthIndex(lease.tenantImprovements!.fundingDate, ctx.start)) : Math.max(1, c0);",
+  "replace": "Math.max(0, monthIndex(lease.tenantImprovements!.fundingDate, ctx.start)) : Math.max(0, c0);",
+  "note": "Unfunded in-place TI default funding month moved from month 1 to month 0",
+  "gap": "A golden with an in-place lease that has unfunded tenantImprovements and no fundingDate. Every example funds with a date."
+ },
+ {
+  "id": "lc-percent-of-rent",
+  "file": "engine/src/index.ts",
+  "find": "lcAmt = (lcObj.percentOfTotalRent / 100) * totRent;",
+  "replace": "lcAmt = (lcObj.percentOfTotalRent / 10) * totRent;",
+  "note": "In-place leasing commission percent scaled by 10",
+  "gap": "A golden with in-place leasingCommissions given as percentOfTotalRent. No example uses it."
+ },
+ {
+  "id": "recovery-fraction-cap",
+  "file": "engine/src/index.ts",
+  "find": "const recovFrac = Math.min(1, total.recovNNN[m]! / ctx.buildingSF);",
+  "replace": "const recovFrac = total.recovNNN[m]! / ctx.buildingSF;",
+  "note": "NNN recovery fraction no longer capped at 100 percent of the building",
+  "gap": "A fixture where NNN leased square feet exceed the building (overlapping suites). A guard case; lint may already reject such files, in which case it is unreachable."
+ },
+ {
+  "id": "fee-den-guard",
+  "file": "engine/src/index.ts",
+  "find": "return num / (den <= 0 ? 1 : den);",
+  "replace": "return num / den;",
+  "note": "Recoverable-fee solver loses its non-positive denominator guard",
+  "gap": "A fixture where recoverable percent fees are 100 percent or more of revenue, so the solver denominator is not positive. An extreme edge case."
+ },
+ {
+  "id": "fee-egr-floor",
+  "file": "engine/src/index.ts",
+  "find": "const mgmt = e.pct.egr * Math.max(0, egrNet) + e.pct.rent * rentCollected + e.pct.total * egr;",
+  "replace": "const mgmt = e.pct.egr * egrNet + e.pct.rent * rentCollected + e.pct.total * egr;",
+  "note": "Percent-of-EGR fee can go negative (drop the zero floor)"
+ },
+ {
+  "id": "gv-dedup",
+  "file": "engine/src/index.ts",
+  "find": "const gvLoss = Math.max(0, gvPct * (total.pot[m]! + recoveries) - explicitVacancy);",
+  "replace": "const gvLoss = Math.max(0, gvPct * (total.pot[m]! + recoveries));",
+  "note": "General vacancy no longer de-duplicated against explicit vacancy"
+ },
+ {
+  "id": "cashflow-lc",
+  "file": "engine/src/index.ts",
+  "find": "model.cashFlow[m] = noi - e.belowLine - total.ti[m]! - total.lc[m]!;",
+  "replace": "model.cashFlow[m] = noi - e.belowLine - total.ti[m]!;",
+  "note": "Leasing commissions left out of cash flow"
+ },
+ {
+  "id": "pv-annual-period",
+  "file": "engine/src/index.ts",
+  "find": "const t = convention === \"mid\" ? y + 0.5 : y + 1;",
+  "replace": "const t = convention === \"mid\" ? y + 0.5 : y;",
+  "note": "Annual end-of-period discounting uses year y instead of y + 1",
+  "gap": "A golden with discountTiming annual and the end convention. Every example discounts monthly."
+ },
+ {
+  "id": "directcap-in-place",
+  "file": "engine/src/index.ts",
+  "find": "else if (dc.noiBasis === \"in_place\") basisNOI = model.noi[0]! * 12;",
+  "replace": "else if (dc.noiBasis === \"in_place\") basisNOI = model.noi[0]! * 11;",
+  "note": "In-place NOI annualized by 11 instead of 12",
+  "gap": "A golden with directCap.noiBasis in_place. No example uses it."
+ },
+ {
+  "id": "directcap-below-line",
+  "file": "engine/src/index.ts",
+  "find": "if (dc.deductBelowTheLineItems) basisNOI -= sum(model.belowLine, 0, 12);",
+  "replace": "if (dc.deductBelowTheLineItems) basisNOI += sum(model.belowLine, 0, 12);",
+  "note": "Below-the-line items added instead of deducted in direct cap",
+  "gap": "A golden with directCap.deductBelowTheLineItems true and non-zero below-the-line expenses. The flag is only exercised on the terminal value."
+ },
+ {
+  "id": "directcap-cap-rate",
+  "file": "engine/src/index.ts",
+  "find": "let value = basisNOI / (dc.capRatePercent / 100);",
+  "replace": "let value = basisNOI / (dc.capRatePercent / 10);",
+  "note": "Direct cap rate scaled by 10"
+ },
+ {
+  "id": "directcap-mtm-discount",
+  "file": "engine/src/index.ts",
+  "find": "mtm += model.contractVsMarket[m]! / Math.pow(1 + r, (m + 1) / 12);",
+  "replace": "mtm += model.contractVsMarket[m]! / Math.pow(1 + r, m / 12);",
+  "note": "Mark-to-market discounts from month 0 instead of month 1"
+ },
+ {
+  "id": "terminal-cap-rate",
+  "file": "engine/src/index.ts",
+  "find": "terminalGross = tNOI / (tv.capRatePercent! / 100);",
+  "replace": "terminalGross = tNOI / (tv.capRatePercent! / 10);",
+  "note": "Terminal cap rate scaled by 10"
+ },
+ {
+  "id": "terminal-reassessment-rate",
+  "file": "engine/src/index.ts",
+  "find": "terminalGross = (tNOI + sellerTax) / (tv.capRatePercent! / 100 + rx.ratePct / 100);",
+  "replace": "terminalGross = (tNOI + sellerTax) / (tv.capRatePercent! / 100);",
+  "note": "Terminal cap not loaded by the reassessed tax rate"
+ },
+ {
+  "id": "terminal-appreciation",
+  "file": "engine/src/index.ts",
+  "find": "Math.pow(1 + tv.annualAppreciationPercent! / 100, H / 12);\n  }\n\n  let unfunded",
+  "replace": "Math.pow(1 + tv.annualAppreciationPercent! / 100, H / 12 - 1);\n  }\n\n  let unfunded",
+  "note": "Grown-purchase-price terminal appreciates one year short",
+  "gap": "A golden with terminalValue.method grown_purchase_price. No example uses it."
+ },
+ {
+  "id": "terminal-unfunded",
+  "file": "engine/src/index.ts",
+  "find": "terminalGross -= unfunded;",
+  "replace": "terminalGross += unfunded;",
+  "note": "Unfunded free rent added to the terminal value instead of deducted"
+ },
+ {
+  "id": "reversion-discount",
+  "file": "engine/src/index.ts",
+  "find": "const rRev = dcf.reversionDiscountRatePercent ?? dcf.discountRatePercent;",
+  "replace": "const rRev = dcf.discountRatePercent;",
+  "note": "Separate reversion discount rate ignored"
+ },
+ {
+  "id": "debt-ltv",
+  "file": "engine/src/index.ts",
+  "find": "amount = (d.ltvPercent / 100) * deal.valuation.purchasePrice;",
+  "replace": "amount = (d.ltvPercent / 10) * deal.valuation.purchasePrice;",
+  "note": "Loan-to-value percent scaled by 10"
+ },
+ {
+  "id": "debt-io-boundary",
+  "file": "engine/src/index.ts",
+  "find": "if (age < io || d.amortizationMonths == null) {",
+  "replace": "if (age <= io || d.amortizationMonths == null) {",
+  "note": "Interest-only period one month too long (< to <=)"
+ },
+ {
+  "id": "debt-amortization",
+  "file": "engine/src/index.ts",
+  "find": "(bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths)));",
+  "replace": "(bal * i) / (1 - Math.pow(1 + i, -(d.amortizationMonths - 1)));",
+  "note": "Amortization payment computed for one fewer month"
+ },
+ {
+  "id": "debt-principal-cap",
+  "file": "engine/src/index.ts",
+  "find": "const principal = Math.min(bal, pmt - interest);",
+  "replace": "const principal = pmt - interest;",
+  "note": "Principal repayment no longer capped at the balance",
+  "gap": "A golden where the loan fully amortizes inside the horizon (short amortizationMonths), so the final principal payment hits the balance cap."
+ },
+ {
+  "id": "debt-dscr",
+  "file": "engine/src/index.ts",
+  "find": "dscrYear1: y1 > 0 ? round2(noiY1 / y1) : null,",
+  "replace": "dscrYear1: y1 > 0 ? round2(y1 / noiY1) : null,",
+  "note": "DSCR inverted (debt service over NOI)"
+ },
+ {
+  "id": "irr-bracket",
+  "file": "engine/src/index.ts",
+  "find": "let lo = -0.08, hi = 0.5;",
+  "replace": "let lo = -0.08, hi = 0.005;",
+  "note": "IRR bisection upper bound too low for high-return deals"
+ },
+ {
+  "id": "returns-terminal",
+  "file": "engine/src/index.ts",
+  "find": "cfU[H] = cfU[H]! + dcfRes.terminalNet;",
+  "replace": "cfU[H] = cfU[H]! + dcfRes.terminalGross;",
+  "note": "Unlevered IRR uses terminal gross instead of net of selling costs"
+ },
+ {
+  "id": "returns-levered-service",
+  "file": "engine/src/index.ts",
+  "find": "for (let m = 0; m < H; m++) cfL.push(model.cashFlow[m]! - debt.service[m]!);",
+  "replace": "for (let m = 0; m < H; m++) cfL.push(model.cashFlow[m]!);",
+  "note": "Debt service left out of levered cash flow"
+ },
+ {
+  "id": "sensitivity-selling-costs",
+  "file": "engine/src/index.ts",
+  "find": "const net = (gross - unfunded) * (1 - (tv.sellingCostsPercent ?? 0) / 100);",
+  "replace": "const net = (gross - unfunded);",
+  "note": "Sensitivity grid ignores selling costs"
+ },
+ {
+  "id": "annual-rollup-months",
+  "file": "engine/src/index.ts",
+  "find": "const a = y * 12, b = Math.min(H, a + 12);",
+  "replace": "const a = y * 12, b = Math.min(H, a + 11);",
+  "note": "Annual summary rows span 11 months"
+ },
+ {
+  "id": "yield-cost-base",
+  "file": "engine/src/index.ts",
+  "find": "const cost = v.purchasePrice * (1 + (v.acquisitionCostsPercent ?? 0) / 100) + sum(model.ti, 0, b) + sum(model.lc, 0, b);",
+  "replace": "const cost = v.purchasePrice * (1 + (v.acquisitionCostsPercent ?? 0) / 100) + sum(model.ti, 0, b);",
+  "note": "Yield-on-cost basis omits cumulative leasing commissions"
+ },
+ {
+  "id": "roll-rent-percent",
+  "file": "engine/src/index.ts",
+  "find": "rollNext12ByRentPercent: totRent > 0 ? round2((rollRent / totRent) * 100) : 0,",
+  "replace": "rollNext12ByRentPercent: totRent > 0 ? round2((rollRent / totRent) * 10) : 0,",
+  "note": "Rolling-next-12-months rent percent scaled by 10"
+ },
+ {
+  "id": "inplace-vs-market-gap",
+  "file": "engine/src/index.ts",
+  "find": "const gapPct = waInPlace != null && waMarket ? round2(((waInPlace - waMarket) / waMarket) * 100) : null;",
+  "replace": "const gapPct = waInPlace != null && waMarket ? round2(((waInPlace - waMarket) / waInPlace) * 100) : null;",
+  "note": "In-place vs market gap measured against in-place rent"
+ },
+ {
+  "id": "portfolio-levered-debt",
+  "file": "engine/src/index.ts",
+  "find": "cfL[H]! += dcfRes.terminalNet - (debt ? (debt.balance[H - 1] ?? 0) : 0);",
+  "replace": "cfL[H]! += dcfRes.terminalNet;",
+  "note": "Portfolio levered cash flow ignores loan payoff"
+ }
+]
