@@ -1,0 +1,630 @@
+{
+  "kit": "ore-conformance",
+  "manifestVersion": 1,
+  "oreFormatVersion": "0.1.0",
+  "comparison": {
+    "rule": "exact",
+    "detail": "Output is parsed as JSON, re-serialized with 2-space indentation and the key order the file gives, and compared as text, with the informational engineVersion field removed from both sides; this is how the repository's own goldens are checked today. Assertion entries compare one number with the stated absolute tolerance.",
+    "normative": true
+  },
+  "suites": {
+    "examples": {
+      "kind": "engine-exact",
+      "mode": "engine",
+      "description": "Every published example: full engine output equals the locked golden.",
+      "entries": [
+        {
+          "id": "corporate-net-lease",
+          "input": "../examples/corporate-net-lease.ore",
+          "inputSha256": "630ebc7e3158327771cd67c37e7024c5cdd6349207a5dc5c1ddf1333d0fe4401",
+          "expected": "../engine/golden/corporate-net-lease.golden.json",
+          "expectedSha256": "910df9283ef6930e45c3ef0156318aeb7e15669165f0d795ea849b7d3dda8bb3"
+        },
+        {
+          "id": "covered-land-play",
+          "input": "../examples/covered-land-play.ore",
+          "inputSha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7",
+          "expected": "../engine/golden/covered-land-play.golden.json",
+          "expectedSha256": "89cee1fc865d4f78241c99bf44216571b88a1d84590fa38956af1e48c79e0c09"
+        },
+        {
+          "id": "estate-mark-to-market",
+          "input": "../examples/estate-mark-to-market.ore",
+          "inputSha256": "abbd1aa2b811dc602ed3067c18b6b5514089fa3bef76babfd2d025d642936498",
+          "expected": "../engine/golden/estate-mark-to-market.golden.json",
+          "expectedSha256": "5d49c6d0dfbfe0f12207bf7b3cf8b5c7db183608f0b93ff9fb68a4bdb185b44a"
+        },
+        {
+          "id": "multi-tenant-infill",
+          "input": "../examples/multi-tenant-infill.ore",
+          "inputSha256": "fc814c916fe238d5cb4960b36ae0c5137a37086edf6010678ac28ac8f8f81bda",
+          "expected": "../engine/golden/multi-tenant-infill.golden.json",
+          "expectedSha256": "538886f4bcd9ac06ae9e4dda53c1285ba44885f7eef8e8f103e6a11320146405"
+        },
+        {
+          "id": "single-tenant-nnn",
+          "input": "../examples/single-tenant-nnn.ore",
+          "inputSha256": "0091ba1dd2fbd2b1a1572e3a5d5bfa52d95048962c9c9daed655ca8786484843",
+          "expected": "../engine/golden/single-tenant-nnn.golden.json",
+          "expectedSha256": "a8e5164e742882fe7c31e2f8f0dee968eb66c60eca3401c03396e96247ac03b6"
+        },
+        {
+          "id": "small-multifamily",
+          "input": "../examples/small-multifamily.ore",
+          "inputSha256": "fd0e2fcd0f2b7e3ae5ad3f54d48e4a6c9435627645998228317eb26d1f47e9a8",
+          "expected": "../engine/golden/small-multifamily.golden.json",
+          "expectedSha256": "4664c3f899e2ad4bd2b8be24e7758473a3ec77538096b4b6fb07d4ac14d1a7dc"
+        },
+        {
+          "id": "vacant-lease-up",
+          "input": "../examples/vacant-lease-up.ore",
+          "inputSha256": "ef57e2b8d8455756cbcae5db52feb924a33ceff8c02bab332ade7f69aec9c847",
+          "expected": "../engine/golden/vacant-lease-up.golden.json",
+          "expectedSha256": "65521b0b74eb0c97247c5a5d97020f30899cc7b1ecf83d20497c357e44423abd"
+        },
+        {
+          "id": "value-add-rollover",
+          "input": "../examples/value-add-rollover.ore",
+          "inputSha256": "6410a5f09a88326edbde0dae09f4835de18d7a497e88d957bfee41214d5a6683",
+          "expected": "../engine/golden/value-add-rollover.golden.json",
+          "expectedSha256": "2857ca69753e0df420fa62bafeee6c43379c4788878971d77e07ffd09bd16dfe"
+        }
+      ]
+    },
+    "portfolio": {
+      "kind": "portfolio-exact",
+      "mode": "portfolio",
+      "description": "All examples combined, in filename order.",
+      "entries": [
+        {
+          "id": "portfolio-all-examples",
+          "inputs": [
+            {
+              "label": "corporate-net-lease",
+              "path": "../examples/corporate-net-lease.ore",
+              "sha256": "630ebc7e3158327771cd67c37e7024c5cdd6349207a5dc5c1ddf1333d0fe4401"
+            },
+            {
+              "label": "covered-land-play",
+              "path": "../examples/covered-land-play.ore",
+              "sha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7"
+            },
+            {
+              "label": "estate-mark-to-market",
+              "path": "../examples/estate-mark-to-market.ore",
+              "sha256": "abbd1aa2b811dc602ed3067c18b6b5514089fa3bef76babfd2d025d642936498"
+            },
+            {
+              "label": "multi-tenant-infill",
+              "path": "../examples/multi-tenant-infill.ore",
+              "sha256": "fc814c916fe238d5cb4960b36ae0c5137a37086edf6010678ac28ac8f8f81bda"
+            },
+            {
+              "label": "single-tenant-nnn",
+              "path": "../examples/single-tenant-nnn.ore",
+              "sha256": "0091ba1dd2fbd2b1a1572e3a5d5bfa52d95048962c9c9daed655ca8786484843"
+            },
+            {
+              "label": "small-multifamily",
+              "path": "../examples/small-multifamily.ore",
+              "sha256": "fd0e2fcd0f2b7e3ae5ad3f54d48e4a6c9435627645998228317eb26d1f47e9a8"
+            },
+            {
+              "label": "vacant-lease-up",
+              "path": "../examples/vacant-lease-up.ore",
+              "sha256": "ef57e2b8d8455756cbcae5db52feb924a33ceff8c02bab332ade7f69aec9c847"
+            },
+            {
+              "label": "value-add-rollover",
+              "path": "../examples/value-add-rollover.ore",
+              "sha256": "6410a5f09a88326edbde0dae09f4835de18d7a497e88d957bfee41214d5a6683"
+            }
+          ],
+          "expected": "../engine/golden/portfolio.golden.json",
+          "expectedSha256": "fa6bbb0acc6155982ca336664394b209b1be1cdb65dade0c78d9cb29c0508605"
+        }
+      ]
+    },
+    "lint-invalid": {
+      "kind": "lint-exact",
+      "mode": "lint",
+      "description": "Invalid fixtures: lint issues (code, severity, path, in order) and schemaValid match. Message text is not compared.",
+      "entries": [
+        {
+          "id": "enum-value-unknown",
+          "input": "../engine/golden/invalid/enum-value-unknown.ore",
+          "inputSha256": "144d2c39b382b13f36225ba86df0e8d85edf4e5d57055a030f2c4ba11e4ed3b1",
+          "expected": "../engine/golden/invalid/enum-value-unknown.lint.json",
+          "expectedSha256": "1300f9d4443cb8e0b13df3499d7b38e701a55d6aa23db7d56b109226c5c0d477"
+        },
+        {
+          "id": "expense-id-duplicate",
+          "input": "../engine/golden/invalid/expense-id-duplicate.ore",
+          "inputSha256": "87787e8219e11eb8a32cdff9bddf796f47755347de4afbc1cc0e219147ac328e",
+          "expected": "../engine/golden/invalid/expense-id-duplicate.lint.json",
+          "expectedSha256": "858d24263662c3c764be6d0a984a252c71e22d44292db45fcd2c05adc967002f"
+        },
+        {
+          "id": "expense-ref-unknown",
+          "input": "../engine/golden/invalid/expense-ref-unknown.ore",
+          "inputSha256": "e9a5d942b455ec91072f4c4063295a624fb2ee970dd947352670cc0d3bbcb396",
+          "expected": "../engine/golden/invalid/expense-ref-unknown.lint.json",
+          "expectedSha256": "8730db68badcbbd7f297132af3eb7a188ed5476de268efb904cef598926554f7"
+        },
+        {
+          "id": "lease-id-duplicate",
+          "input": "../engine/golden/invalid/lease-id-duplicate.ore",
+          "inputSha256": "0f44902ead95b4a88a43c368319beb28eda51ba02212baa2bf2c286b1926d468",
+          "expected": "../engine/golden/invalid/lease-id-duplicate.lint.json",
+          "expectedSha256": "913fafce9eb33d4aa0b7a6d5d7239dba58f4d7962d9b4e4d8ebbf7440bbcfd24"
+        },
+        {
+          "id": "leasing-profile-unused",
+          "input": "../engine/golden/invalid/leasing-profile-unused.ore",
+          "inputSha256": "57eb83acc2f9c3c04e19b6087692afb78cfaa54f9d57aa5155bafbe794b89dd2",
+          "expected": "../engine/golden/invalid/leasing-profile-unused.lint.json",
+          "expectedSha256": "95c59cf62543ee9a1e0af0aee65f083ef36fc83a12822e0ea3cc86a877178115"
+        },
+        {
+          "id": "option-field-mismatch",
+          "input": "../engine/golden/invalid/option-field-mismatch.ore",
+          "inputSha256": "03ab5f1b253e4767be321efc06785070524c9a723877cc38236a786693197f13",
+          "expected": "../engine/golden/invalid/option-field-mismatch.lint.json",
+          "expectedSha256": "d0c706afa491885d0a04889de4f53a56fa6f99af0c5563888bdd026624cbf629"
+        },
+        {
+          "id": "option-rent-incomplete",
+          "input": "../engine/golden/invalid/option-rent-incomplete.ore",
+          "inputSha256": "a2fde79ba329bd68d977472c7b6886d89d0f4e5f9a929b4e4823c431da2c1515",
+          "expected": "../engine/golden/invalid/option-rent-incomplete.lint.json",
+          "expectedSha256": "bf797ae97b675eccb8d07185f602c49c68d7cabd0ce81d4732ba8ec0a8388187"
+        },
+        {
+          "id": "percent-of-on-dollar-item",
+          "input": "../engine/golden/invalid/percent-of-on-dollar-item.ore",
+          "inputSha256": "8b568629da73e1f95ec2614c3b48b619254f9e6040d4674dafa8bcecc45afb63",
+          "expected": "../engine/golden/invalid/percent-of-on-dollar-item.lint.json",
+          "expectedSha256": "8ad4db080c1dd5a9107073ba4291168bf549b3105bacd305dfb8311ea0f3a767"
+        },
+        {
+          "id": "rent-steps-unordered",
+          "input": "../engine/golden/invalid/rent-steps-unordered.ore",
+          "inputSha256": "001ce915f4d489cf0a9d58e804b1d970be203223bbc15fcc3b98cf8df2ecc9c9",
+          "expected": "../engine/golden/invalid/rent-steps-unordered.lint.json",
+          "expectedSha256": "4cd25a38bba3aeb3e7a7c33f7e60b22ed2effda8c7d46526e0ec3a7188ee2bf7"
+        },
+        {
+          "id": "rollover-profile-chain",
+          "input": "../engine/golden/invalid/rollover-profile-chain.ore",
+          "inputSha256": "b7bc7850549aea1c96aadfa1d023cbbd9a2a0bb08bf2dc7ff353544024b14365",
+          "expected": "../engine/golden/invalid/rollover-profile-chain.lint.json",
+          "expectedSha256": "00c615dc895658653bf3b50a5f24ad4a516cc178c133df8a441725d76b9cd8b2"
+        },
+        {
+          "id": "rollover-profile-unknown",
+          "input": "../engine/golden/invalid/rollover-profile-unknown.ore",
+          "inputSha256": "668a869c746996785719299d9f88c824935ce90929efda571902632b8172b4a5",
+          "expected": "../engine/golden/invalid/rollover-profile-unknown.lint.json",
+          "expectedSha256": "037e29271e09c42ab7d96fca2e7d0d59643cf7682224adf2284c34b540e12e84"
+        },
+        {
+          "id": "space-type-unknown",
+          "input": "../engine/golden/invalid/space-type-unknown.ore",
+          "inputSha256": "01a702bebfa76263ae736ccd7989290948be11df1ef530c685ad04781d126689",
+          "expected": "../engine/golden/invalid/space-type-unknown.lint.json",
+          "expectedSha256": "2071b7af346d4d538a3452850bcd211086fab189d3bbb4e956e3c5523e9af819"
+        },
+        {
+          "id": "space-type-without-profiles",
+          "input": "../engine/golden/invalid/space-type-without-profiles.ore",
+          "inputSha256": "d2ba8c1b35af7ce8c798aadce1579aae6ccd0e9cc782a717ee654bfae09716a9",
+          "expected": "../engine/golden/invalid/space-type-without-profiles.lint.json",
+          "expectedSha256": "64658f2c16d34efa74107d82c020f10efe0d9d2381812a8cdae89ae413d946f4"
+        },
+        {
+          "id": "unknown-field",
+          "input": "../engine/golden/invalid/unknown-field.ore",
+          "inputSha256": "50b7b9e65d5e7c470bf510cf7d8c6755234cce1b2640af3fd6ecd9b4c37a6a94",
+          "expected": "../engine/golden/invalid/unknown-field.lint.json",
+          "expectedSha256": "8ad4db080c1dd5a9107073ba4291168bf549b3105bacd305dfb8311ea0f3a767"
+        }
+      ]
+    },
+    "lint-examples-clean": {
+      "kind": "lint-no-errors",
+      "mode": "lint",
+      "description": "Every published example lints with no error-severity issue.",
+      "entries": [
+        {
+          "id": "corporate-net-lease",
+          "input": "../examples/corporate-net-lease.ore",
+          "inputSha256": "630ebc7e3158327771cd67c37e7024c5cdd6349207a5dc5c1ddf1333d0fe4401"
+        },
+        {
+          "id": "covered-land-play",
+          "input": "../examples/covered-land-play.ore",
+          "inputSha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7"
+        },
+        {
+          "id": "estate-mark-to-market",
+          "input": "../examples/estate-mark-to-market.ore",
+          "inputSha256": "abbd1aa2b811dc602ed3067c18b6b5514089fa3bef76babfd2d025d642936498"
+        },
+        {
+          "id": "multi-tenant-infill",
+          "input": "../examples/multi-tenant-infill.ore",
+          "inputSha256": "fc814c916fe238d5cb4960b36ae0c5137a37086edf6010678ac28ac8f8f81bda"
+        },
+        {
+          "id": "single-tenant-nnn",
+          "input": "../examples/single-tenant-nnn.ore",
+          "inputSha256": "0091ba1dd2fbd2b1a1572e3a5d5bfa52d95048962c9c9daed655ca8786484843"
+        },
+        {
+          "id": "small-multifamily",
+          "input": "../examples/small-multifamily.ore",
+          "inputSha256": "fd0e2fcd0f2b7e3ae5ad3f54d48e4a6c9435627645998228317eb26d1f47e9a8"
+        },
+        {
+          "id": "vacant-lease-up",
+          "input": "../examples/vacant-lease-up.ore",
+          "inputSha256": "ef57e2b8d8455756cbcae5db52feb924a33ceff8c02bab332ade7f69aec9c847"
+        },
+        {
+          "id": "value-add-rollover",
+          "input": "../examples/value-add-rollover.ore",
+          "inputSha256": "6410a5f09a88326edbde0dae09f4835de18d7a497e88d957bfee41214d5a6683"
+        }
+      ]
+    },
+    "fee-basis": {
+      "kind": "engine-assertions",
+      "mode": "engine",
+      "description": "Percent fees are charged on the base they name. Expected values come from an independent calculation, not the engine.",
+      "entries": [
+        {
+          "id": "egr-default-5pct-vacancy",
+          "description": "egr (default), 5% vacancy",
+          "input": "cases/fee-basis/egr-default-5pct-vacancy.ore",
+          "inputSha256": "e867aa57dc1a6e67bf741ea6bea0e0801f4935303dbef2506bf6f5df3cd60d6b",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9120,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 228000,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 0,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "egr-1pct-credit-loss",
+          "description": "egr, 1% credit loss",
+          "input": "cases/fee-basis/egr-1pct-credit-loss.ore",
+          "inputSha256": "63aa09364208646feb496358bba2fead5461932a5aed514f6f1c42192477abab",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9029,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 225720,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 0,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "egr-stated",
+          "description": "percentOf egr stated",
+          "input": "cases/fee-basis/egr-stated.ore",
+          "inputSha256": "0385f2682c7b2753df76e5a492c2eb271bfb0b4a430179275a1fbfb97fd7fcba",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9120,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 228000,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 0,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "scheduled-rent-ignores-vacancy",
+          "description": "scheduled_rent ignores vacancy and credit loss",
+          "input": "cases/fee-basis/scheduled-rent-ignores-vacancy.ore",
+          "inputSha256": "447a9cfe8dc2bfee5c0a57c658fdaaaadcb9a284cf8acfbdc3245d584aa71be8",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9600,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 225720,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 0,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "scheduled-total-gross-lease",
+          "description": "scheduled_total on a gross lease equals scheduled rent",
+          "input": "cases/fee-basis/scheduled-total-gross-lease.ore",
+          "inputSha256": "225e9071dc4858ccd6e1ab6cd74741a7fd65b4ec1e5fd81d023d000e3009ba7f",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9600,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 228000,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 0,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-egr",
+          "description": "net lease, egr",
+          "input": "cases/fee-basis/net-lease-egr.ore",
+          "inputSha256": "72be8b29fad74805df690b65e9f873da0b39991e33f76248907437276ad54ca4",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9932,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 248292,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 24000,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-scheduled-rent",
+          "description": "net lease, scheduled_rent",
+          "input": "cases/fee-basis/net-lease-scheduled-rent.ore",
+          "inputSha256": "3ee71f20fa8f648795e916939425ac5be252839b2134421983d6552c22fe992c",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9600,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 248292,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 24000,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-scheduled-total",
+          "description": "net lease, scheduled_total includes recoveries",
+          "input": "cases/fee-basis/net-lease-scheduled-total.ore",
+          "inputSha256": "846cf8ed3afb3de602322d5b027b2efd23fc2d06ed985c91a45ec3c0b30f0b68",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -10560,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 248292,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 24000,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-recoverable-egr",
+          "description": "net lease, recoverable fee on egr",
+          "input": "cases/fee-basis/net-lease-recoverable-egr.ore",
+          "inputSha256": "fafaaf1bfe053adf0d442b8a9c148f126defb217155463aa12bebcd6751395c6",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -10320,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 257998,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 34320,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-recoverable-scheduled-rent",
+          "description": "net lease, recoverable fee on scheduled_rent",
+          "input": "cases/fee-basis/net-lease-recoverable-scheduled-rent.ore",
+          "inputSha256": "a095c1800e1b32dcd293658cd39c7a26cacca48650d956fac49832f4b5da43db",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -9600,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 257321,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 33600,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "net-lease-recoverable-scheduled-total",
+          "description": "net lease, recoverable fee on scheduled_total",
+          "input": "cases/fee-basis/net-lease-recoverable-scheduled-total.ore",
+          "inputSha256": "6454a6127875945dc7bc8f96518b4fb3b7e128621378f6c2d6a10d25171a4d68",
+          "assertions": [
+            {
+              "path": "noiBridgeYear1.managementFee",
+              "expected": -11000,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.effectiveGrossRevenue",
+              "expected": 258638,
+              "tolerance": 1
+            },
+            {
+              "path": "noiBridgeYear1.expenseRecoveries",
+              "expected": 35000,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "stabilized-5pct-vacancy-1pct-credit",
+          "description": "stabilized: 5% vacancy, 1% credit loss, egr fee",
+          "input": "cases/fee-basis/stabilized-5pct-vacancy-1pct-credit.ore",
+          "inputSha256": "f9b46ad85b5a636591d6efe267eabd2eb5690cf2e56bd5d3b846e2a053db7415",
+          "assertions": [
+            {
+              "path": "directCap.basisNOI",
+              "expected": 216691.2,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "stabilized-5pct-vacancy-no-credit",
+          "description": "stabilized: 5% vacancy, no credit loss",
+          "input": "cases/fee-basis/stabilized-5pct-vacancy-no-credit.ore",
+          "inputSha256": "8fe5b43de2f8eb5244a17089395ba57e8e5d30b0742d39e2adf3b5649911b460",
+          "assertions": [
+            {
+              "path": "directCap.basisNOI",
+              "expected": 218880,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    "excel-stress": {
+      "kind": "engine-exact",
+      "mode": "engine",
+      "description": "Synthetic stress fixtures built to reach every branch the workbook mirrors. Expected output is the reference engine's own output, locked (not independently derived).",
+      "entries": [
+        {
+          "id": "stress-fee-basis",
+          "input": "../excel/fixtures/stress-fee-basis.ore",
+          "inputSha256": "8b8e88b5d09584667b11b740c28cc91d21bd35abb10e220cc5b58b62b9df9c69",
+          "expected": "expected/excel-stress/stress-fee-basis.expected.json",
+          "expectedSha256": "d82a1d3e2850cd441847030f1a31f9f0ac296528550a6b1dc972150d7083992a"
+        },
+        {
+          "id": "stress-fee-floor",
+          "input": "../excel/fixtures/stress-fee-floor.ore",
+          "inputSha256": "1512389468198596ba0c5edb3eae09659302988f0dde6810f1631fc237f4287f",
+          "expected": "expected/excel-stress/stress-fee-floor.expected.json",
+          "expectedSha256": "ac4b61815229d74bdbb9d2a3c1e1d700d9d15aec6863f8680b86fb53d4a4acd9"
+        },
+        {
+          "id": "stress-fee-simple",
+          "input": "../excel/fixtures/stress-fee-simple.ore",
+          "inputSha256": "aa6550acf8e33015aee82924ccd815e1a1d9a534fe8b641341d98fc5ce01b426",
+          "expected": "expected/excel-stress/stress-fee-simple.expected.json",
+          "expectedSha256": "b0a5d55ba0ef526ecbc6a275eb348040fc10dd27a62d8e96491255939c50284f"
+        },
+        {
+          "id": "stress-multi-tenant",
+          "input": "../excel/fixtures/stress-multi-tenant.ore",
+          "inputSha256": "2509771bd710f77c580d860b8ad5310c552990122edf4fd7fa52a981ce10c8dc",
+          "expected": "expected/excel-stress/stress-multi-tenant.expected.json",
+          "expectedSha256": "63fa16cbce6040c2512244afa90579c5cf31d270673509ce703da9c94ce8bd99"
+        },
+        {
+          "id": "stress-rollover-profile",
+          "input": "../excel/fixtures/stress-rollover-profile.ore",
+          "inputSha256": "5da7c14f2aa6817ec84aed73c0d3151be3543af73aa1223895f787f829646e05",
+          "expected": "expected/excel-stress/stress-rollover-profile.expected.json",
+          "expectedSha256": "0fb2c22e094d01ae6a1026564d2fc7fabfeee0d6bf8df9e9682f6abdfb6466bb"
+        },
+        {
+          "id": "stress-single-tenant",
+          "input": "../excel/fixtures/stress-single-tenant.ore",
+          "inputSha256": "ff7097cc13f01af57474dd33b647d21e3ddf414c36c22523527befa87f9974d8",
+          "expected": "expected/excel-stress/stress-single-tenant.expected.json",
+          "expectedSha256": "cbf1cf3d2512cd1bb3d056157cc4a78ad49d5af485b9314f968be683dd9328d2"
+        },
+        {
+          "id": "stress-value-add",
+          "input": "../excel/fixtures/stress-value-add.ore",
+          "inputSha256": "278ce2a8d889578028db0f02550e53977e42e7790888fe30e17adf3aec9d3e6c",
+          "expected": "expected/excel-stress/stress-value-add.expected.json",
+          "expectedSha256": "e47436034f18de804014baf6bdf3a137cac17d19b2f280d66f244b8a4d930732"
+        },
+        {
+          "id": "stress-zero-rate",
+          "input": "../excel/fixtures/stress-zero-rate.ore",
+          "inputSha256": "9a1a815b8608ba0e52a7f0de058cedaf3aa84ea824a20312019ad6bf6b95afd6",
+          "expected": "expected/excel-stress/stress-zero-rate.expected.json",
+          "expectedSha256": "8d5c62122552440a61f6517d1ce8b4009f7c59108b1d8bc150d06afac367f9e7"
+        }
+      ]
+    }
+  }
+}
