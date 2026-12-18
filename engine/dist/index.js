@@ -8,7 +8,7 @@
 //   - rollover: true two-branch (renewal vs new tenant) expected-value
 //     blending, memoized, with branch-correct timing of downtime, free rent,
 //     and TI/LC (split, not lumped)
-//   - general vacancy: de-duplicated against explicit modeled downtime
+//   - general vacancy: de-duplicated against explicit modeled downtime and abated (free) rent
 //   - DCF: mid-period and annual discounting conventions; unfunded free-rent
 //     obligations deducted at exit when requested
 //   - debt: full amortization schedule, levered cash flows, levered returns
@@ -686,7 +686,7 @@ export function buildModel(deal, horizon, warnings) {
         // Percent fees are charged on a stated base, and a recoverable fee is itself recovered
         // from tenants, so recoveries (Rc) and the fee depend on each other. Closed form:
         //   R = scheduled rent, G = R + Rc (gross revenue before allowances),
-        //   g, c = general-vacancy and credit-loss rates, ev = explicit vacancy (downtime),
+        //   g, c = general-vacancy and credit-loss rates, ev = explicit vacancy (downtime + abated rent),
         //   gvLoss = g*(POT + Rc) - ev  (active branch; else 0),   cl = c*(G - gvLoss)
         //   N (EGR after both allowances) = (1-c)*(G - gvLoss) = a + b*Rc, with
         //     active branch: K = g*POT - ev, a = (1-c)*(R - K), b = (1-c)*(1-g)
@@ -704,7 +704,8 @@ export function buildModel(deal, horizon, warnings) {
         // the larger of their two fixed points.
         const rentCollected = total.sched[m];
         const fixedRecov = recovFrac * e.recoverableFixed + mgRecov[m];
-        const explicitVacancy = total.pot[m] - total.sched[m] - total.free[m];
+        // explicit vacancy = downtime plus abated (free) rent: both are potential rent already not collected
+        const explicitVacancy = total.pot[m] - total.sched[m];
         const solveRc = (K, w, pEr) => {
             const a = (1 - clPct) * (rentCollected - K);
             const b = (1 - clPct) * w;

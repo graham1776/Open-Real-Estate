@@ -156,7 +156,7 @@ thoroughly and **recovery income** and **lease optionality** crudely.
 | Element | Spec | Engine | Target | Standard / notes |
 |---|---|---|---|---|
 | Market rent by space type; stepped rent & expense growth; CPI assumption | ✅ | ✅ | | |
-| General vacancy, credit loss | ✅ | ✅ | | de-duplicated against explicit downtime |
+| General vacancy, credit loss | ✅ | ✅ | | de-duplicated against explicit downtime and abated (free) rent |
 | Renewal probability, downtime, market TI / LC / free rent | ✅ | ✅ | | |
 | Lease-up terms distinct from later rollovers | ✅ | ✅ | done (#60) | `leasingProfiles.<key>.rolloverProfile`: the space's profile prices the first generated lease, the named profile every rollover after it |
 | Per-lease rollover overrides (renewal probability, vacate flag) | ✗ | — | v0.x | #26; today a dedicated profile per tenant, now with `rolloverProfile` back to the general one |

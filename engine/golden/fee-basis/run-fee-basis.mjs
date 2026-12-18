@@ -107,10 +107,12 @@ for (const t of cases) {
     } else console.log(`PASS  ${t.name} (basis NOI ${r.basisNOI})`);
   }
 }
-// A fee is never negative. In a fully abated month the general-vacancy allowance (5% of
-// potential, $1,000) exceeds the month's revenue, so EGR after allowances goes below zero; the
-// egr fee is charged on max(0, EGR), and a recoverable egr fee recovers nothing on that month.
-// Month 0 of each case is abated; the expectation iterates fee <-> recoveries with the floor.
+// Abated (free) rent is income already not collected, so general vacancy is de-duplicated
+// against it just as against downtime (issue 84): allowance = max(0, g*(POT + Rc) - (POT - sched)).
+// In a fully abated month the allowance is therefore 0 (it used to be 5% of potential, $1,000,
+// which pushed EGR to -1,000) and EGR is only the recoveries. A fee is never negative either way
+// (the egr fee is charged on max(0, EGR)). Month 0 of each case is abated; the expectation
+// iterates fee <-> recoveries.
 {
   const POT_M = RENT / 12;
   const TAX_M = TAX / 12;
@@ -119,7 +121,7 @@ for (const t of cases) {
     let fee = 0, out;
     for (let i = 0; i < 200; i++) {
       const rec = fixedRec + (recoverable ? fee : 0);
-      const gv = Math.max(0, G * (POT_M + rec)); // no explicit vacancy: abated rent is not downtime
+      const gv = Math.max(0, G * (POT_M + rec) - POT_M); // abated rent counts as explicit vacancy
       const egr = rec - gv; // scheduled rent is 0 in the abated month
       fee = 0.04 * Math.max(0, egr);
       out = { recoveries: rec, egr, fee };
@@ -127,8 +129,8 @@ for (const t of cases) {
     return out;
   }
   const freeCases = [
-    { name: "free month, gross lease: fee is 0, not -40", args: {}, want: { fee: 0, egr: -1000 } },
-    { name: "free month, net lease, recoverable egr fee, reimbursements abated", args: { net: true, recoverable: true, abatesReimbursements: true }, want: { fee: 0, egr: -1000 } },
+    { name: "free month, gross lease: EGR 0 (was -1000), fee 0", args: {}, want: { fee: 0, egr: 0 } },
+    { name: "free month, net lease, recoverable egr fee, reimbursements abated", args: { net: true, recoverable: true, abatesReimbursements: true }, want: { fee: 0, egr: 0 } },
     { name: "free month, net lease, recoverable egr fee, reimbursements still paid", args: { net: true, recoverable: true } },
   ];
   for (const t of freeCases) {
@@ -152,6 +154,32 @@ for (const t of cases) {
       failures++;
       console.error(`FAIL  ${t.name}`);
       for (const [k, a, w] of bad) console.error(`      ${k}: engine ${a}, expected ${w}`);
+    }
+  }
+}
+// Issue 84 repro, whole-month hand calculation. Every lease has one month of 100% free rent at
+// the start: that month collects nothing, so EGR 0, fee 0, NOI 0 (was EGR -1,000, NOI -1,000).
+// Half the units free: POT 20,000, scheduled 10,000, explicit vacancy 10,000 >= 5% of 20,000,
+// so no general vacancy; EGR 10,000, fee 4% = 400, NOI 9,600. A later month is unchanged:
+// EGR 20,000*0.95 = 19,000, fee 760, NOI 18,240.
+{
+  const monthCases = [
+    { name: "issue 84 repro: all units free for month 0", freeUnits: 10, m0: { egr: 0, gv: 0, mgmt: 0, noi: 0 } },
+    { name: "half the units free for month 0", freeUnits: 5, m0: { egr: 10000, gv: 0, mgmt: 400, noi: 9600 } },
+    { name: "one unit free: its 2,000 of abated rent already exceeds the 1,000 allowance", freeUnits: 1, m0: { egr: 18000 + 0, gv: 0, mgmt: 720, noi: 17280 } },
+    { name: "no free rent: month 0 unchanged", freeUnits: 0, m0: { egr: 19000, gv: 1000, mgmt: 760, noi: 18240 } },
+  ];
+  for (const t of monthCases) {
+    const d = build();
+    d.rentRoll.leases.slice(0, t.freeUnits).forEach((l) => { l.freeRent = [{ startDate: "2030-01-01", endDate: "2030-01-31" }]; });
+    const m = buildModel(d, 2, []);
+    const got = { egr: m.egr[0], gv: m.generalVacancyLoss[0], mgmt: m.mgmtFee[0], noi: m.noi[0] };
+    const bad = Object.keys(t.m0).filter((k) => Math.abs(got[k] - t.m0[k]) > 0.01);
+    const later = Math.abs(m.egr[1] - 19000) < 0.01 && Math.abs(m.noi[1] - 18240) < 0.01;
+    if (bad.length === 0 && later && m.egr[0] >= 0) console.log(`PASS  ${t.name} (month 0 EGR ${got.egr}, NOI ${got.noi})`);
+    else {
+      failures++;
+      console.error(`FAIL  ${t.name}: ${JSON.stringify(got)} want ${JSON.stringify(t.m0)}; month 1 egr ${m.egr[1]}`);
     }
   }
 }
