@@ -237,6 +237,16 @@ Generated from the JSON Schemas: every path a file can carry. `[]` is an array i
 | `rentRoll.leases[].securityDeposit.amount` | number | yes |  |  | USD held as of asOfDate. |
 | `rentRoll.leases[].securityDeposit.form` | string |  | `cash`, `letter_of_credit` | `cash` |  |
 | `rentRoll.leases[].guarantor` | string |  |  |  | Name of any lease guarantor, if different from the tenant entity. |
+| `rentRoll.leases[].sublease` | object |  |  |  | Disclosure that the prime tenant has sublet some or all of its space. The prime lease still drives every cash flow; nothing here changes a computed number. One object per lease: for several subtenants on one lease, describe the largest or the whole arrangement here and list the rest in notes. |
+| `rentRoll.leases[].sublease.subtenant` | object | yes |  |  |  |
+| `rentRoll.leases[].sublease.subtenant.name` | string | yes |  |  | Legal name of the subtenant. |
+| `rentRoll.leases[].sublease.subtenant.industry` | string |  |  |  | Subtenant's industry, e.g. "e-commerce fulfillment". |
+| `rentRoll.leases[].sublease.subtenant.description` | string |  |  |  | Free-text description of who the subtenant is and how it uses the space. |
+| `rentRoll.leases[].sublease.sf` | number |  |  |  | Square feet sublet. Should not exceed the lease's leasedSF (not checked by the validator); equal to it when the whole premises is sublet. |
+| `rentRoll.leases[].sublease.primeTenantRemainsObligated` | boolean |  |  |  | True when the prime tenant stays directly liable to the landlord for the lease (the usual case); false when the landlord has released it or recognized the subtenant as the tenant; if the subtenant now owes the rent, name it in lease.tenant. |
+| `rentRoll.leases[].sublease.expirationDate` | date |  |  |  | Sublease expiration date (ISO 8601). Often earlier than the prime lease's expirationDate. |
+| `rentRoll.leases[].sublease.rentKnown` | boolean |  |  |  | Whether the sublease rent has been disclosed to the file's author. The rent itself is not carried: the prime lease rent is the contract rent. |
+| `rentRoll.leases[].sublease.notes` | string |  |  |  | Free-text sublease terms: consent, recapture rights, profit sharing, other subtenants. |
 | `rentRoll.leases[].notes` | string |  |  |  | Free-text notes: co-tenancy quirks, pending amendments, anything a re-underwriter must know that the structured fields cannot carry. |
 | `rentRoll.vacantSuites` | array |  |  |  | Suites vacant as of asOfDate, available for lease-up at market assumptions. |
 | `rentRoll.vacantSuites[]` | object |  |  |  |  |
@@ -707,7 +717,33 @@ are provided it should equal their sum.
 | `options[]` | array | Tenant options — see below. |
 | `securityDeposit` | object | `amount` **(R)** (USD), `form` (`cash` or `letter_of_credit`). |
 | `guarantor` | string | Guarantor name, if any. |
+| `sublease` | object | The prime tenant has sublet space — see below. Disclosure only. |
 | `notes` | string | Anything a re-underwriter must know that structured fields cannot carry. |
+
+### `lease.sublease`
+
+Disclosure fields, not cash-flow drivers: the prime lease still drives rent,
+recoveries, rollover, and every output. Adding or removing a `sublease` object
+changes no computed number. One object per lease; when a lease has several
+subtenants, describe the largest or the whole arrangement here and list the
+rest in `notes`.
+
+| Field | Type | Definition |
+|---|---|---|
+| `subtenant` **(R)** | object | `name` **(R)** (legal name of the subtenant), `industry`, `description` (who the subtenant is and how it uses the space). |
+| `sf` | number | Square feet sublet; should not exceed the lease's `leasedSF` (not checked by the validator). Equal to it when the whole premises is sublet. |
+| `primeTenantRemainsObligated` | boolean | `true` when the prime tenant stays directly liable to the landlord (the usual case); `false` when it has been released or the subtenant is recognized as the tenant. The engine runs the lease's rent either way, so if the subtenant now owes that rent, name it in `lease.tenant`. Omit when unknown. |
+| `expirationDate` | date | Sublease expiration. Often earlier than the prime lease's `expirationDate`. |
+| `rentKnown` | boolean | Whether the sublease rent has been disclosed to the file's author. The rent is not carried; the prime lease rent is the contract rent. |
+| `notes` | string | Consent, recapture, profit-sharing, other subtenants. |
+
+Occupancy treatment: sublet space counts as occupied, because the prime lease is
+in force and its rent is owed. The engine's `occupancy.occupiedSF` and
+`occupancyPercent` therefore include it, with or without a `sublease` object.
+Where the prime tenant is not the occupant, a reader should flag the lease for
+diligence (is the prime tenant's credit what carries the rent, and what happens
+at the prime expiration if the subtenant stays?) rather than treat the space as
+vacant.
 
 ### `lease.baseRent`
 
@@ -1930,6 +1966,7 @@ These are authoritative; prose above is explanatory.
           "type": "string",
           "description": "Name of any lease guarantor, if different from the tenant entity."
         },
+        "sublease": { "$ref": "#/$defs/sublease" },
         "notes": {
           "type": "string",
           "description": "Free-text notes: co-tenancy quirks, pending amendments, anything a re-underwriter must know that the structured fields cannot carry."
@@ -1947,6 +1984,45 @@ These are authoritative; prose above is explanatory.
         "parentCompany": { "type": "string", "description": "Parent or credit entity, if rent is supported above the lease entity." },
         "industry": { "type": "string", "description": "Tenant's business / use of the space, e.g. \"third-party logistics\"." },
         "creditNotes": { "type": "string", "description": "Free-text credit color: public/private, rating if any, years in occupancy." }
+      }
+    },
+    "sublease": {
+      "type": "object",
+      "required": ["subtenant"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "description": "Disclosure that the prime tenant has sublet some or all of its space. The prime lease still drives every cash flow; nothing here changes a computed number. One object per lease: for several subtenants on one lease, describe the largest or the whole arrangement here and list the rest in notes.",
+      "properties": {
+        "subtenant": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "patternProperties": { "^x-": true },
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "description": "Legal name of the subtenant." },
+            "industry": { "type": "string", "description": "Subtenant's industry, e.g. \"e-commerce fulfillment\"." },
+            "description": { "type": "string", "description": "Free-text description of who the subtenant is and how it uses the space." }
+          }
+        },
+        "sf": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Square feet sublet. Should not exceed the lease's leasedSF (not checked by the validator); equal to it when the whole premises is sublet."
+        },
+        "primeTenantRemainsObligated": {
+          "type": "boolean",
+          "description": "True when the prime tenant stays directly liable to the landlord for the lease (the usual case); false when the landlord has released it or recognized the subtenant as the tenant; if the subtenant now owes the rent, name it in lease.tenant."
+        },
+        "expirationDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Sublease expiration date (ISO 8601). Often earlier than the prime lease's expirationDate."
+        },
+        "rentKnown": {
+          "type": "boolean",
+          "description": "Whether the sublease rent has been disclosed to the file's author. The rent itself is not carried: the prime lease rent is the contract rent."
+        },
+        "notes": { "type": "string", "description": "Free-text sublease terms: consent, recapture rights, profit sharing, other subtenants." }
       }
     },
     "baseRent": {

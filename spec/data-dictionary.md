@@ -119,7 +119,33 @@ are provided it should equal their sum.
 | `options[]` | array | Tenant options — see below. |
 | `securityDeposit` | object | `amount` **(R)** (USD), `form` (`cash` or `letter_of_credit`). |
 | `guarantor` | string | Guarantor name, if any. |
+| `sublease` | object | The prime tenant has sublet space — see below. Disclosure only. |
 | `notes` | string | Anything a re-underwriter must know that structured fields cannot carry. |
+
+### `lease.sublease`
+
+Disclosure fields, not cash-flow drivers: the prime lease still drives rent,
+recoveries, rollover, and every output. Adding or removing a `sublease` object
+changes no computed number. One object per lease; when a lease has several
+subtenants, describe the largest or the whole arrangement here and list the
+rest in `notes`.
+
+| Field | Type | Definition |
+|---|---|---|
+| `subtenant` **(R)** | object | `name` **(R)** (legal name of the subtenant), `industry`, `description` (who the subtenant is and how it uses the space). |
+| `sf` | number | Square feet sublet; should not exceed the lease's `leasedSF` (not checked by the validator). Equal to it when the whole premises is sublet. |
+| `primeTenantRemainsObligated` | boolean | `true` when the prime tenant stays directly liable to the landlord (the usual case); `false` when it has been released or the subtenant is recognized as the tenant. The engine runs the lease's rent either way, so if the subtenant now owes that rent, name it in `lease.tenant`. Omit when unknown. |
+| `expirationDate` | date | Sublease expiration. Often earlier than the prime lease's `expirationDate`. |
+| `rentKnown` | boolean | Whether the sublease rent has been disclosed to the file's author. The rent is not carried; the prime lease rent is the contract rent. |
+| `notes` | string | Consent, recapture, profit-sharing, other subtenants. |
+
+Occupancy treatment: sublet space counts as occupied, because the prime lease is
+in force and its rent is owed. The engine's `occupancy.occupiedSF` and
+`occupancyPercent` therefore include it, with or without a `sublease` object.
+Where the prime tenant is not the occupant, a reader should flag the lease for
+diligence (is the prime tenant's credit what carries the rent, and what happens
+at the prime expiration if the subtenant stays?) rather than treat the space as
+vacant.
 
 ### `lease.baseRent`
 

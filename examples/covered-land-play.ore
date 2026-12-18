@@ -94,6 +94,14 @@
             "notes": "One 10-year extension at 95% of fair market value. Lease quirk carried for diligence: the tenant holds a right to demolish some or all of the improvements, and electing demolition automatically deems the extension exercised — a covered-land-friendly clause a re-underwriter must read."
           }
         ],
+        "sublease": {
+          "subtenant": { "name": "Example Subtenant 01", "industry": "e-commerce fulfillment", "description": "An online retailer's fulfillment operation." },
+          "sf": 396500,
+          "primeTenantRemainsObligated": true,
+          "expirationDate": "2031-04-30",
+          "rentKnown": false,
+          "notes": "Entire premises sublet; the sublease runs five years short of the prime lease. Sublease rent was not provided."
+        },
         "notes": "Contract steps fully enumerated through expiration (3% annual increases each May 1); steps before the as-of date omitted per spec convention. In-place rent (~$19.71/SF/yr in 2026) sits roughly 35% ABOVE market for functionally comparable space — the income stream amortizes the land basis while the lease runs. On the 2036 expiry the underwriting does not re-lease: the hold ends at lease expiry and the exit is a land-value reversion."
       }
     ],

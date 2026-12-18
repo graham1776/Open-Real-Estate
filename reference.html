@@ -1152,6 +1152,86 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td>Name of any lease guarantor, if different from the tenant entity.</td>
 </tr>
 <tr>
+<td><code>rentRoll.leases[].sublease</code></td>
+<td>object</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Disclosure that the prime tenant has sublet some or all of its space. The prime lease still drives every cash flow; nothing here changes a computed number. One object per lease: for several subtenants on one lease, describe the largest or the whole arrangement here and list the rest in notes.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.subtenant</code></td>
+<td>object</td>
+<td>yes</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.subtenant.name</code></td>
+<td>string</td>
+<td>yes</td>
+<td></td>
+<td></td>
+<td>Legal name of the subtenant.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.subtenant.industry</code></td>
+<td>string</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Subtenant&#39;s industry, e.g. &quot;e-commerce fulfillment&quot;.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.subtenant.description</code></td>
+<td>string</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Free-text description of who the subtenant is and how it uses the space.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.sf</code></td>
+<td>number</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Square feet sublet. Should not exceed the lease&#39;s leasedSF (not checked by the validator); equal to it when the whole premises is sublet.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.primeTenantRemainsObligated</code></td>
+<td>boolean</td>
+<td></td>
+<td></td>
+<td></td>
+<td>True when the prime tenant stays directly liable to the landlord for the lease (the usual case); false when the landlord has released it or recognized the subtenant as the tenant; if the subtenant now owes the rent, name it in lease.tenant.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.expirationDate</code></td>
+<td>date</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Sublease expiration date (ISO 8601). Often earlier than the prime lease&#39;s expirationDate.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.rentKnown</code></td>
+<td>boolean</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Whether the sublease rent has been disclosed to the file&#39;s author. The rent itself is not carried: the prime lease rent is the contract rent.</td>
+</tr>
+<tr>
+<td><code>rentRoll.leases[].sublease.notes</code></td>
+<td>string</td>
+<td></td>
+<td></td>
+<td></td>
+<td>Free-text sublease terms: consent, recapture rights, profit sharing, other subtenants.</td>
+</tr>
+<tr>
 <td><code>rentRoll.leases[].notes</code></td>
 <td>string</td>
 <td></td>
@@ -3614,11 +3694,68 @@ are provided it should equal their sum.</p>
 <td>Guarantor name, if any.</td>
 </tr>
 <tr>
+<td><code>sublease</code></td>
+<td>object</td>
+<td>The prime tenant has sublet space — see below. Disclosure only.</td>
+</tr>
+<tr>
 <td><code>notes</code></td>
 <td>string</td>
 <td>Anything a re-underwriter must know that structured fields cannot carry.</td>
 </tr>
 </tbody></table>
+<h3><code>lease.sublease</code></h3>
+<p>Disclosure fields, not cash-flow drivers: the prime lease still drives rent,
+recoveries, rollover, and every output. Adding or removing a <code>sublease</code> object
+changes no computed number. One object per lease; when a lease has several
+subtenants, describe the largest or the whole arrangement here and list the
+rest in <code>notes</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>subtenant</code> <strong>(R)</strong></td>
+<td>object</td>
+<td><code>name</code> <strong>(R)</strong> (legal name of the subtenant), <code>industry</code>, <code>description</code> (who the subtenant is and how it uses the space).</td>
+</tr>
+<tr>
+<td><code>sf</code></td>
+<td>number</td>
+<td>Square feet sublet; should not exceed the lease&#39;s <code>leasedSF</code> (not checked by the validator). Equal to it when the whole premises is sublet.</td>
+</tr>
+<tr>
+<td><code>primeTenantRemainsObligated</code></td>
+<td>boolean</td>
+<td><code>true</code> when the prime tenant stays directly liable to the landlord (the usual case); <code>false</code> when it has been released or the subtenant is recognized as the tenant. The engine runs the lease&#39;s rent either way, so if the subtenant now owes that rent, name it in <code>lease.tenant</code>. Omit when unknown.</td>
+</tr>
+<tr>
+<td><code>expirationDate</code></td>
+<td>date</td>
+<td>Sublease expiration. Often earlier than the prime lease&#39;s <code>expirationDate</code>.</td>
+</tr>
+<tr>
+<td><code>rentKnown</code></td>
+<td>boolean</td>
+<td>Whether the sublease rent has been disclosed to the file&#39;s author. The rent is not carried; the prime lease rent is the contract rent.</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>string</td>
+<td>Consent, recapture, profit-sharing, other subtenants.</td>
+</tr>
+</tbody></table>
+<p>Occupancy treatment: sublet space counts as occupied, because the prime lease is
+in force and its rent is owed. The engine&#39;s <code>occupancy.occupiedSF</code> and
+<code>occupancyPercent</code> therefore include it, with or without a <code>sublease</code> object.
+Where the prime tenant is not the occupant, a reader should flag the lease for
+diligence (is the prime tenant&#39;s credit what carries the rent, and what happens
+at the prime expiration if the subtenant stays?) rather than treat the space as
+vacant.</p>
 <h3><code>lease.baseRent</code></h3>
 <p>Contractual base rent as a stepped schedule. Each step applies from its <code>startDate</code>
 until the next step&#39;s <code>startDate</code>, or until <code>expirationDate</code> for the last step.
@@ -4703,7 +4840,7 @@ here; its default applies.</p>
 <tr>
 <td><code>covered-land-play.ore</code></td>
 <td>Above-market rent on credit, land-value exit</td>
-<td>The reverse mark-to-market: in-place rent ~35% ABOVE market rolling down at expiry, absolute-net lease with NO expenses module, <code>fixed_value</code> terminal carrying a residual land-value derivation (FAR x $/buildable-SF grown over hold), hold period in months timed exactly to lease expiration, 95%-of-market renewal option, sales comparison on a <code>land_sf</code> unit basis, sublease disclosure via tenant notes</td>
+<td>The reverse mark-to-market: in-place rent ~35% ABOVE market rolling down at expiry, absolute-net lease with NO expenses module, <code>fixed_value</code> terminal carrying a residual land-value derivation (FAR x $/buildable-SF grown over hold), hold period in months timed exactly to lease expiration, 95%-of-market renewal option, sales comparison on a <code>land_sf</code> unit basis, <code>lease.sublease</code> disclosure</td>
 </tr>
 <tr>
 <td><code>estate-mark-to-market.ore</code></td>
@@ -5076,6 +5213,14 @@ self-contained JSON document — every module travels in the one file.</p>
             &quot;notes&quot;: &quot;One 10-year extension at 95% of fair market value. Lease quirk carried for diligence: the tenant holds a right to demolish some or all of the improvements, and electing demolition automatically deems the extension exercised — a covered-land-friendly clause a re-underwriter must read.&quot;
           }
         ],
+        &quot;sublease&quot;: {
+          &quot;subtenant&quot;: { &quot;name&quot;: &quot;Example Subtenant 01&quot;, &quot;industry&quot;: &quot;e-commerce fulfillment&quot;, &quot;description&quot;: &quot;An online retailer&#39;s fulfillment operation.&quot; },
+          &quot;sf&quot;: 396500,
+          &quot;primeTenantRemainsObligated&quot;: true,
+          &quot;expirationDate&quot;: &quot;2031-04-30&quot;,
+          &quot;rentKnown&quot;: false,
+          &quot;notes&quot;: &quot;Entire premises sublet; the sublease runs five years short of the prime lease. Sublease rent was not provided.&quot;
+        },
         &quot;notes&quot;: &quot;Contract steps fully enumerated through expiration (3% annual increases each May 1); steps before the as-of date omitted per spec convention. In-place rent (~$19.71/SF/yr in 2026) sits roughly 35% ABOVE market for functionally comparable space — the income stream amortizes the land basis while the lease runs. On the 2036 expiry the underwriting does not re-lease: the hold ends at lease expiry and the exit is a land-value reversion.&quot;
       }
     ],
@@ -8863,6 +9008,7 @@ self-contained JSON document — every module travels in the one file.</p>
           &quot;type&quot;: &quot;string&quot;,
           &quot;description&quot;: &quot;Name of any lease guarantor, if different from the tenant entity.&quot;
         },
+        &quot;sublease&quot;: { &quot;$ref&quot;: &quot;#/$defs/sublease&quot; },
         &quot;notes&quot;: {
           &quot;type&quot;: &quot;string&quot;,
           &quot;description&quot;: &quot;Free-text notes: co-tenancy quirks, pending amendments, anything a re-underwriter must know that the structured fields cannot carry.&quot;
@@ -8880,6 +9026,45 @@ self-contained JSON document — every module travels in the one file.</p>
         &quot;parentCompany&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Parent or credit entity, if rent is supported above the lease entity.&quot; },
         &quot;industry&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Tenant&#39;s business / use of the space, e.g. \&quot;third-party logistics\&quot;.&quot; },
         &quot;creditNotes&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Free-text credit color: public/private, rating if any, years in occupancy.&quot; }
+      }
+    },
+    &quot;sublease&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;subtenant&quot;],
+      &quot;additionalProperties&quot;: false,
+      &quot;patternProperties&quot;: { &quot;^x-&quot;: true },
+      &quot;description&quot;: &quot;Disclosure that the prime tenant has sublet some or all of its space. The prime lease still drives every cash flow; nothing here changes a computed number. One object per lease: for several subtenants on one lease, describe the largest or the whole arrangement here and list the rest in notes.&quot;,
+      &quot;properties&quot;: {
+        &quot;subtenant&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;required&quot;: [&quot;name&quot;],
+          &quot;additionalProperties&quot;: false,
+          &quot;patternProperties&quot;: { &quot;^x-&quot;: true },
+          &quot;properties&quot;: {
+            &quot;name&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 1, &quot;description&quot;: &quot;Legal name of the subtenant.&quot; },
+            &quot;industry&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Subtenant&#39;s industry, e.g. \&quot;e-commerce fulfillment\&quot;.&quot; },
+            &quot;description&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Free-text description of who the subtenant is and how it uses the space.&quot; }
+          }
+        },
+        &quot;sf&quot;: {
+          &quot;type&quot;: &quot;number&quot;,
+          &quot;exclusiveMinimum&quot;: 0,
+          &quot;description&quot;: &quot;Square feet sublet. Should not exceed the lease&#39;s leasedSF (not checked by the validator); equal to it when the whole premises is sublet.&quot;
+        },
+        &quot;primeTenantRemainsObligated&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;description&quot;: &quot;True when the prime tenant stays directly liable to the landlord for the lease (the usual case); false when the landlord has released it or recognized the subtenant as the tenant; if the subtenant now owes the rent, name it in lease.tenant.&quot;
+        },
+        &quot;expirationDate&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date&quot;,
+          &quot;description&quot;: &quot;Sublease expiration date (ISO 8601). Often earlier than the prime lease&#39;s expirationDate.&quot;
+        },
+        &quot;rentKnown&quot;: {
+          &quot;type&quot;: &quot;boolean&quot;,
+          &quot;description&quot;: &quot;Whether the sublease rent has been disclosed to the file&#39;s author. The rent itself is not carried: the prime lease rent is the contract rent.&quot;
+        },
+        &quot;notes&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Free-text sublease terms: consent, recapture rights, profit sharing, other subtenants.&quot; }
       }
     },
     &quot;baseRent&quot;: {
