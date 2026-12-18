@@ -14,7 +14,7 @@
     "lint:fixtures": "node engine/golden/run-lint.mjs",
     "golden:fee-basis": "node engine/golden/fee-basis/run-fee-basis.mjs",
     "llms": "node spec/build-llms-txt.mjs",
-    "test": "npm run build && npm run validate && npm run golden && npm run golden:fee-basis && npm run lint:fixtures && node --test validator/init.test.mjs engine/golden/debt.test.mjs engine/golden/lint-coverage.test.mjs && npm run test:standalone && npm run invariants && npm run warning-pairs && npm run oracle && npm run golden:coverage",
+    "test": "npm run build && npm run validate && npm run golden && npm run golden:fee-basis && npm run lint:fixtures && node --test validator/init.test.mjs engine/golden/debt.test.mjs engine/golden/lint-coverage.test.mjs && npm run test:standalone && npm run invariants && npm run warning-pairs && npm run oracle && npm run golden:coverage && npm run golden:dates",
     "test:standalone": "node --test validator/test-standalone.mjs",
     "excel:build": "python3 excel/build_workbook.py && python3 excel/build_xlsm.py",
     "excel:test": "python3 excel/test_workbook.py && python3 excel/test_macro.py",
@@ -22,7 +22,8 @@
     "invariants": "node --test engine/golden/invariants/run-invariants.mjs",
     "warning-pairs": "node engine/golden/warnings/run-warning-pairs.mjs",
     "oracle": "node --test engine/golden/oracle/run-oracle.test.mjs",
-    "golden:coverage": "node engine/golden/coverage/check-coverage.mjs && node validator/cli.mjs validate engine/golden/coverage"
+    "golden:coverage": "node engine/golden/coverage/check-coverage.mjs && node validator/cli.mjs validate engine/golden/coverage",
+    "golden:dates": "node engine/golden/dates/run-dates.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",
