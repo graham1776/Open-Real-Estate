@@ -55,6 +55,35 @@ The [ORE Workbook](../excel/) is one: native Excel formulas, held to these outpu
 by `npm run excel:test`.
 Methodology changes must re-lock goldens with justification in the commit.
 
+### Laws any conforming engine can run
+
+Goldens lock what this engine says today. The laws in
+`golden/invariants/run-invariants.mjs` (`npm run invariants`) check what any
+correct engine must say, whatever the numbers are, and they read only the
+public output shape, so another implementation can run the same file against
+its own output. They run over every file in `examples/`, `excel/fixtures/`
+and `golden/fee-basis/`:
+
+1. Annual table rows sum to the monthly model over the hold.
+2. The NOI bridge foots: collected rent + recoveries - vacancy - credit loss =
+   effective gross revenue; EGR - operating expenses - management fee = NOI;
+   year-1 bridge = first annual row; collected rent + free rent + absorption
+   vacancy = potential rent.
+3. Direct-cap value strictly falls as the cap rate rises.
+4. DCF value strictly falls as the discount rate rises, and as the exit cap rises.
+5. NPV at the reported IRR is about zero. The IRR is rounded to two places, so
+   the law is that NPV just below the reported IRR (0.005 points) is
+   non-negative and just above it is non-positive. Unlevered and levered.
+6. A loan varied to amortize over 36 months reaches a zero balance on the last
+   payment, and no balance ever rises or goes negative.
+7. The sensitivity grid's centre cell equals the headline DCF value, and the
+   grid falls with the discount rate and with the exit cap.
+8. Portfolio totals equal the sum of the members.
+
+A law that fails on a file is listed in an explicit allow-list in the harness
+with the file and a reason, and an entry that starts passing fails the run, so
+the list cannot go stale.
+
 Planned package: `@ore-format/engine`. Layout: `src/` TypeScript sources,
 `dist/` committed build output (so the zero-build demo and static hosting
 work), `golden/` locked outputs + harness.
