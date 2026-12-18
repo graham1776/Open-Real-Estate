@@ -23,7 +23,7 @@
         {
           "id": "covered-land-play",
           "input": "../examples/covered-land-play.ore",
-          "inputSha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7",
+          "inputSha256": "7216359b0b53ce25f5a6f990896d75d5d99fe251be5e4ba5dc4ba33eff9cf6f4",
           "expected": "../engine/golden/covered-land-play.golden.json",
           "expectedSha256": "89cee1fc865d4f78241c99bf44216571b88a1d84590fa38956af1e48c79e0c09"
         },
@@ -87,7 +87,7 @@
             {
               "label": "covered-land-play",
               "path": "../examples/covered-land-play.ore",
-              "sha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7"
+              "sha256": "7216359b0b53ce25f5a6f990896d75d5d99fe251be5e4ba5dc4ba33eff9cf6f4"
             },
             {
               "label": "estate-mark-to-market",
@@ -131,6 +131,13 @@
       "description": "Invalid fixtures: lint issues (code, severity, path, in order) and schemaValid match. Message text is not compared.",
       "entries": [
         {
+          "id": "advice-no-valuation",
+          "input": "../engine/golden/invalid/advice-no-valuation.ore",
+          "inputSha256": "b8d67ea25290125cd3a15f6f401ea5ddde14f978bd0c341867e4ddcf8ffa7607",
+          "expected": "../engine/golden/invalid/advice-no-valuation.lint.json",
+          "expectedSha256": "97679868c268e9c5e8c56029f3dbd674a6ba67aca03e8937d3abfdeab40eb084"
+        },
+        {
           "id": "enum-value-unknown",
           "input": "../engine/golden/invalid/enum-value-unknown.ore",
           "inputSha256": "144d2c39b382b13f36225ba86df0e8d85edf4e5d57055a030f2c4ba11e4ed3b1",
@@ -164,6 +171,27 @@
           "inputSha256": "57eb83acc2f9c3c04e19b6087692afb78cfaa54f9d57aa5155bafbe794b89dd2",
           "expected": "../engine/golden/invalid/leasing-profile-unused.lint.json",
           "expectedSha256": "95c59cf62543ee9a1e0af0aee65f083ef36fc83a12822e0ea3cc86a877178115"
+        },
+        {
+          "id": "missing-fields",
+          "input": "../engine/golden/invalid/missing-fields.ore",
+          "inputSha256": "2fa053976530030b712878af9ce935f30ecd0051d63226ab3c00a7039e9a30d7",
+          "expected": "../engine/golden/invalid/missing-fields.lint.json",
+          "expectedSha256": "864f8d524c36bd797c7563e5d97ea64127980ded95d45f84a4863d930496cf88"
+        },
+        {
+          "id": "missing-modules",
+          "input": "../engine/golden/invalid/missing-modules.ore",
+          "inputSha256": "b1ec4f04a84943c6df5760f1c990d64f6534409d6e1558d30ce147e07c5f7364",
+          "expected": "../engine/golden/invalid/missing-modules.lint.json",
+          "expectedSha256": "d2450077593b3c908cb466314733b38260a76a7d4e557d344b4a208bbb15453a"
+        },
+        {
+          "id": "not-object",
+          "input": "../engine/golden/invalid/not-object.ore",
+          "inputSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expected": "../engine/golden/invalid/not-object.lint.json",
+          "expectedSha256": "6af6c258bbe8c23cb4ffa4f71e91cb7cbd5396a8108bd9802d5cf3d82a415cb5"
         },
         {
           "id": "option-field-mismatch",
@@ -222,11 +250,25 @@
           "expectedSha256": "64658f2c16d34efa74107d82c020f10efe0d9d2381812a8cdae89ae413d946f4"
         },
         {
+          "id": "sublease-unknown-field",
+          "input": "../engine/golden/invalid/sublease-unknown-field.ore",
+          "inputSha256": "9773b49ac4b8b0190ad3dcd60a991d152d6a75a4ab386f7219ccca2a8baf1ce0",
+          "expected": "../engine/golden/invalid/sublease-unknown-field.lint.json",
+          "expectedSha256": "8ad4db080c1dd5a9107073ba4291168bf549b3105bacd305dfb8311ea0f3a767"
+        },
+        {
           "id": "unknown-field",
           "input": "../engine/golden/invalid/unknown-field.ore",
           "inputSha256": "50b7b9e65d5e7c470bf510cf7d8c6755234cce1b2640af3fd6ecd9b4c37a6a94",
           "expected": "../engine/golden/invalid/unknown-field.lint.json",
           "expectedSha256": "8ad4db080c1dd5a9107073ba4291168bf549b3105bacd305dfb8311ea0f3a767"
+        },
+        {
+          "id": "version-unsupported",
+          "input": "../engine/golden/invalid/version-unsupported.ore",
+          "inputSha256": "7e2e1b1e22ce9e241a6331cfdfab9bbef1f2a27f5a631ed96c1ebf592cccb048",
+          "expected": "../engine/golden/invalid/version-unsupported.lint.json",
+          "expectedSha256": "76f61e6de7c16ca18095d76d05f1876f191ed3a67ada127ebeb13fd194459d4d"
         }
       ]
     },
@@ -243,7 +285,7 @@
         {
           "id": "covered-land-play",
           "input": "../examples/covered-land-play.ore",
-          "inputSha256": "627210d35d7a8216ae272d39edb0f685181ef165c6a3e8b9f5aa25837f6667b7"
+          "inputSha256": "7216359b0b53ce25f5a6f990896d75d5d99fe251be5e4ba5dc4ba33eff9cf6f4"
         },
         {
           "id": "estate-mark-to-market",
