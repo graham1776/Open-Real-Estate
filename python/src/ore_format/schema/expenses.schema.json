@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oreformat.org/schema/0.1.0/expenses.schema.json",
+  "title": "ORE Expenses Module",
+  "description": "Operating expense schedule with recoverability flags. Amounts are annualized as of rentRoll.asOfDate and grow per the expense growth assumption in marketAssumptions unless an item carries its own growth override.",
+  "type": "object",
+  "required": ["items"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": true },
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/expenseItem" }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text notes on the expense schedule as a whole (source statements, normalization adjustments)."
+    }
+  },
+  "$defs": {
+    "expenseItem": {
+      "type": "object",
+      "required": ["expenseId", "name", "amount", "amountUnit", "recoverable"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "expenseId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identifier, unique within the file. Referenced by leases' reimbursement.excludedExpenses."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name, e.g. \"Real Estate Taxes\"."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "real_estate_taxes",
+            "insurance",
+            "cam",
+            "repairs_maintenance",
+            "utilities",
+            "management_fee",
+            "administrative",
+            "reserves",
+            "other"
+          ],
+          "description": "Standard category for cross-file comparability and standards mapping. Use the name field for the shop-specific label."
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Annual amount in the unit declared by amountUnit, as of rentRoll.asOfDate."
+        },
+        "amountUnit": {
+          "type": "string",
+          "enum": ["total_per_year", "per_sf_per_year", "percent_of_egr"],
+          "description": "total_per_year: USD per year. per_sf_per_year: USD per SF of property.physical.buildingSF per year. percent_of_egr: a percent fee, charged on effective gross revenue after general vacancy and credit loss unless percentOf names another base (the conventional management fee) — amount is the percent value, e.g. 2.5."
+        },
+        "percentOf": {
+          "type": "string",
+          "enum": ["egr", "scheduled_rent", "scheduled_total"],
+          "description": "Base a percent_of_egr item is charged on. egr (default): effective gross revenue, after general vacancy and credit loss. scheduled_rent: scheduled base rent, before vacancy and credit loss. scheduled_total: scheduled base rent plus expense recoveries, before vacancy and credit loss (other income joins this base once it is modeled). A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month's revenue), the fee is zero. Only valid with amountUnit percent_of_egr."
+        },
+        "recoverable": {
+          "type": "boolean",
+          "description": "Whether the expense is recoverable from tenants, subject to each lease's reimbursement structure and exclusions."
+        },
+        "controllable": {
+          "type": "boolean",
+          "description": "Whether the expense is a controllable expense, subject to a lease's controllable-expense cap (reimbursement.expenseCap). When omitted, the engine defaults by category: real_estate_taxes, insurance, and utilities are non-controllable; all others are controllable. Only matters when a recovering lease carries an expenseCap."
+        },
+        "belowTheLine": {
+          "type": "boolean",
+          "default": false,
+          "description": "True for items excluded from NOI but included in cash flow (conventionally capital reserves)."
+        },
+        "growthOverridePercent": {
+          "type": "number",
+          "description": "Annual growth rate in percent for this item only, overriding marketAssumptions.growth.expenses. Has no effect on percent_of_egr items, which float with revenue."
+        },
+        "notes": { "type": "string" }
+      },
+      "if": { "properties": { "amountUnit": { "const": "percent_of_egr" } }, "required": ["amountUnit"] },
+      "else": { "properties": { "percentOf": false } }
+    }
+  }
+}
