@@ -16,13 +16,20 @@ import { withExtensions } from "./extensions.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const examplesDir = join(root, "examples");
+// Synthetic fixtures for engine paths no example reaches; goldens sit beside them.
+// Not part of the portfolio golden. Hand calculations: coverage/check-coverage.mjs.
+const coverageDir = join(here, "coverage");
 const update = process.argv.includes("--update");
 
 let failures = 0;
-for (const f of readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort()) {
-  const deal = JSON.parse(readFileSync(join(examplesDir, f), "utf8"));
+const cases = [
+  ...readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort().map((f) => ({ f, dir: examplesDir, goldenDir: here })),
+  ...readdirSync(coverageDir).filter((f) => f.endsWith(".ore")).sort().map((f) => ({ f, dir: coverageDir, goldenDir: coverageDir })),
+];
+for (const { f, dir, goldenDir } of cases) {
+  const deal = JSON.parse(readFileSync(join(dir, f), "utf8"));
   const actual = computeAll(deal);
-  const goldenPath = join(here, basename(f, ".ore") + ".golden.json");
+  const goldenPath = join(goldenDir, basename(f, ".ore") + ".golden.json");
   if (update) {
     writeFileSync(goldenPath, JSON.stringify(actual, null, 2) + "\n");
     console.log(`WROTE ${basename(goldenPath)}`);

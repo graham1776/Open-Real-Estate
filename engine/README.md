@@ -48,6 +48,12 @@ npm run golden:update   # consciously re-lock after a methodology change
 ```
 
 A conforming third-party implementation reproduces the golden outputs exactly.
+
+`golden/coverage/` holds small synthetic files for engine paths the examples do not reach
+(expense stops, estimated base years, the non-compounding expense-cap bases, annual and mid-period
+discounting). Each is locked like an example, and `golden/coverage/check-coverage.mjs`
+re-derives its key numbers by hand arithmetic (`npm run golden:coverage`).
+
 Cross-field validation (`lint()`) is locked the same way: each file in
 `golden/invalid/` is paired with a `.lint.json` listing the rule id, severity,
 and JSON Pointer `lint()` must produce. See [`spec/validation.md`](../spec/validation.md).
