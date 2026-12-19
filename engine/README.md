@@ -44,8 +44,10 @@ Golden outputs for every example are locked in `golden/`:
 
 ```bash
 npm run golden          # check examples against goldens
-npm run golden:update   # consciously re-lock after a methodology change
+npm run golden:update -- --reason "why the outputs moved"   # consciously re-lock after a methodology change
 ```
+
+`golden:update` refuses to run without `--reason` (exit 2) and prints which output keys changed in each golden; put that reason and the changed keys in the PR description.
 
 A conforming third-party implementation reproduces the golden outputs exactly.
 
@@ -53,6 +55,7 @@ A conforming third-party implementation reproduces the golden outputs exactly.
 (expense stops, estimated base years, the non-compounding expense-cap bases, annual and mid-period
 discounting). Each is locked like an example, and `golden/coverage/check-coverage.mjs`
 re-derives its key numbers by hand arithmetic (`npm run golden:coverage`).
+`golden:update` re-locks these files through the same `--reason` guard and changed-keys summary as the example goldens.
 
 Cross-field validation (`lint()`) is locked the same way: each file in
 `golden/invalid/` is paired with a `.lint.json` listing the rule id, severity,
