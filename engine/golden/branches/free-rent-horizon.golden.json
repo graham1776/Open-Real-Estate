@@ -1,0 +1,174 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: free rent against the horizon",
+    "cityState": "Perris, CA",
+    "market": null,
+    "submarket": null,
+    "buildingSF": 100000,
+    "yearBuilt": null,
+    "clearHeightFt": null
+  },
+  "occupancy": {
+    "buildingSF": 100000,
+    "occupiedSF": 90000,
+    "vacantSF": 10000,
+    "occupancyPercent": 90
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 7.76,
+    "waltYearsBySF": 7.74,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 1048618,
+    "inPlaceWARentPerSFPerMonth": 0.97,
+    "marketRentPerSFPerMonth": 1,
+    "inPlaceVsMarketPercent": -2.91
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 165000,
+    "belowTheLineAnnual": 10000,
+    "managementFeePercentOfEGR": 3
+  },
+  "noi": {
+    "year1NOI": 931264,
+    "stabilizedAtMarketNOI": 1151011
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 988075,
+    "freeRent": -20000,
+    "absorptionVacancy": -40000,
+    "expenseRecoveries": 172446,
+    "generalVacancy": -24673,
+    "creditLoss": -5679,
+    "effectiveGrossRevenue": 1130169,
+    "operatingExpenses": -165000,
+    "managementFee": -33905,
+    "noi": 931264,
+    "belowTheLine": -10000,
+    "tiCosts": -30000,
+    "lcCosts": -31855,
+    "cashFlow": 859409
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 988075,
+        "freeRent": -20000,
+        "absorptionVacancy": -40000,
+        "expenseRecoveries": 172446,
+        "generalVacancy": -24673,
+        "creditLoss": -5679,
+        "effectiveGrossRevenue": 1130169,
+        "operatingExpenses": -165000,
+        "managementFee": -33905,
+        "noi": 931264,
+        "belowTheLine": -10000,
+        "tiCosts": -30000,
+        "lcCosts": -31855,
+        "cashFlow": 859409,
+        "yieldOnCostPercent": 6.62,
+        "marketYieldOnCostPercent": 8.19
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "year1",
+    "basisNOI": 931264,
+    "capRatePercent": 6,
+    "grossValue": 15521063,
+    "adjustmentsApplied": [],
+    "indicatedValue": 15521063,
+    "perSF": 155.21
+  },
+  "dcf": {
+    "holdMonths": 12,
+    "discountRatePercent": 7,
+    "reversionDiscountRatePercent": 7,
+    "pvOperating": 827087,
+    "terminalGross": 14772618,
+    "terminalNet": 14624892,
+    "pvTerminal": 13668123,
+    "indicatedValue": 14495210,
+    "perSF": 144.95,
+    "unfundedObligationsDeducted": 748445
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": {
+      "irrPercent": 10.88,
+      "npvAtDiscountRate": 495210,
+      "equityMultiple": 1.11,
+      "totalProfit": 1484301
+    },
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": 6.62,
+      "year1MarketPercent": 8.19
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      6,
+      6.5,
+      7,
+      7.5,
+      8
+    ],
+    "exitCapRatesPercent": [
+      5.5,
+      5.75,
+      6,
+      6.25,
+      6.5
+    ],
+    "values": [
+      [
+        15946372,
+        15258811,
+        14628546,
+        14048703,
+        13513463
+      ],
+      [
+        15873206,
+        15188872,
+        14561566,
+        13984445,
+        13451718
+      ],
+      [
+        15800720,
+        15119584,
+        14495210,
+        13920785,
+        13390547
+      ],
+      [
+        15728905,
+        15050938,
+        14429467,
+        13857715,
+        13329943
+      ],
+      [
+        15657753,
+        14982924,
+        14364331,
+        13795225,
+        13269897
+      ]
+    ]
+  },
+  "concluded": {
+    "value": 14495210,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": []
+}

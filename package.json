@@ -14,6 +14,7 @@
     "lint:fixtures": "node engine/golden/run-lint.mjs",
     "golden:fee-basis": "node engine/golden/fee-basis/run-fee-basis.mjs",
     "mutation": "node tools/mutation/run-mutations.mjs",
+    "parity": "node python/tests/differential.mjs",
     "llms": "node spec/build-llms-txt.mjs",
     "test": "npm run build && npm run validate && npm run golden && npm run golden:fee-basis && npm run lint:fixtures && node --test validator/init.test.mjs engine/golden/debt.test.mjs engine/golden/lint-coverage.test.mjs conformance/runner.test.mjs && npm run test:standalone && npm run invariants && npm run warning-pairs && npm run oracle && npm run golden:coverage && npm run golden:dates && npm run conformance",
     "test:standalone": "node --test validator/test-standalone.mjs",
