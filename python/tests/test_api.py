@@ -80,7 +80,14 @@ class Validate(unittest.TestCase):
         for f in files:
             expected = json.loads(f.with_suffix(".lint.json").read_text(encoding="utf-8"))["schemaValid"]
             with self.subTest(f.name):
-                self.assertEqual(validate(load(f)) == [], expected)
+                try:
+                    deal = load(f)
+                except OreInputError:
+                    # not-object.ore: valid JSON that is not an object. load() refuses it
+                    # (an unusable input), but the schema flag still says "invalid", so
+                    # validate the raw JSON instead.
+                    deal = json.loads(f.read_text(encoding="utf-8"))
+                self.assertEqual(validate(deal) == [], expected)
 
     def test_issue_shape(self):
         deal = load(INVALID / "enum-value-unknown.ore")

@@ -155,6 +155,7 @@
           "type": "string",
           "description": "Name of any lease guarantor, if different from the tenant entity."
         },
+        "sublease": { "$ref": "#/$defs/sublease" },
         "notes": {
           "type": "string",
           "description": "Free-text notes: co-tenancy quirks, pending amendments, anything a re-underwriter must know that the structured fields cannot carry."
@@ -172,6 +173,45 @@
         "parentCompany": { "type": "string", "description": "Parent or credit entity, if rent is supported above the lease entity." },
         "industry": { "type": "string", "description": "Tenant's business / use of the space, e.g. \"third-party logistics\"." },
         "creditNotes": { "type": "string", "description": "Free-text credit color: public/private, rating if any, years in occupancy." }
+      }
+    },
+    "sublease": {
+      "type": "object",
+      "required": ["subtenant"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "description": "Disclosure that the prime tenant has sublet some or all of its space. The prime lease still drives every cash flow; nothing here changes a computed number. One object per lease: for several subtenants on one lease, describe the largest or the whole arrangement here and list the rest in notes.",
+      "properties": {
+        "subtenant": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "patternProperties": { "^x-": true },
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "description": "Legal name of the subtenant." },
+            "industry": { "type": "string", "description": "Subtenant's industry, e.g. \"e-commerce fulfillment\"." },
+            "description": { "type": "string", "description": "Free-text description of who the subtenant is and how it uses the space." }
+          }
+        },
+        "sf": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Square feet sublet. Should not exceed the lease's leasedSF (not checked by the validator); equal to it when the whole premises is sublet."
+        },
+        "primeTenantRemainsObligated": {
+          "type": "boolean",
+          "description": "True when the prime tenant stays directly liable to the landlord for the lease (the usual case); false when the landlord has released it or recognized the subtenant as the tenant; if the subtenant now owes the rent, name it in lease.tenant."
+        },
+        "expirationDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Sublease expiration date (ISO 8601). Often earlier than the prime lease's expirationDate."
+        },
+        "rentKnown": {
+          "type": "boolean",
+          "description": "Whether the sublease rent has been disclosed to the file's author. The rent itself is not carried: the prime lease rent is the contract rent."
+        },
+        "notes": { "type": "string", "description": "Free-text sublease terms: consent, recapture rights, profit sharing, other subtenants." }
       }
     },
     "baseRent": {
