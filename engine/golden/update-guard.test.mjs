@@ -35,13 +35,15 @@ test("a plain check run needs no reason", () => {
 
 // A throwaway tree shaped like the repo (engine/golden, engine/dist, examples) with a
 // stub engine, so the pre-write check and MISSING hint run without touching real goldens.
-function fakeTree(t, { goldens, badExample = true, badPortfolio = false, portfolioGolden = true }) {
+function fakeTree(t, { goldens, badExample = true, badPortfolio = false, portfolioGolden = true, badCoverage = false }) {
   const dir = mkdtempSync(join(tmpdir(), "ore-golden-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const g = join(dir, "engine", "golden");
   mkdirSync(g, { recursive: true });
   mkdirSync(join(dir, "engine", "dist"));
   mkdirSync(join(dir, "examples"));
+  mkdirSync(join(g, "coverage"));
+  writeFileSync(join(g, "coverage", "k.ore"), badCoverage ? '{"bad":true}' : "{}");
   for (const f of ["run-golden.mjs", "extensions.mjs"]) copyFileSync(join(here, f), join(g, f));
   writeFileSync(join(dir, "package.json"), '{"type":"module"}');
   writeFileSync(
@@ -53,6 +55,7 @@ function fakeTree(t, { goldens, badExample = true, badPortfolio = false, portfol
   if (badPortfolio) writeFileSync(join(dir, "examples", "c.ore"), '{"badPortfolio":true}');
   if (goldens) {
     writeFileSync(join(g, "a.golden.json"), '{"v":1}\n');
+    writeFileSync(join(g, "coverage", "k.golden.json"), '{"v":1}\n');
     if (portfolioGolden) writeFileSync(join(g, "portfolio.golden.json"), '{"ok":1}\n');
   }
   return { g, script: join(g, "run-golden.mjs") };
@@ -91,4 +94,35 @@ test("--update with only the portfolio output non-finite writes nothing", (t) =>
   assert.doesNotMatch(r.stdout, /WROTE/);
   assert.equal(readFileSync(join(g, "a.golden.json"), "utf8"), before);
   assert.equal(readFileSync(join(g, "portfolio.golden.json"), "utf8"), '{"ok":1}\n');
+});
+
+// The coverage-fixture goldens (engine/golden/coverage) are goldens too: no write may skip the guard.
+test("--update with a non-finite coverage output writes nothing at all", (t) => {
+  const { g, script } = fakeTree(t, { goldens: true, badExample: false, badCoverage: true });
+  const before = readFileSync(join(g, "coverage", "k.golden.json"), "utf8");
+  const r = spawnSync(process.execPath, [script, "--update", "--reason", "test"], { encoding: "utf8" });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /k\.ore/);
+  assert.doesNotMatch(r.stdout, /WROTE/);
+  assert.equal(readFileSync(join(g, "coverage", "k.golden.json"), "utf8"), before);
+  assert.equal(readFileSync(join(g, "a.golden.json"), "utf8"), '{"v":1}\n');
+});
+
+test("--update without --reason leaves the coverage goldens untouched", (t) => {
+  const { g, script } = fakeTree(t, { goldens: true, badExample: false });
+  const before = readFileSync(join(g, "coverage", "k.golden.json"), "utf8");
+  const r = spawnSync(process.execPath, [script, "--update"], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.doesNotMatch(r.stdout, /WROTE/);
+  assert.equal(readFileSync(join(g, "coverage", "k.golden.json"), "utf8"), before);
+});
+
+test("--update with a reason re-locks a changed coverage golden and reports the moved keys", (t) => {
+  const { g, script } = fakeTree(t, { goldens: true, badExample: false });
+  writeFileSync(join(g, "coverage", "k.golden.json"), '{"v":2}\n');
+  const r = spawnSync(process.execPath, [script, "--update", "--reason", "test"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /k\.golden\.json: 1 value\(s\) changed in v/);
+  assert.match(r.stdout, /WROTE k\.golden\.json/);
+  assert.equal(JSON.parse(readFileSync(join(g, "coverage", "k.golden.json"), "utf8")).v, 1);
 });

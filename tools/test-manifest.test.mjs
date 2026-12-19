@@ -134,6 +134,13 @@ test("every *.test.mjs in the repo is in the suite list or the allow-list with a
   assert.ok(found.length >= 4, "the walk found no tests; the check itself is broken");
   const norm = (p) => p.trim().replace(/\\/g, "/").replace(/^(\.\/)+/, "");
   const listed = new Set(readSuites().filter((c) => c.startsWith("node --test ")).map((c) => norm(c.slice(12))));
+  // A suite run through an npm script (for example `npm run oracle`) counts as listed when
+  // that script's command names the file.
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  for (const c of readSuites()) {
+    const m = /^npm run (\S+)/.exec(c);
+    for (const w of (m && pkg.scripts[m[1]] ? pkg.scripts[m[1]] : "").split(/\s+/)) listed.add(norm(w.replace(/^"|"$/g, "")));
+  }
   for (const f of found) {
     if (listed.has(f)) continue;
     assert.ok(UNLISTED_TESTS[f], `${f} is not in tools/test-suites.txt; add a line there or list it in UNLISTED_TESTS with a reason`);
