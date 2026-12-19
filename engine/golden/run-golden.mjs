@@ -94,6 +94,26 @@ const cases = [
   ...readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort().map((f) => ({ f, dir: examplesDir, goldenDir: here })),
   ...readdirSync(coverageDir).filter((f) => f.endsWith(".ore")).sort().map((f) => ({ f, dir: coverageDir, goldenDir: coverageDir })),
 ];
+
+// Before anything is written: every golden's output must be finite, so a bad
+// value cannot leave a half re-locked set of goldens (examples, coverage
+// fixtures and the portfolio alike).
+if (update) {
+  const pre = [];
+  for (const { f, dir } of cases) {
+    const bad = nonFinitePaths(computeAll(JSON.parse(readFileSync(join(dir, f), "utf8"))));
+    if (bad.length) pre.push(`${f}: ${bad.slice(0, 5).join(", ")}`);
+  }
+  const all = readdirSync(examplesDir).filter((f) => f.endsWith(".ore")).sort()
+    .map((f) => ({ label: basename(f, ".ore"), deal: JSON.parse(readFileSync(join(examplesDir, f), "utf8")) }));
+  const badP = nonFinitePaths(computePortfolio(all));
+  if (badP.length) pre.push(`portfolio: ${badP.slice(0, 5).join(", ")}`);
+  if (pre.length) {
+    console.error("Refusing to re-lock: non-finite number(s) in engine output, nothing written:");
+    for (const p of pre) console.error("  " + p);
+    process.exit(1);
+  }
+}
 for (const { f, dir, goldenDir } of cases) {
   const deal = JSON.parse(readFileSync(join(dir, f), "utf8"));
   const actual = computeAll(deal);
