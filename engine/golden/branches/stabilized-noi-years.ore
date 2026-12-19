@@ -1,0 +1,254 @@
+{
+  "$schema": "https://oreformat.org/schema/0.1.0/ore.schema.json",
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: stabilized NOI over several years",
+    "propertyType": "industrial",
+    "tenancy": "multi",
+    "description": "Synthetic example built to reach one engine path. All data in this file is fictional.",
+    "address": {
+      "street1": "100 Example Way",
+      "city": "Perris",
+      "state": "CA",
+      "postalCode": "92571",
+      "country": "US"
+    },
+    "physical": {
+      "buildingSF": 100000
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2026-06-01",
+    "leases": [
+      {
+        "leaseId": "L-1",
+        "tenant": {
+          "name": "Tenant L-1"
+        },
+        "suite": "100",
+        "leasedSF": 40000,
+        "commencementDate": "2024-01-01",
+        "expirationDate": "2033-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_month",
+          "schedule": [
+            {
+              "startDate": "2024-01-01",
+              "amount": 0.9
+            }
+          ]
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        }
+      },
+      {
+        "leaseId": "L-2",
+        "tenant": {
+          "name": "Tenant L-2"
+        },
+        "suite": "200",
+        "leasedSF": 30000,
+        "commencementDate": "2024-01-01",
+        "expirationDate": "2033-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_month",
+          "schedule": [
+            {
+              "startDate": "2024-01-01",
+              "amount": 0.9
+            }
+          ]
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        }
+      }
+    ],
+    "vacantSuites": [
+      {
+        "suite": "300",
+        "sf": 30000,
+        "spaceType": "bulk"
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-TAX",
+        "name": "Real Estate Taxes",
+        "category": "real_estate_taxes",
+        "amount": 0.55,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-INS",
+        "name": "Insurance",
+        "category": "insurance",
+        "amount": 0.2,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-CAM",
+        "name": "Common Area Maintenance",
+        "category": "cam",
+        "amount": 0.6,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-REP",
+        "name": "Repairs",
+        "category": "repairs_maintenance",
+        "amount": 0.3,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-MGMT",
+        "name": "Management Fee",
+        "category": "management_fee",
+        "amount": 3,
+        "amountUnit": "percent_of_egr",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-RES",
+        "name": "Reserves",
+        "category": "reserves",
+        "amount": 0.1,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": false,
+        "belowTheLine": true
+      },
+      {
+        "expenseId": "E-PM",
+        "name": "Property Management",
+        "category": "management_fee",
+        "amount": 1.5,
+        "amountUnit": "percent_of_egr",
+        "percentOf": "scheduled_rent",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-AM",
+        "name": "Asset Management",
+        "category": "management_fee",
+        "amount": 0.75,
+        "amountUnit": "percent_of_egr",
+        "percentOf": "scheduled_total",
+        "recoverable": false,
+        "growthOverridePercent": 0
+      },
+      {
+        "expenseId": "E-GA",
+        "name": "Administration",
+        "category": "administrative",
+        "amount": 24000,
+        "amountUnit": "total_per_year",
+        "recoverable": false,
+        "growthOverridePercent": 5
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "asOfDate": "2026-06-01",
+    "growth": {
+      "marketRent": [
+        {
+          "fromYear": 1,
+          "annualPercent": 2
+        },
+        {
+          "fromYear": 3,
+          "annualPercent": 4.5
+        }
+      ],
+      "expenses": [
+        {
+          "fromYear": 1,
+          "annualPercent": 3
+        },
+        {
+          "fromYear": 4,
+          "annualPercent": 1
+        }
+      ]
+    },
+    "generalVacancyPercent": 3,
+    "creditLossPercent": 0.5,
+    "leasingProfiles": {
+      "bulk": {
+        "marketRent": {
+          "amount": 1,
+          "unit": "per_sf_per_month"
+        },
+        "termMonths": 60,
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursementStructure": "nnn",
+        "downtimeMonths": 4,
+        "renewalProbabilityPercent": 60,
+        "newTenant": {
+          "tiPerSF": 3,
+          "lcPercentOfRent": 5,
+          "freeRentMonths": 2
+        },
+        "renewal": {
+          "tiPerSF": 1,
+          "lcPercentOfRent": 2.5,
+          "freeRentMonths": 1
+        },
+        "renewalRentPercentOfMarket": 97
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2026-06-01",
+    "methods": [
+      "dcf",
+      "direct_cap"
+    ],
+    "interestAppraised": "leased_fee",
+    "purchasePrice": 14000000,
+    "dcf": {
+      "holdPeriodYears": 7,
+      "discountRatePercent": 7.5,
+      "discountTiming": "monthly",
+      "periodConvention": "end",
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 5.5,
+        "noiBasis": "stabilized_at_market",
+        "deductBelowTheLineItems": true,
+        "sellingCostsPercent": 2
+      }
+    },
+    "directCap": {
+      "capRatePercent": 6,
+      "noiBasis": "stabilized_at_market",
+      "applyGeneralVacancy": true
+    },
+    "taxReassessment": {
+      "effectiveTaxRatePercent": 1.1,
+      "reassessOnAcquisition": true,
+      "reassessAtReversion": true
+    }
+  }
+}

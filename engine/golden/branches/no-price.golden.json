@@ -1,0 +1,243 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: no purchase price",
+    "cityState": "El Monte, CA",
+    "market": "Los Angeles",
+    "submarket": "San Gabriel Valley",
+    "buildingSF": 78400,
+    "yearBuilt": 1979,
+    "clearHeightFt": 18
+  },
+  "occupancy": {
+    "buildingSF": 78400,
+    "occupiedSF": 64200,
+    "vacantSF": 14200,
+    "occupancyPercent": 81.89
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 2.42,
+    "waltYearsBySF": 2.3,
+    "rollNext12ByRentPercent": 26.38,
+    "rollNext12BySFPercent": 29.44
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 1014516,
+    "inPlaceWARentPerSFPerMonth": 1.32,
+    "marketRentPerSFPerMonth": 1.5,
+    "inPlaceVsMarketPercent": -12.21
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 291296,
+    "belowTheLineAnnual": 11760,
+    "managementFeePercentOfEGR": 3
+  },
+  "noi": {
+    "year1NOI": 1001943,
+    "stabilizedAtMarketNOI": 1350099
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 1092824,
+    "freeRent": -52065,
+    "absorptionVacancy": -156112,
+    "expenseRecoveries": 254798,
+    "generalVacancy": -7687,
+    "creditLoss": -6700,
+    "effectiveGrossRevenue": 1333236,
+    "operatingExpenses": -291296,
+    "managementFee": -39997,
+    "noi": 1001943,
+    "belowTheLine": -11760,
+    "tiCosts": -69085,
+    "lcCosts": -91886,
+    "cashFlow": 829212
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 1092824,
+        "freeRent": -52065,
+        "absorptionVacancy": -156112,
+        "expenseRecoveries": 254798,
+        "generalVacancy": -7687,
+        "creditLoss": -6700,
+        "effectiveGrossRevenue": 1333236,
+        "operatingExpenses": -291296,
+        "managementFee": -39997,
+        "noi": 1001943,
+        "belowTheLine": -11760,
+        "tiCosts": -69085,
+        "lcCosts": -91886,
+        "cashFlow": 829212,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 1335968,
+        "freeRent": -10270,
+        "absorptionVacancy": -26734,
+        "expenseRecoveries": 340352,
+        "generalVacancy": -42718,
+        "creditLoss": -8168,
+        "effectiveGrossRevenue": 1625435,
+        "operatingExpenses": -298055,
+        "managementFee": -48763,
+        "noi": 1278617,
+        "belowTheLine": -12113,
+        "tiCosts": -42450,
+        "lcCosts": -67452,
+        "cashFlow": 1156603,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 1401809,
+        "freeRent": -13835,
+        "absorptionVacancy": -41505,
+        "expenseRecoveries": 345946,
+        "generalVacancy": -40943,
+        "creditLoss": -8534,
+        "effectiveGrossRevenue": 1698277,
+        "operatingExpenses": -304977,
+        "managementFee": -50948,
+        "noi": 1342351,
+        "belowTheLine": -12476,
+        "tiCosts": -34440,
+        "lcCosts": -42299,
+        "cashFlow": 1253136,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 1508015,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 365853,
+        "generalVacancy": -56216,
+        "creditLoss": -9088,
+        "effectiveGrossRevenue": 1808564,
+        "operatingExpenses": -312066,
+        "managementFee": -54257,
+        "noi": 1442241,
+        "belowTheLine": -12850,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1429390,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 1393872,
+        "freeRent": -21025,
+        "absorptionVacancy": -142133,
+        "expenseRecoveries": 337911,
+        "generalVacancy": -23946,
+        "creditLoss": -8539,
+        "effectiveGrossRevenue": 1699298,
+        "operatingExpenses": -319327,
+        "managementFee": -50979,
+        "noi": 1328992,
+        "belowTheLine": -13236,
+        "tiCosts": -79530,
+        "lcCosts": -140954,
+        "cashFlow": 1095272,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 6,
+        "months": 12,
+        "scheduledBaseRent": 1550566,
+        "freeRent": -11785,
+        "absorptionVacancy": -40564,
+        "expenseRecoveries": 374095,
+        "generalVacancy": -28738,
+        "creditLoss": -9480,
+        "effectiveGrossRevenue": 1886443,
+        "operatingExpenses": -326764,
+        "managementFee": -56593,
+        "noi": 1503086,
+        "belowTheLine": -13633,
+        "tiCosts": -41153,
+        "lcCosts": -74047,
+        "cashFlow": 1374252,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      },
+      {
+        "year": 7,
+        "months": 12,
+        "scheduledBaseRent": 1587273,
+        "freeRent": -15876,
+        "absorptionVacancy": -58741,
+        "expenseRecoveries": 379205,
+        "generalVacancy": -20739,
+        "creditLoss": -9729,
+        "effectiveGrossRevenue": 1936010,
+        "operatingExpenses": -334380,
+        "managementFee": -58080,
+        "noi": 1543550,
+        "belowTheLine": -14042,
+        "tiCosts": -40036,
+        "lcCosts": -63526,
+        "cashFlow": 1425945,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": null
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "trailing12",
+    "basisNOI": 500000,
+    "capRatePercent": 6,
+    "grossValue": 8333333,
+    "adjustmentsApplied": [],
+    "indicatedValue": 8333333,
+    "perSF": 106.29
+  },
+  "dcf": null,
+  "debt": null,
+  "returns": {
+    "unlevered": null,
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": null,
+      "year1MarketPercent": null
+    }
+  },
+  "sensitivity": null,
+  "concluded": {
+    "value": 21200000,
+    "source": "reconciliation (producer-stated)"
+  },
+  "warnings": [
+    {
+      "code": "expense_cap_applied",
+      "message": "Lease L-100: 4% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "schedule_starts_late",
+      "message": "Lease L-100: rent schedule starts after an analysis month; earliest step used."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "terminal_incomputable",
+      "message": "grown_purchase_price terminal requires purchasePrice."
+    }
+  ]
+}
