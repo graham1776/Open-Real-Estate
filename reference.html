@@ -821,7 +821,7 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td></td>
 <td></td>
 <td></td>
-<td>Base year for MG leases: tenant pays its share of expense increases over this calendar year&#39;s expenses. Provide baseYear or expenseStopPerSF for MG, not both.</td>
+<td>Base year for MG leases: tenant pays its share of expense increases over this calendar year&#39;s expenses. Provide baseYear or expenseStopPerSF for MG, not both. Without baseYearExpenseAmount the engine estimates the base by deflating the analysis-start recoverable expenses at the year-1 expense growth rate, using the property tax as the file states it (before any valuation.taxReassessment) and, where the lease recovers a percent fee, that fee at its month-1 level.</td>
 </tr>
 <tr>
 <td><code>rentRoll.leases[].reimbursement.baseYearExpenseAmount</code></td>
@@ -829,7 +829,7 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td></td>
 <td></td>
 <td></td>
-<td>Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease&#39;s excludedExpenses).</td>
+<td>Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease&#39;s excludedExpenses), including the base-year amount of any recoverable percent fee (e.g. a management fee) the lease recovers.</td>
 </tr>
 <tr>
 <td><code>rentRoll.leases[].reimbursement.expenseStopPerSF</code></td>
@@ -837,7 +837,7 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 <td></td>
 <td></td>
 <td></td>
-<td>Expense stop in USD per SF per year for MG leases: tenant pays its share of expenses above this amount.</td>
+<td>Expense stop in USD per SF per year for MG leases: tenant pays its share of recoverable expenses, including any recoverable percent fee such as a management fee, above this amount.</td>
 </tr>
 <tr>
 <td><code>rentRoll.leases[].reimbursement.adminFeePercent</code></td>
@@ -3856,17 +3856,17 @@ lease&#39;s true September anniversary. Institutional rent rolls state this as a
 <tr>
 <td><code>baseYear</code></td>
 <td>integer</td>
-<td>MG base year (provide this <strong>or</strong> <code>expenseStopPerSF</code>, not both).</td>
+<td>MG base year (provide this <strong>or</strong> <code>expenseStopPerSF</code>, not both). Without <code>baseYearExpenseAmount</code> the engine estimates the base by deflating analysis-start recoverable expenses, with the property tax as the file states it (before <code>valuation.taxReassessment</code>) and any recoverable percent fee at its month-1 level.</td>
 </tr>
 <tr>
 <td><code>baseYearExpenseAmount</code></td>
 <td>number</td>
-<td>Actual building-level annual recoverable expenses in the base year. Optional companion to <code>baseYear</code>; when present the engine uses it as the MG base instead of deflating current expenses (removes the estimate warning).</td>
+<td>Actual building-level annual recoverable expenses in the base year. Optional companion to <code>baseYear</code>; when present the engine uses it as the MG base instead of deflating current expenses (removes the estimate warning). Include the base-year amount of any recoverable percent fee the lease recovers.</td>
 </tr>
 <tr>
 <td><code>expenseStopPerSF</code></td>
 <td>number</td>
-<td>MG expense stop, USD/SF/yr.</td>
+<td>MG expense stop, USD/SF/yr. Compared with the tenant&#39;s recoverable expenses, any recoverable percent fee included.</td>
 </tr>
 <tr>
 <td><code>adminFeePercent</code></td>
@@ -4015,7 +4015,7 @@ per <code>marketAssumptions.growth.expenses</code> unless an item carries its ow
 <tr>
 <td><code>percentOf</code></td>
 <td>enum</td>
-<td>Base a <code>percent_of_egr</code> item is charged on; only valid with that <code>amountUnit</code>. <code>egr</code> (default): effective gross revenue, after general vacancy and credit loss, the same figure the engine reports as <code>effectiveGrossRevenue</code>. <code>scheduled_rent</code>: scheduled base rent, before vacancy and credit loss. <code>scheduled_total</code>: scheduled base rent plus expense recoveries, before vacancy and credit loss; other income joins this base once the format models it. A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month&#39;s revenue), the fee is zero. Use it to match what the source document says the fee is charged on. A <code>recoverable</code> fee is recovered from tenants on top of the base it is charged on.</td>
+<td>Base a <code>percent_of_egr</code> item is charged on; only valid with that <code>amountUnit</code>. <code>egr</code> (default): effective gross revenue, after general vacancy and credit loss, the same figure the engine reports as <code>effectiveGrossRevenue</code>. <code>scheduled_rent</code>: scheduled base rent, before vacancy and credit loss. <code>scheduled_total</code>: scheduled base rent plus expense recoveries, before vacancy and credit loss; other income joins this base once the format models it. A fee is never negative: where the base falls below zero (effective gross revenue can, in a fully abated month, when the general-vacancy allowance exceeds that month&#39;s revenue), the fee is zero. Use it to match what the source document says the fee is charged on. A <code>recoverable</code> fee is recovered from tenants on top of the base it is charged on; an MG lease counts it among the expenses it compares with its base year or expense stop.</td>
 </tr>
 <tr>
 <td><code>recoverable</code> <strong>(R)</strong></td>
@@ -9347,17 +9347,17 @@ self-contained JSON document — every module travels in the one file.</p>
           &quot;type&quot;: &quot;integer&quot;,
           &quot;minimum&quot;: 1900,
           &quot;maximum&quot;: 2200,
-          &quot;description&quot;: &quot;Base year for MG leases: tenant pays its share of expense increases over this calendar year&#39;s expenses. Provide baseYear or expenseStopPerSF for MG, not both.&quot;
+          &quot;description&quot;: &quot;Base year for MG leases: tenant pays its share of expense increases over this calendar year&#39;s expenses. Provide baseYear or expenseStopPerSF for MG, not both. Without baseYearExpenseAmount the engine estimates the base by deflating the analysis-start recoverable expenses at the year-1 expense growth rate, using the property tax as the file states it (before any valuation.taxReassessment) and, where the lease recovers a percent fee, that fee at its month-1 level.&quot;
         },
         &quot;baseYearExpenseAmount&quot;: {
           &quot;type&quot;: &quot;number&quot;,
           &quot;minimum&quot;: 0,
-          &quot;description&quot;: &quot;Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease&#39;s excludedExpenses).&quot;
+          &quot;description&quot;: &quot;Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease&#39;s excludedExpenses), including the base-year amount of any recoverable percent fee (e.g. a management fee) the lease recovers.&quot;
         },
         &quot;expenseStopPerSF&quot;: {
           &quot;type&quot;: &quot;number&quot;,
           &quot;minimum&quot;: 0,
-          &quot;description&quot;: &quot;Expense stop in USD per SF per year for MG leases: tenant pays its share of expenses above this amount.&quot;
+          &quot;description&quot;: &quot;Expense stop in USD per SF per year for MG leases: tenant pays its share of recoverable expenses, including any recoverable percent fee such as a management fee, above this amount.&quot;
         },
         &quot;adminFeePercent&quot;: {
           &quot;type&quot;: &quot;number&quot;,

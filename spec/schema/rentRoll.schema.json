@@ -293,17 +293,17 @@
           "type": "integer",
           "minimum": 1900,
           "maximum": 2200,
-          "description": "Base year for MG leases: tenant pays its share of expense increases over this calendar year's expenses. Provide baseYear or expenseStopPerSF for MG, not both."
+          "description": "Base year for MG leases: tenant pays its share of expense increases over this calendar year's expenses. Provide baseYear or expenseStopPerSF for MG, not both. Without baseYearExpenseAmount the engine estimates the base by deflating the analysis-start recoverable expenses at the year-1 expense growth rate, using the property tax as the file states it (before any valuation.taxReassessment) and, where the lease recovers a percent fee, that fee at its month-1 level."
         },
         "baseYearExpenseAmount": {
           "type": "number",
           "minimum": 0,
-          "description": "Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease's excludedExpenses)."
+          "description": "Actual building-level annual recoverable operating expenses in the base year (USD). Optional companion to baseYear: when present the engine uses it as the MG base instead of estimating by deflating current expenses. Should reflect the same recoverable expense set in force now (i.e. net of this lease's excludedExpenses), including the base-year amount of any recoverable percent fee (e.g. a management fee) the lease recovers."
         },
         "expenseStopPerSF": {
           "type": "number",
           "minimum": 0,
-          "description": "Expense stop in USD per SF per year for MG leases: tenant pays its share of expenses above this amount."
+          "description": "Expense stop in USD per SF per year for MG leases: tenant pays its share of recoverable expenses, including any recoverable percent fee such as a management fee, above this amount."
         },
         "adminFeePercent": {
           "type": "number",

@@ -80,7 +80,7 @@ for (const path of WHOLE_MONTH_FIELDS) {
 test("downtimeMonths 4.5 no longer computes a value with the new-tenant lease dropped (#93)", () => {
   const d4 = load("multi-tenant-infill");
   d4.marketAssumptions.leasingProfiles.small_bay.downtimeMonths = 4;
-  assert.equal(computeAll(d4).dcf.indicatedValue, 23261380);
+  assert.equal(computeAll(d4).dcf.indicatedValue, 23266422); // 23261380 before L-200 (MG) recovered its share of the fee (#121)
   const d45 = load("multi-tenant-infill");
   d45.marketAssumptions.leasingProfiles.small_bay.downtimeMonths = 4.5;
   assert.deepEqual(codes(d45).filter((c) => c.startsWith("month_count")), [

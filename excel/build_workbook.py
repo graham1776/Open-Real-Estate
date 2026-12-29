@@ -705,6 +705,8 @@ def build_space_params(B):
         [x for k in range(MF) for x in (f"frs{k}", f"fre{k}", f"frp{k}", f"frr{k}")] + [
         "isNNN", "isMG", "share", "admin", "hasExcl", "hasCap", "capC", "capBasis", "capBase",
         "mgOK", "mgBase", "needRB", "tiAmt", "tiFm", "lcAmt", "lcFm", "inclCol",
+        # MG lease whose pool holds a recoverable percent fee (engine MgFeeLease): solved on MgFee
+        "fEgr", "fRent", "fTot", "mgFee", "mgEst", "mgD", "mgFeeBase",
     ]
     cols = keys
     col = {k: CL(1 + j) for j, k in enumerate(keys)}
@@ -860,9 +862,17 @@ def build_space_params(B):
             put_("lcAmt", 0)  # filled by SpaceCalc builder (percentOfTotalRent needs the CR row)
             put_("lcFm", f'=IF({L("lcDate")}<>"",MAX(0,{DK(L("lcDate"))}-{B["startK"]}),MAX(1,{P("c0")}))')
             put_("inclCol", B["E_inclCol0"] + i)
+            incl_rng = f"{D}!${CL(B['E_inclCol0'] + i)}${B['E_row0']}:${CL(B['E_inclCol0'] + i)}${B['E_row0'] + NE - 1}"
+            for kk, flag in (("fEgr", "E_pEgrR"), ("fRent", "E_pRentR"), ("fTot", "E_pTotR")):
+                put_(kk, f'=SUMPRODUCT({B["E_amt"]},{B[flag]},{incl_rng})/100')
+            put_("mgFee", f'=IF(AND({P("mgOK")}=1,{P("fEgr")}+{P("fRent")}+{P("fTot")}>0),1,0)')
+            put_("mgEst", f'=IF(AND({P("mgOK")}=1,{L("stop")}="",{L("baseAmt")}=""),1,0)')
+            put_("mgD", f'=IF({P("mgEst")}=1,(1+{B["g1Exp"]}/100)^MAX(0,{B["startYear"]}-{L("baseYear")}),1)')
+            put_("mgFeeBase", 0)  # filled by the MgFee builder (needs month 0's solved fee bases)
         else:
             for k in ["nSteps", "escMode", "cEscR", "cEscRm", "addM", "cr0m", "isNNN", "isMG", "share", "admin",
-                      "hasExcl", "hasCap", "capC", "capBase", "mgOK", "mgBase", "needRB", "tiAmt", "lcAmt", "la", "fa"]:
+                      "hasExcl", "hasCap", "capC", "capBase", "mgOK", "mgBase", "needRB", "tiAmt", "lcAmt", "la", "fa",
+                      "fEgr", "fRent", "fTot", "mgFee", "mgEst", "mgFeeBase"]:
                 put_(k, 0)
             put_("fs", BIG)
             put_("ls", BIG)
@@ -871,6 +881,7 @@ def build_space_params(B):
             put_("tiFm", -1)
             put_("lcFm", -1)
             put_("inclCol", 0)
+            put_("mgD", 1)
             for k in range(MS):
                 put_(f"ss{k}", BIG)
                 put_(f"sa{k}", 0)
@@ -970,7 +981,7 @@ def build_space_calc(B, sp_ws):
             Lr = lambda f: f'Data!${B["L_col"][f]}${B["L_row0"]+s}'
             spc("mgBase").value = (f'=IF({P("mgOK")}=0,0,IF({Lr("stop")}<>"",{Lr("stop")}*{P("sf")}/12/{P("share")},'
                                    f'IF({Lr("baseAmt")}<>"",{Lr("baseAmt")}/12,'
-                                   f'SpaceCalc!$F${rw["RB"]}/(1+{B["g1Exp"]}/100)^MAX(0,{B["startYear"]}-{Lr("baseYear")}))))')
+                                   f'SUMPRODUCT({B["E_annualCur"]},{rec_flag},Data!${CL(B["E_inclCol0"] + s)}${e0}:${CL(B["E_inclCol0"] + s)}${e1})/12/{P("mgD")})))')
             spc("lcAmt").value = (f'=IF({P("isIP")}=0,0,IF({Lr("lcPct")}<>"",{Lr("lcPct")}/100*SUMPRODUCT(SpaceCalc!{RR("CR")},SpaceCalc!{RR("IP")}),'
                                   f'IF({Lr("lcTot")}<>"",{Lr("lcTot")},IF({Lr("lcPSF")}<>"",{Lr("lcPSF")}*{P("sf")},0))))')
         incl = CL(B["E_inclCol0"] + s) if s < NL else None
@@ -1029,7 +1040,7 @@ def build_space_calc(B, sp_ws):
                 W("MGR", (f'{inH}*IF(AND({cell("IP")}=1,{reimb}),'
                           f'IF({P("isNNN")}=1,IF({P("hasExcl")}=1,{P("share")}*{cell("RB")},0)+{P("admin")}*{P("share")}*{cell("RB")}'
                           f'-IF({P("hasCap")}=1,{P("share")}*MAX(0,{cell("CTRL")}-{cell("CEIL")}/12)*(1+{P("admin")}),0),0)'
-                          f'+IF({P("mgOK")}=1,MAX(0,{P("share")}*({cell("RB")}-{P("mgBase")}))*(1+{P("admin")}),0),0)'))
+                          f'+IF(AND({P("mgOK")}=1,{P("mgFee")}=0),MAX(0,{P("share")}*({cell("RB")}-{P("mgBase")}))*(1+{P("admin")}),0),0)'))
                 rsf_ip = (f'IF(AND({cell("IP")}=1,{reimb},{P("isNNN")}=1,{P("hasExcl")}=0),{P("share")}*{BSF},0)')
             else:
                 for k in ("CR", "IP", "ABR", "RB", "CTRL", "CEIL", "MGR"):
@@ -1060,6 +1071,69 @@ def build_space_calc(B, sp_ws):
         for cc in row:
             cc.font = F_BASE
             cc.number_format = NF_NUM2
+    return ws
+
+
+# =====================================================================
+# MgFee: MG leases whose expense pool holds a recoverable percent fee (engine solveMgFee)
+# =====================================================================
+MGF_SECS = ["ACT1", "ACT2", "X", "VE", "VR", "VT"]
+MGF_DESC = {
+    "ACT1": "active in round 1 (excess over base positive at round 0)",
+    "ACT2": "active in round 2 (excess over base positive at round 1)",
+    "X": "fixed excess: markup x share x (recoverable fixed - base), less the estimated base's fee part",
+    "VE": "markup x weight x lease's recoverable egr fee rate",
+    "VR": "markup x weight x lease's recoverable scheduled_rent fee rate",
+    "VT": "markup x weight x lease's recoverable scheduled_total fee rate",
+}
+MGF_ROW0 = 5
+
+
+def mgf_row(sec, i):
+    return MGF_ROW0 + MGF_SECS.index(sec) * (NL + 1) + i
+
+
+def build_mg_fee(B, sp_ws):
+    ws = B.sheet("MgFee", "7F7F7F")
+    put(ws, "A1", "MgFee — MG leases recovering a percent fee: recovery = markup x max(0, share x (expenses + fee - base)). "
+                  "Rows are 0 for every other lease.", F_SUB)
+    month_header(ws, B)
+    ws.column_dimensions["A"].width = 30
+    ws.column_dimensions["B"].width = 8
+    ws.column_dimensions["C"].width = 40
+    col = B["SP_col"]
+    cf = B["CF"]
+    for i in range(NL):
+        spr = B["SP_row0"] + i
+        P = lambda k: f"SpaceParams!${col[k]}${spr}"
+        # the fee part of an estimated base year: month 0's fee on the lease's own subsets, deflated
+        sp_ws[f"{col['mgFeeBase']}{spr}"].value = (
+            f'=IF(AND({P("mgFee")}=1,{P("mgEst")}=1),({P("fEgr")}*MAX(0,MonthlyCF!$F${cf["EGR"]})'
+            f'+{P("fRent")}*MonthlyCF!$F${cf["SCHED"]}+{P("fTot")}*MonthlyCF!$F${cf["EGRG"]})/{P("mgD")},0)')
+        sc_top = B["SC_row0"] + i * BH
+        for sec in MGF_SECS:
+            r = mgf_row(sec, i)
+            put(ws, f"A{r}", f"lease {i+1}")
+            put(ws, f"B{r}", sec)
+            put(ws, f"C{r}", MGF_DESC[sec], F_NOTE)
+        for m in range(MAXM):
+            c = mcol(m)
+            sc = lambda k: f"SpaceCalc!{c}{sc_top + 1 + BLOCK.index(k)}"
+            elig = f'AND({P("mgFee")}=1,{c}$3=1,{sc("IP")}=1,NOT(AND({sc("ABR")}=1,{sc("AB")}<1)))'
+            mk = f'(1+{P("admin")})'
+            fee_base = "" if m == 0 else f'-{P("mgEst")}*{P("share")}*{P("mgFeeBase")}'
+            v = f'{P("share")}*IF({P("mgEst")}=1,1-1/{P("mgD")},1)' if m == 0 else P("share")
+            rr = lambda k: f"{c}{mgf_row(k, i)}"
+            ws[rr("X")] = f'=IF({elig},{mk}*({P("share")}*({sc("RB")}-{P("mgBase")}){fee_base}),0)'
+            for k, f in (("VE", "fEgr"), ("VR", "fRent"), ("VT", "fTot")):
+                ws[rr(k)] = f'=IF({elig},{mk}*{v}*{P(f)},0)'
+            for k, rc, n in (("ACT1", "RC0", "N0"), ("ACT2", "RC_1", "N_1")):
+                M = lambda key: f"MonthlyCF!{c}${cf[key]}"
+                ws[rr(k)] = (f'=IF({rr("X")}+{rr("VE")}*MAX(0,{M(n)})+{rr("VR")}*{M("SCHED")}'
+                             f'+{rr("VT")}*({M("SCHED")}+{M(rc)})>0,1,0)')
+            for sec in MGF_SECS:
+                ws[rr(sec)].font = F_BASE
+                ws[rr(sec)].number_format = NF_NUM2
     return ws
 
 
@@ -1139,7 +1213,19 @@ CF_ROWS = [
     ("KVAC", "Fee solve: general vacancy constant K"), ("RCA", "Recoveries, vacancy allowance active"),
     ("RCB", "Recoveries, no vacancy allowance"),
     ("RCA0", "Recoveries, vacancy allowance active, egr fee not recovered"),
-    ("RCB0", "Recoveries, no vacancy allowance, egr fee not recovered"), ("EGRG", "Gross revenue before vacancy"),
+    ("RCB0", "Recoveries, no vacancy allowance, egr fee not recovered"),
+    ("RC0", "Recoveries before MG leases recover a percent fee (round 0)"), ("N0", "EGR at round 0"),
+] + [x for r in (1, 2) for x in [
+    (f"SX_{r}", f"MG fee leases active in round {r}: fixed excess"),
+    (f"SE_{r}", f"round {r}: weight on the egr fee base"),
+    (f"SR_{r}", f"round {r}: weight on the scheduled_rent fee base"),
+    (f"ST_{r}", f"round {r}: weight on the scheduled_total fee base"),
+    (f"RCA_{r}", f"round {r}: recoveries, vacancy allowance active"),
+    (f"RCB_{r}", f"round {r}: recoveries, no vacancy allowance"),
+    (f"RCAX_{r}", f"round {r}: as RCA, egr fee not recovered"),
+    (f"RCBX_{r}", f"round {r}: as RCB, egr fee not recovered"),
+    (f"RC_{r}", f"round {r}: recoveries"), (f"N_{r}", f"round {r}: EGR")]] + [
+    ("EGRG", "Gross revenue before vacancy"),
     ("RECOVERIES", "Expense recoveries"), ("EXPVAC", "Explicit vacancy (downtime)"),
     ("GV", "General vacancy loss"), ("CL", "Credit loss"), ("EGR", "Effective gross revenue"),
     ("MGMT", "Management fee"), ("NOI", "Net operating income"), ("CF", "Cash flow before debt"),
@@ -1223,7 +1309,36 @@ def build_monthly(B):
         # the egr fee is charged on MAX(0, EGR), so recoveries are the larger of the two solves
         # (with and without the recovered egr fee); see the engine's buildModel comment
         _pick = lambda a, b: f'IF({gv}*({g("POT")}+{g(a)})-{g("EXPVAC")}<0,{g(b)},{g(a)})'
-        W("RECOVERIES", f'MAX({_pick("RCA", "RCB")},{_pick("RCA0", "RCB0")})')
+        W("RC0", f'MAX({_pick("RCA", "RCB")},{_pick("RCA0", "RCB0")})')
+        # EGR at a given recoveries figure (engine leaseFee's N)
+        def _n(rc):
+            G = f'({g("SCHED")}+{rc})'
+            GV = f'MAX(0,{gv}*({g("POT")}+{rc})-{g("EXPVAC")})'
+            return f'{G}-{GV}-{cl}*MAX(0,{G}-{GV})'
+        W("N0", _n(g("RC0")))
+        # MG leases recovering a percent fee (engine solveMgFee): the leases active in round r
+        # (MgFee sheet, tested at round r-1) add linear terms to the same closed form. The engine
+        # repeats rounds until no lease joins; two rounds reproduce it unless a lease's excess
+        # sits within the second round's small fee increment of zero.
+        for rnd in (1, 2):
+            act = f"MgFee!{c}${mgf_row(f'ACT{rnd}', 0)}:{c}${mgf_row(f'ACT{rnd}', NL - 1)}"
+            sec = lambda k: f"MgFee!{c}${mgf_row(k, 0)}:{c}${mgf_row(k, NL - 1)}"
+            for k, src in (("SX", "X"), ("SE", "VE"), ("SR", "VR"), ("ST", "VT")):
+                W(f"{k}_{rnd}", f'SUMPRODUCT({act},{sec(src)})')
+            SX, SE, SR, ST = (g(f"{k}_{rnd}") for k in ("SX", "SE", "SR", "ST"))
+            def _rcm(K, w, fe, on):
+                se = SE if on else "0"
+                den = f'(1-{g("RFRAC")}*({fe}*(1-{cl})*{w}+{_ft})-({se}*(1-{cl})*{w}+{ST}))'
+                num = (f'({g("FIXREC")}+{g("RFRAC")}*({fe}*(1-{cl})*({g("SCHED")}-{K})+({_fr}+{_ft})*{g("SCHED")})'
+                       f'+{SX}+{se}*(1-{cl})*({g("SCHED")}-{K})+({SR}+{ST})*{g("SCHED")})')
+                return f'{num}/IF({den}<=0,1,{den})'
+            W(f"RCA_{rnd}", _rcm(g("KVAC"), f'(1-{gv})', _fe, True))
+            W(f"RCB_{rnd}", _rcm("0", "1", _fe, True))
+            W(f"RCAX_{rnd}", _rcm(g("KVAC"), f'(1-{gv})', "0", False))
+            W(f"RCBX_{rnd}", _rcm("0", "1", "0", False))
+            W(f"RC_{rnd}", f'MAX({_pick(f"RCA_{rnd}", f"RCB_{rnd}")},{_pick(f"RCAX_{rnd}", f"RCBX_{rnd}")})')
+            W(f"N_{rnd}", _n(g(f"RC_{rnd}")))
+        W("RECOVERIES", g("RC_2"))
         W("EGRG", f'{g("SCHED")}+{g("RECOVERIES")}')
         W("GV", f'{inH}*MAX(0,{gv}*({g("POT")}+{g("RECOVERIES")})-{g("EXPVAC")})')
         W("CL", f'{cl}*MAX(0,{g("EGRG")}-{g("GV")})')
@@ -2173,9 +2288,10 @@ def build_start(B, macro):
         ("Valuation", "Direct cap, DCF, debt, returns, sensitivity grid, lease metrics."),
         ("Check", "Each workbook output beside the reference engine's, PASS/FAIL. Green means the spreadsheet and the engine agree."),
         ("Tape", "The .ore file as path/value rows. The only input; everything else is formulas."),
-        ("Data · SpaceParams · SpaceCalc · ExpCalc · MonthlyCF",
+        ("Data · SpaceParams · SpaceCalc · MgFee · ExpCalc · MonthlyCF",
          "The engine, in formulas: parsed tables, per-space monthly streams (in-place lease plus probability-weighted rollover), "
-         "monthly expenses, and the monthly property cash flow. Audit any number back to its inputs from here."),
+         "MG leases that recover a percent fee, monthly expenses, and the monthly property cash flow. "
+         "Audit any number back to its inputs from here."),
     ]
     for a, b in tabs:
         put(ws, f"B{r}", a, F_BOLD, align=Alignment(vertical="top"))
@@ -2227,6 +2343,7 @@ def build(path, macro=False):
     build_exp_calc(B)
     build_monthly(B)  # refers to names defined later (TV_NET etc.) by name only
     build_space_calc(B, sp)
+    build_mg_fee(B, sp)
     build_expenses(B)
     val = build_valuation(B)
     build_metrics(B, val)
@@ -2237,7 +2354,7 @@ def build(path, macro=False):
     build_check(B)
     build_start(B, macro)
     order = ["Start Here", "Summary", "Rent Roll", "Expenses", "Assumptions", "Annual CF", "Valuation", "Check",
-             "Tape", "Data", "SpaceParams", "SpaceCalc", "ExpCalc", "MonthlyCF"]
+             "Tape", "Data", "SpaceParams", "SpaceCalc", "MgFee", "ExpCalc", "MonthlyCF"]
     B.wb._sheets = [B.wb[n] for n in order]
     B.wb.active = 0
     for ws in B.wb.worksheets:

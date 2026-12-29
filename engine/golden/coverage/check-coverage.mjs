@@ -16,6 +16,8 @@
 //   tax-reassessment-direct-   taxReassessment.expenseId with a stated rate, and the tax bill
 //     charges                  split into a reassessed ad valorem line and direct charges that
 //                              are not (the Prop 13 pattern in the data dictionary)
+//   mg-base-year-tax-reassessment  an estimated MG base year with valuation.taxReassessment on (#120)
+//   mg-percent-fee             MG leases recovering a percent-of-EGR management fee (#121)
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -151,6 +153,56 @@ function check(label, got, want) {
   const noiL = (y) => rent(y) - 220000 * 1.02 ** (y - 1) - ins(y);
   check("prop13 combined-line year-1 NOI", rl.cashFlows.annual[0].noi, noiL(1));
   check("prop13 combined-line exit", rl.dcf.terminalGross, (noiL(6) + 220000 * 1.02 ** 5) / 0.066);
+}
+
+// ---- 5. MG base year under a tax reassessment (#120) ---------------------------------------
+// Building 10,000 SF. The file states CAM 60,000 and property tax 40,000 (both +5%/yr); the
+// reassessment resets the tax to 1.1% x $10,000,000 = 110,000 from the analysis start, so the
+// operating expenses are E(y) = 170,000 x 1.05^(y-1).
+//  A: 6,000 SF = 60% share, MG, baseYear 2028, no amount, analysis start 2030. The base year
+//     predates the sale, so it is the STATED expenses deflated two years at 5%:
+//     100,000 / 1.05^2 = 90,702.95 (not 170,000 / 1.05^2). Recovery = 0.60 x max(0, E - base).
+//  C: 4,000 SF gross. Rent $12,000 + $8,000 a month = $240,000/yr, no vacancy, no growth.
+//  NOI = 240,000 + recoveries - E.
+{
+  const r = load("mg-base-year-tax-reassessment");
+  const base = 100000 / 1.05 ** 2;
+  for (let y = 1; y <= 5; y++) {
+    const E = 170000 * 1.05 ** (y - 1);
+    const rec = 0.6 * Math.max(0, E - base);
+    const row = r.cashFlows.annual[y - 1];
+    check(`mg reassessed year ${y} recoveries`, row.expenseRecoveries, rec);
+    check(`mg reassessed year ${y} NOI`, row.noi, 240000 + rec - E);
+  }
+}
+
+// ---- 6. MG leases recovering a percent fee (#121) -----------------------------------------
+// Building 10,000 SF, rent R = 120,000/yr (every tenant $1.00/SF/month), no vacancy or credit
+// loss, so EGR = R + Rc. Fixed recoverable expenses E(y) = 100,000 x 1.05^(y-1); a recoverable
+// management fee F = 4% x EGR. Shares: N 40% (NNN), M1 30% (MG over a stated 90,000),
+// M2 20% (MG, 2028 base year estimated: D = 1.05^2), G 10% gross.
+//   Rc = 0.4(E + F) + 0.3(E + F - 90,000) + 0.2(E + F - baseM2),   F = 0.04(R + Rc)
+// M2's estimated base is year 1's expenses, fee included, deflated: baseM2 = (E1 + F1)/D, so in
+// year 1 its term is 0.2(E1 + F1)(1 - 1/D), and from year 2 on baseM2 is fixed (MG bases do not
+// grow). Writing k for the weight on E + F and c for the constants:
+//   Rc = (k E - c + k p R) / (1 - k p)
+// Every excess is positive here, so no max(0, ...) binds. NOI = R + Rc - E - F.
+{
+  const r = load("mg-percent-fee");
+  const p = 0.04, R = 120000, D = 1.05 ** 2;
+  const solve = (k, c, E) => (k * E - c + k * p * R) / (1 - k * p);
+  const k1 = 0.4 + 0.3 + 0.2 * (1 - 1 / D);
+  const rc1 = solve(k1, 0.3 * 90000, 100000);
+  const baseM2 = (100000 + p * (R + rc1)) / D;
+  for (let y = 1; y <= 5; y++) {
+    const E = 100000 * 1.05 ** (y - 1);
+    const rc = y === 1 ? rc1 : solve(0.9, 0.3 * 90000 + 0.2 * baseM2, E);
+    const fee = p * (R + rc);
+    const row = r.cashFlows.annual[y - 1];
+    check(`mg fee year ${y} recoveries`, row.expenseRecoveries, rc);
+    check(`mg fee year ${y} management fee`, -row.managementFee, fee);
+    check(`mg fee year ${y} NOI`, row.noi, R + rc - E - fee);
+  }
 }
 
 if (failures) { console.error(`${failures} hand-calculation check(s) failed`); process.exit(1); }

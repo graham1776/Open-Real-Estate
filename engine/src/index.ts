@@ -522,6 +522,30 @@ function expensesAt(ctx: EngineCtx, m: number, excludeIds?: string[]): ExpenseMo
   return out;
 }
 
+/** A lease's recoverable percent fees (after its exclusions), or null when it has none. */
+function leaseFeeRec(ctx: EngineCtx, lease: Lease): FeePct | null {
+  const p = expensesAt(ctx, 0, lease.reimbursement.excludedExpenses).pctRec;
+  return p.egr + p.rent + p.total > 0 ? p : null;
+}
+
+/**
+ * An MG lease that recovers a percent fee. Its monthly recovery is
+ *   markup * max(0, months[m] + share * (F - feeBase(m)))
+ * where months[m] is share * (its recoverable fixed expenses - the fixed part of its base),
+ * F its recoverable fee that month (pctRec on the building's fee bases) and feeBase the fee
+ * part of an estimated base year: deflator^-1 of month 1's F, grown like the fixed base.
+ * A stated base (baseYearExpenseAmount, expenseStopPerSF) is taken to include the fee.
+ */
+interface MgFeeLease {
+  leaseId: string;
+  share: number;
+  markup: number;
+  pctRec: FeePct;
+  deflator: number | null;
+  months: (number | null)[];  // null: not recovering that month
+  feeBaseMonthly: number;     // set after month 0 is solved (estimated base only)
+}
+
 /** Recoverable fixed expenses for a single lease's recovery base (handles per-lease exclusions). */
 function leaseRecovBase(ctx: EngineCtx, m: number, lease: Lease): number {
   return expensesAt(ctx, m, lease.reimbursement.excludedExpenses).recoverableFixed;
@@ -593,6 +617,7 @@ export function buildModel(deal: OreFile, horizon: number, warnings: Warnings): 
 
   const total = emptyStreams(horizon);
   const mgRecov = new Array<number>(horizon).fill(0);
+  const mgFeeLeases: MgFeeLease[] = [];
   const contractVsMarket = new Array<number>(horizon).fill(0);
 
   // --- in-place leases (or market terms throughout, if fee simple)
@@ -610,6 +635,7 @@ export function buildModel(deal: OreFile, horizon: number, warnings: Warnings): 
 
     // MG / expense-stop base
     let mgBaseMonthly: number | null = null;
+    let mgDeflator: number | null = null; // set when the base is estimated by deflation
     if (structure === "mg") {
       const r = lease.reimbursement;
       if (r.expenseStopPerSF != null) {
@@ -621,15 +647,29 @@ export function buildModel(deal: OreFile, horizon: number, warnings: Warnings): 
       } else if (r.baseYear != null) {
         const yearsBack = yearOf(ctx.start) - r.baseYear;
         const g = rateForYear(deal.marketAssumptions?.growth.expenses ?? 0, 1);
-        const recovNow = expensesAt(ctx, 0, r.excludedExpenses).recoverableFixed;
-        mgBaseMonthly = recovNow / Math.pow(1 + g / 100, Math.max(0, yearsBack));
-        warnings.add("mg_base_year_estimated", `Lease ${lease.leaseId}: ${r.baseYear} base-year expenses estimated by deflating current recoverable expenses at ${g}%/yr; provide the actual base-year amount via reimbursement.baseYearExpenseAmount for precision.`, "mgest:" + lease.leaseId);
+        mgDeflator = Math.pow(1 + g / 100, Math.max(0, yearsBack));
+        // Deflate the file's stated expenses, not the reassessed property tax: a base year
+        // predates the sale, so it carries the tax as the file states it (#120).
+        const recovNow = expensesAt({ ...ctx, taxOverride: undefined }, 0, r.excludedExpenses).recoverableFixed;
+        mgBaseMonthly = recovNow / mgDeflator;
+        const notes = [
+          ctx.taxOverride ? "property tax taken as the file states it, before valuation.taxReassessment" : "",
+          leaseFeeRec(ctx, lease) ? "recoverable percent fees taken at their month-1 level" : "",
+        ].filter(Boolean).join("; ");
+        warnings.add("mg_base_year_estimated", `Lease ${lease.leaseId}: ${r.baseYear} base-year expenses estimated by deflating current recoverable expenses at ${g}%/yr${notes ? ` (${notes})` : ""}; provide the actual base-year amount via reimbursement.baseYearExpenseAmount for precision.`, "mgest:" + lease.leaseId);
       } else {
         warnings.add("mg_no_base", `Lease ${lease.leaseId}: MG lease has neither baseYear nor expenseStopPerSF; zero recoveries modeled.`, "mgnb:" + lease.leaseId);
       }
     }
     // admin/management fee markup the lease lets the landlord add to recoveries
     const adminMarkup = 1 + (lease.reimbursement.adminFeePercent ?? 0) / 100;
+    // An MG lease whose expense pool holds a recoverable percent fee (#121): the fee depends on
+    // recoveries, so its recovery is settled with the building's in the monthly solve below.
+    const feeRec = structure === "mg" && mgBaseMonthly != null ? leaseFeeRec(ctx, lease) : null;
+    const mgFee: MgFeeLease | null = feeRec
+      ? { leaseId: lease.leaseId, share, markup: adminMarkup, pctRec: feeRec, deflator: mgDeflator, months: new Array<number | null>(horizon).fill(null), feeBaseMonthly: 0 }
+      : null;
+    if (mgFee) mgFeeLeases.push(mgFee);
 
     // controllable-expense cap: ceilings on the recoverable controllable expenses (NNN/NN)
     const cap = lease.reimbursement.expenseCap;
@@ -670,7 +710,8 @@ export function buildModel(deal: OreFile, horizon: number, warnings: Warnings): 
       }
       if (structure === "mg" && mgBaseMonthly != null && reimbursing) {
         const recovNow = leaseRecovBase(ctx, m, lease);
-        mgRecov[m]! += Math.max(0, share * (recovNow - mgBaseMonthly * growthFactor(0, m))) * adminMarkup;
+        if (mgFee) mgFee.months[m] = share * (recovNow - mgBaseMonthly * growthFactor(0, m)); // settled in the monthly solve
+        else mgRecov[m]! += Math.max(0, share * (recovNow - mgBaseMonthly * growthFactor(0, m))) * adminMarkup;
       }
       // Gross: tenant pays gross rent, landlord absorbs operating expenses — no
       // reimbursement (an intentional $0 recovery, not a missing case).
@@ -770,18 +811,56 @@ export function buildModel(deal: OreFile, horizon: number, warnings: Warnings): 
     const rentCollected = total.sched[m]!;
     const fixedRecov = recovFrac * e.recoverableFixed + mgRecov[m]!;
     const explicitVacancy = total.pot[m]! - total.sched[m]! - total.free[m]!;
+    // MG leases recovering a percent fee add linear terms to the same equation, one per lease
+    // in the active set S (those whose excess over base is positive):
+    //   Rc += markup*(X + v*F),  F = pEr'*N + pRr'*R + pTr'*(R + Rc)  (the lease's own subsets)
+    // with X its fixed excess net of any fee base and v = share (share*(1 - 1/deflator) in
+    // month 0 of an estimated base year, whose fee base is month 0's own fee). Sums over S are
+    // added after the aggregate terms, so with S empty every figure is as before.
+    let S: MgFeeLease[] = [];
+    const mgX = (L: MgFeeLease): number => L.months[m]! - (m > 0 && L.deflator != null ? L.share * L.feeBaseMonthly * growthFactor(0, m) : 0);
+    const mgV = (L: MgFeeLease): number => m === 0 && L.deflator != null ? L.share * (1 - 1 / L.deflator) : L.share;
     const solveRc = (K: number, w: number, pEr: number): number => {
       const a = (1 - clPct) * (rentCollected - K);
       const b = (1 - clPct) * w;
-      const den = 1 - recovFrac * (pEr * b + e.pctRec.total);
-      const num = fixedRecov + recovFrac * (pEr * a + (e.pctRec.rent + e.pctRec.total) * rentCollected);
+      let den = 1 - recovFrac * (pEr * b + e.pctRec.total);
+      let num = fixedRecov + recovFrac * (pEr * a + (e.pctRec.rent + e.pctRec.total) * rentCollected);
+      for (const L of S) {
+        const k = L.markup * mgV(L), q = L.pctRec, qE = pEr === 0 ? 0 : q.egr;
+        den -= k * (qE * b + q.total);
+        num += L.markup * mgX(L) + k * (qE * a + (q.rent + q.total) * rentCollected);
+      }
       return num / (den <= 0 ? 1 : den);
     };
     const solveBranches = (pEr: number): number => {
       const rc = solveRc(gvPct * total.pot[m]! - explicitVacancy, 1 - gvPct, pEr);
       return gvPct * (total.pot[m]! + rc) - explicitVacancy < 0 ? solveRc(0, 1, pEr) : rc;
     };
-    const recoveries = Math.max(solveBranches(e.pctRec.egr), solveBranches(0));
+    // A lease's recoverable fee at recoveries rc (the egr part on max(0, N), as charged).
+    const leaseFee = (L: MgFeeLease, rc: number): number => {
+      const g0 = rentCollected + rc;
+      const gv0 = Math.max(0, gvPct * (total.pot[m]! + rc) - explicitVacancy);
+      const n0 = g0 - gv0 - clPct * Math.max(0, g0 - gv0);
+      return L.pctRec.egr * Math.max(0, n0) + L.pctRec.rent * rentCollected + L.pctRec.total * g0;
+    };
+    // Active set: every term is increasing in Rc, so start from no MG fee lease, add each
+    // lease whose excess is positive at the current solution, and re-solve until none is added.
+    // The set only grows and the solution only rises, so this ends at the exact fixed point.
+    // Month 0 also fixes each estimated base year's fee part (its fee / deflator).
+    const solveMgFee = (m: number, rc0: number): number => {
+      let rc = rc0;
+      const pending = mgFeeLeases.filter((L) => L.months[m] != null);
+      for (;;) {
+        const add = pending.filter((L) => !S.includes(L) && mgX(L) + mgV(L) * leaseFee(L, rc) > 0);
+        if (!add.length) break;
+        S = S.concat(add);
+        rc = Math.max(solveBranches(e.pctRec.egr), solveBranches(0));
+      }
+      if (m === 0) for (const L of mgFeeLeases) if (L.deflator != null) L.feeBaseMonthly = leaseFee(L, rc) / L.deflator;
+      return rc;
+    };
+    let recoveries = Math.max(solveBranches(e.pctRec.egr), solveBranches(0));
+    if (mgFeeLeases.length) recoveries = solveMgFee(m, recoveries);
     const egr = rentCollected + recoveries;
     // general vacancy de-duplicated: allowance = max(0, gv% * potential gross − explicit vacancy already modeled)
     const gvLoss = Math.max(0, gvPct * (total.pot[m]! + recoveries) - explicitVacancy);
