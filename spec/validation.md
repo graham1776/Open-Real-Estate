@@ -18,8 +18,10 @@ duplicate `leaseId`, `spaceType`, `excludedExpenses`, options, rent steps), then
 suites, then duplicate `expenseId`s, then each leasing profile's
 `rolloverProfile` (in profile order), then `excludeExpenseIds`, then
 `taxReassessment.expenseId`, then unrecognised enum values (in the order of
-the [enum table](#enum-values), and within a row in file order), then unused
-leasing profiles (in profile order), then warning-level advice. Option fields on a
+the [enum table](#enum-values), and within a row in file order), then
+fractional month counts (in the order of the [whole-month table](#whole-month-counts),
+and within a row in file order), then unused leasing profiles (in profile
+order), then `input_size_large`, then warning-level advice. Option fields on a
 non-renewal are reported in the order `renewalTermMonths`, `renewalCount`,
 `rentBasis`, `fixedRent`, `percentOfMarket`, then `terminationFee` when that
 field is present on a non-termination.
@@ -93,6 +95,79 @@ The allowed values are the schema's. The reference engine keeps them in
 `COMPUTED_ENUMS`, and the conformance harness fails if any list differs from
 the schema enum it mirrors. A field that is absent or `null` is not checked
 here; its default applies.
+
+## Whole-month counts
+
+| Id | Severity | Rule |
+|---|---|---|
+| `month_count_not_integer` | error | A field below holds a number that is not a whole number. The pointer is the field. |
+
+The engine counts time in whole months and uses these fields as month
+indexes. It does not prorate a partial month, and a fractional value does not
+fail loudly: on the multi-tenant infill example, `downtimeMonths` 4.5 drops the
+new-tenant lease at every rollover and cuts the indicated value from
+$23,261,380 (4 months) to $10,930,829; `freeRentMonths` 1.5 abates two months;
+a market `termMonths` of 18.5 leaves the unit empty for 22 months instead of 2.
+So `computeAll()` refuses such a file with an `OreInputError` whose `problems`
+are these results, and `lint()` reports each field. Round the value and say in
+the file's `notes` what the partial month stood for. Prorating a partial month
+may come later as a format change; until then a file says whole months.
+
+Fields checked, in result order:
+
+1. `rentRoll.leases[].escalation.frequencyMonths`
+2. `rentRoll.leases[].options[].renewalTermMonths`
+3. `marketAssumptions.leasingProfiles.<key>.termMonths`
+4. `marketAssumptions.leasingProfiles.<key>.downtimeMonths`
+5. `marketAssumptions.leasingProfiles.<key>.escalation.frequencyMonths`
+6. `marketAssumptions.leasingProfiles.<key>.newTenant.freeRentMonths`
+7. `marketAssumptions.leasingProfiles.<key>.renewal.freeRentMonths`
+8. `valuation.dcf.holdPeriodYears` (whole years)
+9. `valuation.dcf.holdPeriodMonths`
+10. `valuation.directCap.nearTermAdjustments.periodMonths`
+11. `debt.termMonths`
+12. `debt.amortizationMonths`
+13. `debt.interestOnlyMonths`
+
+Every field above is `integer` in JSON Schema. `lint()` repeats the check for
+the same reason as the enum check: a reader that runs `lint()` without a
+schema validator would otherwise show a wrong number with no error. The
+reference engine keeps the list in `WHOLE_MONTH_FIELDS`. Month fields the
+engine never reads (`options[].noticeMonths`,
+`reconciliation.exposureTimeMonths`, `reconciliation.marketingTimeMonths`) are
+descriptive and may hold a fraction.
+
+## Input size
+
+| Id | Severity | Rule |
+|---|---|---|
+| `input_size_large` | warning | The estimated rollover work is above 15 million units. The pointer is `/rentRoll/leases`. The file stays valid and the engine still computes it; `computeAll()` adds the same code to its warnings. |
+
+Each lease and vacant suite expands into a tree of renewal and new-tenant
+outcomes. The estimate is
+
+```
+units = (leases + vacant suites) x horizon x min(horizon, ceil(horizon / T)^2)
+```
+
+where horizon is the hold in months plus 36, and at least 48 (a file with no
+DCF uses a 12-month hold), and T is the shortest `termMonths` among the
+leasing profiles. With no leasing profile, the last factor is 1. The estimate
+is conservative: with zero downtime, or a renewal probability of 0 or 100, the
+engine does less work than it says.
+
+On the reference engine one unit takes roughly 0.3 to 0.6 microseconds on a
+laptop-class machine, so 15 million units is about 5 to 10 seconds. Measured
+on current main (Node 22): 1,000 leases with a 12-month market term and a
+10-year hold, 24.3 million units, 5.0 s; 1,000 leases, 48 months, 30 years,
+32.1 million units, 10.6 s; 200 leases, 12 months, 30 years, 31.4 million
+units, 15.5 s.
+
+The format sets no size limit, and a conforming engine computes any valid
+file. A tool may refuse above a limit of its own and should say so: the
+browser demo runs the engine on the page's main thread and refuses a file
+above 40 million units with a message pointing to the CLI
+(`node validator/cli.mjs compute deal.ore`).
 
 ## Structural checks
 

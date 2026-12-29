@@ -254,6 +254,14 @@ export declare function computePortfolio(entries: PortfolioEntry[]): {
     warnings: Warning[];
 };
 export type PortfolioOutput = ReturnType<typeof computePortfolio>;
+/** Thrown by computeAll() for an input it refuses to compute. `problems` are the lint results behind it. */
+export declare class OreInputError extends Error {
+    readonly problems: LintProblem[];
+    constructor(message: string, problems: LintProblem[]);
+}
+export declare const WHOLE_MONTH_FIELDS: readonly (readonly string[])[];
+export declare const INPUT_SIZE_WARNING_UNITS = 15000000;
+export declare function rolloverWorkUnits(deal: unknown): number;
 export declare function lint(deal: unknown): LintProblem[];
 export declare const COMPUTED_ENUMS: readonly {
     path: readonly string[];

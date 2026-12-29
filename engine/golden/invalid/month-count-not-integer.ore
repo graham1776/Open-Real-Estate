@@ -1,0 +1,110 @@
+{
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Lint fixture",
+    "propertyType": "industrial",
+    "address": {
+      "street1": "1 Fixture St",
+      "city": "Santa Fe Springs",
+      "state": "CA",
+      "postalCode": "90670"
+    },
+    "physical": {
+      "buildingSF": 10000
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2026-01-01",
+    "leases": [
+      {
+        "leaseId": "L-1",
+        "tenant": {
+          "name": "Fixture Tenant"
+        },
+        "leasedSF": 10000,
+        "commencementDate": "2026-01-01",
+        "expirationDate": "2030-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_year",
+          "schedule": [
+            {
+              "startDate": "2026-01-01",
+              "amount": 12
+            }
+          ]
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12.5
+        },
+        "options": [
+          {
+            "type": "renewal",
+            "renewalTermMonths": 60.5,
+            "rentBasis": "market"
+          }
+        ]
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-TAX",
+        "name": "Real Estate Taxes",
+        "amount": 10000,
+        "amountUnit": "total_per_year",
+        "recoverable": true
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "growth": {
+      "marketRent": 3,
+      "expenses": 3
+    },
+    "leasingProfiles": {
+      "small_bay": {
+        "marketRent": {
+          "amount": 12,
+          "unit": "per_sf_per_year"
+        },
+        "termMonths": 18.5,
+        "downtimeMonths": 4.5,
+        "renewalProbabilityPercent": 75,
+        "newTenant": {
+          "freeRentMonths": 1.5
+        },
+        "renewal": {
+          "freeRentMonths": 0.5
+        }
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2026-01-01",
+    "methods": [
+      "dcf"
+    ],
+    "dcf": {
+      "holdPeriodMonths": 84.5,
+      "discountRatePercent": 7,
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 6
+      }
+    },
+    "purchasePrice": 1500000
+  },
+  "debt": {
+    "loanAmount": 900000,
+    "interestRatePercent": 6,
+    "termMonths": 120.5,
+    "amortizationMonths": 360.5,
+    "interestOnlyMonths": 12.5
+  }
+}
