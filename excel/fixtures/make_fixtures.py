@@ -11,7 +11,8 @@ annual and mid-period discounting, every terminal-value method, trailing and
 in-place NOI bases, custom NOI, direct-cap exclusions and lump-sum adjustments,
 derived-rate tax reassessment, LTV debt with amortization, growth curves, and
 rollover profiles (first-generation terms that differ from later rollovers),
-and fully abated months where the percent fee floors at zero.
+and fully abated months where the percent fee floors at zero, and MG leases that
+recover percent fees.
 
 They are test inputs, not examples: values are arbitrary and unrealistic in
 places on purpose, but every fixture must pass `ore validate`: there is no
@@ -210,5 +211,25 @@ save("stress-fee-floor", d)
 d = load("single-tenant-nnn")
 d["debt"].update({"interestRatePercent": 0, "amortizationMonths": 360, "interestOnlyMonths": 0})
 save("stress-zero-rate", d)
+
+# 9. MG leases recovering percent fees (issues 120, 121): an estimated base year under a tax
+#    reassessment with an admin fee and reimbursement-abating free rent, an expense stop that
+#    binds for the first years and then clears (the lease joins the fee solve part-way), and an
+#    estimated base year whose lease excludes the fee (the old direct-dollar path), with general
+#    vacancy, credit loss and two recoverable fees on different bases.
+d = load("multi-tenant-infill")
+L100, L200, L300 = d["rentRoll"]["leases"]
+d["marketAssumptions"]["generalVacancyPercent"] = 5
+d["marketAssumptions"]["creditLossPercent"] = 1
+d["valuation"]["taxReassessment"] = {"effectiveTaxRatePercent": 1.2}
+d["expenses"]["items"].append(
+    {"expenseId": "E-ADM", "name": "Admin fee on scheduled total", "category": "administrative", "amount": 1,
+     "amountUnit": "percent_of_egr", "percentOf": "scheduled_total", "recoverable": True})
+L100["reimbursement"] = {"structure": "mg", "baseYear": 2023, "adminFeePercent": 10}
+L100["freeRent"] = [{"startDate": "2026-08-01", "endDate": "2026-09-30", "abatesReimbursements": True}]
+L200["expirationDate"] = "2031-12-31"
+L200["reimbursement"] = {"structure": "mg", "expenseStopPerSF": 5.0}
+L300["reimbursement"] = {"structure": "mg", "baseYear": 2024, "excludedExpenses": ["E-MGMT", "E-ADM"]}
+save("stress-mg-fee", d)
 
 print("wrote", sorted(f for f in os.listdir(HERE) if f.endswith(".ore")))

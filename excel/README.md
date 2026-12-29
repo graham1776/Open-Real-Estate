@@ -54,7 +54,7 @@ dates and IDs stay text.
 | Valuation | Direct cap and DCF walks, debt, returns, sensitivity grid, lease metrics |
 | Check | Every engine output beside the workbook's own, PASS/FAIL |
 | Tape | The file, one row per value. The only input |
-| Data, SpaceParams, SpaceCalc, ExpCalc, MonthlyCF | The engine, in formulas |
+| Data, SpaceParams, SpaceCalc, MgFee, ExpCalc, MonthlyCF | The engine, in formulas |
 
 The five reader sheets print cleanly (landscape where wide, print areas sized to
 the deal). Blue text is input (the Tape); black is formula.
@@ -102,6 +102,14 @@ is computed as an expected-value recurrence on SpaceCalc: one row of rollover-ev
 probability mass per space, from which every rent, free-rent, occupancy, TI and LC
 stream follows by convolution. It is the same expectation the engine computes by
 recursion, so any space's numbers can be traced month by month.
+
+An MG lease whose expense pool holds a recoverable percent fee (a management fee)
+recovers its share of that fee, and the fee depends on recoveries. The engine
+settles this by adding such leases to the closed-form fee solve one round at a
+time, each round taking every lease whose excess over its base is positive at the
+last solution, until none joins. MgFee and MonthlyCF do two rounds. That
+reproduces the engine unless a lease's monthly excess sits within the second
+round's fee increment (a few dollars) of zero, which the Check sheet would show.
 
 Where the engine does something specific, the workbook does the same thing: the
 engine rounds the terminal value and net loan proceeds to the dollar before reusing

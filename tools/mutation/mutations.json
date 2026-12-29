@@ -279,10 +279,26 @@
  {
   "id": "mg-base-year-deflation",
   "file": "engine/src/index.ts",
-  "find": "mgBaseMonthly = recovNow / Math.pow(1 + g / 100, Math.max(0, yearsBack));",
+  "find": "mgBaseMonthly = recovNow / mgDeflator;",
   "replace": "mgBaseMonthly = recovNow;",
   "note": "Estimated base-year expenses not deflated",
   "gap": "A golden with a modified-gross lease that states baseYear but not baseYearExpenseAmount (warning mg_base_year_estimated). The example states the exact amount, so the deflation path never runs."
+ },
+ {
+  "id": "mg-base-year-stated-tax",
+  "file": "engine/src/index.ts",
+  "find": "expensesAt({ ...ctx, taxOverride: undefined }, 0, r.excludedExpenses).recoverableFixed;",
+  "replace": "expensesAt(ctx, 0, r.excludedExpenses).recoverableFixed;",
+  "note": "Estimated MG base year built from the reassessed property tax (issue 120)",
+  "gap": "A golden with an estimated MG base year and valuation.taxReassessment on (coverage/mg-base-year-tax-reassessment)."
+ },
+ {
+  "id": "mg-fee-recovery",
+  "file": "engine/src/index.ts",
+  "find": "if (mgFeeLeases.length) recoveries = solveMgFee(m, recoveries);",
+  "replace": "",
+  "note": "MG leases no longer recover a recoverable percent fee (issue 121)",
+  "gap": "A golden with an MG lease and a recoverable percent_of_egr fee (multi-tenant-infill, coverage/mg-percent-fee)."
  },
  {
   "id": "ti-funding-month",

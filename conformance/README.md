@@ -51,7 +51,7 @@ command is killed; a process it started may keep running.
 | `lint-invalid` | 14 | Each invalid file must produce exactly the listed lint issues (rule code, severity, JSON Pointer path, in order) and the listed `schemaValid` answer. Message wording is not compared. |
 | `lint-examples-clean` | 8 | Every published example must lint with no error-severity issue. |
 | `fee-basis` | 13 | Percent fees are charged on the base they name. Expected figures come from an independent calculation, not from the engine. Each figure may differ by at most 1 dollar (whole-dollar outputs). |
-| `excel-stress` | 8 | Synthetic stress files built to reach every branch the Excel workbook mirrors. The expected output is the reference engine's own output, locked. It is a regression lock, not an independent derivation. |
+| `excel-stress` | 9 | Synthetic stress files built to reach every branch the Excel workbook mirrors. The expected output is the reference engine's own output, locked. It is a regression lock, not an independent derivation. |
 
 The counts above are the current ones; `--list` prints the live numbers.
 
