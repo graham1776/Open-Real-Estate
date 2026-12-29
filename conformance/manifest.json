@@ -159,6 +159,13 @@
           "expectedSha256": "8730db68badcbbd7f297132af3eb7a188ed5476de268efb904cef598926554f7"
         },
         {
+          "id": "input-size-large",
+          "input": "../engine/golden/invalid/input-size-large.ore",
+          "inputSha256": "5a46525c713a72fdd15323c6b2510bad502cf36841b835b0c4dc4caac5ab79fb",
+          "expected": "../engine/golden/invalid/input-size-large.lint.json",
+          "expectedSha256": "61ad4881281ce3ef1b21663e9c2f4a8a04f6182978c14f8fdcd5c4a25756223b"
+        },
+        {
           "id": "lease-id-duplicate",
           "input": "../engine/golden/invalid/lease-id-duplicate.ore",
           "inputSha256": "0f44902ead95b4a88a43c368319beb28eda51ba02212baa2bf2c286b1926d468",
@@ -185,6 +192,13 @@
           "inputSha256": "b1ec4f04a84943c6df5760f1c990d64f6534409d6e1558d30ce147e07c5f7364",
           "expected": "../engine/golden/invalid/missing-modules.lint.json",
           "expectedSha256": "d2450077593b3c908cb466314733b38260a76a7d4e557d344b4a208bbb15453a"
+        },
+        {
+          "id": "month-count-not-integer",
+          "input": "../engine/golden/invalid/month-count-not-integer.ore",
+          "inputSha256": "e2fdac0fffd8bc66d43fc6478b47a4bdc7d7720967695dba0ad437eb01c33985",
+          "expected": "../engine/golden/invalid/month-count-not-integer.lint.json",
+          "expectedSha256": "e3112ec8e1200cb36771cb71522544ebe42396cb6875097e6a778276876a110d"
         },
         {
           "id": "not-object",

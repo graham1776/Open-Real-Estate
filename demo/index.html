@@ -144,7 +144,7 @@
 </footer>
 
 <script type="module">
-import { computeAll, computePortfolio, lint } from "../engine/dist/index.js";
+import { computeAll, computePortfolio, lint, rolloverWorkUnits } from "../engine/dist/index.js";
 import { createStarterDeal } from "../validator/starter-deal.js";
 
 const $ = (id) => document.getElementById(id);
@@ -152,6 +152,10 @@ const usd = (n) => n == null ? "—" : n.toLocaleString("en-US", { style: "curre
 const num = (n, d = 0) => n == null ? "—" : n.toLocaleString("en-US", { maximumFractionDigits: d });
 const pct = (n) => n == null ? "—" : `${num(n, 2)}%`;
 const esc = (s) => String(s ?? "—").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// The engine runs on this page's main thread, so a very large file would freeze
+// the tab. Above this estimate (spec/validation.md, "Input size") the demo
+// refuses; the engine and the CLI have no limit.
+const DEMO_SIZE_LIMIT_UNITS = 40_000_000;
 const lintError = (p) => (p.severity ? p.severity === "error" : p.code !== "advice");
 const gapSpan = (n) => n == null ? "—" : `<span class="${n < 0 ? "gap-neg" : "gap-pos"}">${pct(n)}</span>`;
 
@@ -190,6 +194,11 @@ function applyText(entry, text) {
   }
   entry.problems = lint(entry.deal);
   if (entry.problems.filter(lintError).length === 0) {
+    const units = rolloverWorkUnits(entry.deal);
+    if (units > DEMO_SIZE_LIMIT_UNITS) {
+      entry.error = `This file is too large to compute in the browser demo: about ${Math.round(units / 1e6)} million units of rollover work, above the demo's limit of ${DEMO_SIZE_LIMIT_UNITS / 1e6} million. The file is valid. Compute it with the CLI: node validator/cli.mjs compute deal.ore`;
+      return;
+    }
     try { entry.out = computeAll(entry.deal); } catch (e) { entry.error = `Engine error: ${e.message}`; }
   }
 }

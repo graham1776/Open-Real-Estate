@@ -56,7 +56,7 @@ and the engine do today:
 
 | Case | Schema | Lint | Engine |
 |---|---|---|---|
-| `market-term-18-5-months` | rejects (integer) | no issue | Computes. After the 18-month second lease the unit then sits empty for 22 months (rent months 6-24, none in 25-46) and the next tenant starts in month 47 instead of 26. |
+| `market-term-18-5-months` | rejects (integer) | `month_count_not_integer` at the profile's `termMonths` | Refuses (`OreInputError`). Before issue #141 it computed: after the 18-month second lease the unit sat empty for 22 months (rent months 6-24, none in 25-46) and the next tenant started in month 47 instead of 26. |
 | `date-month-13` (expiration 2030-13-01) | rejects | no issue | Computes; month 13 is read as the 13th month, so the lease bills 13 months. |
 | `date-month-unpadded` (2030-1) | rejects | no issue | Computes; read as January 2030. |
 | `date-feb-30`, `date-feb-29-non-leap` | reject | no issue | Compute; read as February 2030. |
@@ -73,8 +73,9 @@ the commit), not as a silent difference.
 Each is a proposed issue, not a change in this branch: the day ignored at
 boundaries (a lease expiring on the 1st bills a month; a step dated the 30th is
 a month earlier than one dated the 1st), lint accepting malformed dates and a
-lease disappearing on `TBD`, a fractional market term dropping the next
-rollover, and a missing `analysisStartDate` passing lint.
+lease disappearing on `TBD`, and a missing `analysisStartDate` passing lint.
+A fractional market term dropping the next rollover is fixed: lint and the
+engine now refuse a fractional month count (#141).
 
 ## Other implementations
 

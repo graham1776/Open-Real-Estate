@@ -1,0 +1,482 @@
+{
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Lint fixture",
+    "propertyType": "industrial",
+    "address": {
+      "street1": "1 Fixture St",
+      "city": "Santa Fe Springs",
+      "state": "CA",
+      "postalCode": "90670"
+    },
+    "physical": {
+      "buildingSF": 19900
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2026-01-01",
+    "leases": [
+      {
+        "leaseId": "L-1",
+        "tenant": {
+          "name": "Fixture Tenant"
+        },
+        "leasedSF": 10000,
+        "commencementDate": "2026-01-01",
+        "expirationDate": "2030-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_year",
+          "schedule": [
+            {
+              "startDate": "2026-01-01",
+              "amount": 12
+            }
+          ]
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        }
+      }
+    ],
+    "vacantSuites": [
+      {
+        "suite": "V-1",
+        "sf": 100
+      },
+      {
+        "suite": "V-2",
+        "sf": 100
+      },
+      {
+        "suite": "V-3",
+        "sf": 100
+      },
+      {
+        "suite": "V-4",
+        "sf": 100
+      },
+      {
+        "suite": "V-5",
+        "sf": 100
+      },
+      {
+        "suite": "V-6",
+        "sf": 100
+      },
+      {
+        "suite": "V-7",
+        "sf": 100
+      },
+      {
+        "suite": "V-8",
+        "sf": 100
+      },
+      {
+        "suite": "V-9",
+        "sf": 100
+      },
+      {
+        "suite": "V-10",
+        "sf": 100
+      },
+      {
+        "suite": "V-11",
+        "sf": 100
+      },
+      {
+        "suite": "V-12",
+        "sf": 100
+      },
+      {
+        "suite": "V-13",
+        "sf": 100
+      },
+      {
+        "suite": "V-14",
+        "sf": 100
+      },
+      {
+        "suite": "V-15",
+        "sf": 100
+      },
+      {
+        "suite": "V-16",
+        "sf": 100
+      },
+      {
+        "suite": "V-17",
+        "sf": 100
+      },
+      {
+        "suite": "V-18",
+        "sf": 100
+      },
+      {
+        "suite": "V-19",
+        "sf": 100
+      },
+      {
+        "suite": "V-20",
+        "sf": 100
+      },
+      {
+        "suite": "V-21",
+        "sf": 100
+      },
+      {
+        "suite": "V-22",
+        "sf": 100
+      },
+      {
+        "suite": "V-23",
+        "sf": 100
+      },
+      {
+        "suite": "V-24",
+        "sf": 100
+      },
+      {
+        "suite": "V-25",
+        "sf": 100
+      },
+      {
+        "suite": "V-26",
+        "sf": 100
+      },
+      {
+        "suite": "V-27",
+        "sf": 100
+      },
+      {
+        "suite": "V-28",
+        "sf": 100
+      },
+      {
+        "suite": "V-29",
+        "sf": 100
+      },
+      {
+        "suite": "V-30",
+        "sf": 100
+      },
+      {
+        "suite": "V-31",
+        "sf": 100
+      },
+      {
+        "suite": "V-32",
+        "sf": 100
+      },
+      {
+        "suite": "V-33",
+        "sf": 100
+      },
+      {
+        "suite": "V-34",
+        "sf": 100
+      },
+      {
+        "suite": "V-35",
+        "sf": 100
+      },
+      {
+        "suite": "V-36",
+        "sf": 100
+      },
+      {
+        "suite": "V-37",
+        "sf": 100
+      },
+      {
+        "suite": "V-38",
+        "sf": 100
+      },
+      {
+        "suite": "V-39",
+        "sf": 100
+      },
+      {
+        "suite": "V-40",
+        "sf": 100
+      },
+      {
+        "suite": "V-41",
+        "sf": 100
+      },
+      {
+        "suite": "V-42",
+        "sf": 100
+      },
+      {
+        "suite": "V-43",
+        "sf": 100
+      },
+      {
+        "suite": "V-44",
+        "sf": 100
+      },
+      {
+        "suite": "V-45",
+        "sf": 100
+      },
+      {
+        "suite": "V-46",
+        "sf": 100
+      },
+      {
+        "suite": "V-47",
+        "sf": 100
+      },
+      {
+        "suite": "V-48",
+        "sf": 100
+      },
+      {
+        "suite": "V-49",
+        "sf": 100
+      },
+      {
+        "suite": "V-50",
+        "sf": 100
+      },
+      {
+        "suite": "V-51",
+        "sf": 100
+      },
+      {
+        "suite": "V-52",
+        "sf": 100
+      },
+      {
+        "suite": "V-53",
+        "sf": 100
+      },
+      {
+        "suite": "V-54",
+        "sf": 100
+      },
+      {
+        "suite": "V-55",
+        "sf": 100
+      },
+      {
+        "suite": "V-56",
+        "sf": 100
+      },
+      {
+        "suite": "V-57",
+        "sf": 100
+      },
+      {
+        "suite": "V-58",
+        "sf": 100
+      },
+      {
+        "suite": "V-59",
+        "sf": 100
+      },
+      {
+        "suite": "V-60",
+        "sf": 100
+      },
+      {
+        "suite": "V-61",
+        "sf": 100
+      },
+      {
+        "suite": "V-62",
+        "sf": 100
+      },
+      {
+        "suite": "V-63",
+        "sf": 100
+      },
+      {
+        "suite": "V-64",
+        "sf": 100
+      },
+      {
+        "suite": "V-65",
+        "sf": 100
+      },
+      {
+        "suite": "V-66",
+        "sf": 100
+      },
+      {
+        "suite": "V-67",
+        "sf": 100
+      },
+      {
+        "suite": "V-68",
+        "sf": 100
+      },
+      {
+        "suite": "V-69",
+        "sf": 100
+      },
+      {
+        "suite": "V-70",
+        "sf": 100
+      },
+      {
+        "suite": "V-71",
+        "sf": 100
+      },
+      {
+        "suite": "V-72",
+        "sf": 100
+      },
+      {
+        "suite": "V-73",
+        "sf": 100
+      },
+      {
+        "suite": "V-74",
+        "sf": 100
+      },
+      {
+        "suite": "V-75",
+        "sf": 100
+      },
+      {
+        "suite": "V-76",
+        "sf": 100
+      },
+      {
+        "suite": "V-77",
+        "sf": 100
+      },
+      {
+        "suite": "V-78",
+        "sf": 100
+      },
+      {
+        "suite": "V-79",
+        "sf": 100
+      },
+      {
+        "suite": "V-80",
+        "sf": 100
+      },
+      {
+        "suite": "V-81",
+        "sf": 100
+      },
+      {
+        "suite": "V-82",
+        "sf": 100
+      },
+      {
+        "suite": "V-83",
+        "sf": 100
+      },
+      {
+        "suite": "V-84",
+        "sf": 100
+      },
+      {
+        "suite": "V-85",
+        "sf": 100
+      },
+      {
+        "suite": "V-86",
+        "sf": 100
+      },
+      {
+        "suite": "V-87",
+        "sf": 100
+      },
+      {
+        "suite": "V-88",
+        "sf": 100
+      },
+      {
+        "suite": "V-89",
+        "sf": 100
+      },
+      {
+        "suite": "V-90",
+        "sf": 100
+      },
+      {
+        "suite": "V-91",
+        "sf": 100
+      },
+      {
+        "suite": "V-92",
+        "sf": 100
+      },
+      {
+        "suite": "V-93",
+        "sf": 100
+      },
+      {
+        "suite": "V-94",
+        "sf": 100
+      },
+      {
+        "suite": "V-95",
+        "sf": 100
+      },
+      {
+        "suite": "V-96",
+        "sf": 100
+      },
+      {
+        "suite": "V-97",
+        "sf": 100
+      },
+      {
+        "suite": "V-98",
+        "sf": 100
+      },
+      {
+        "suite": "V-99",
+        "sf": 100
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-TAX",
+        "name": "Real Estate Taxes",
+        "amount": 10000,
+        "amountUnit": "total_per_year",
+        "recoverable": true
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "growth": {
+      "marketRent": 3,
+      "expenses": 3
+    },
+    "leasingProfiles": {
+      "small_bay": {
+        "marketRent": {
+          "amount": 12,
+          "unit": "per_sf_per_year"
+        },
+        "termMonths": 12,
+        "downtimeMonths": 3,
+        "renewalProbabilityPercent": 75
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2026-01-01",
+    "methods": [
+      "dcf"
+    ],
+    "dcf": {
+      "holdPeriodYears": 30,
+      "discountRatePercent": 7,
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 6
+      }
+    }
+  }
+}
