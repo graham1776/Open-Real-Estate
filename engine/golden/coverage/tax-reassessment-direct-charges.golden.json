@@ -1,0 +1,259 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Synthetic Prop 13 tax split",
+    "cityState": "Exampleville, CA",
+    "market": null,
+    "submarket": null,
+    "buildingSF": 100000,
+    "yearBuilt": null,
+    "clearHeightFt": null
+  },
+  "occupancy": {
+    "buildingSF": 100000,
+    "occupiedSF": 100000,
+    "vacantSF": 0,
+    "occupancyPercent": 100
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 20,
+    "waltYearsBySF": 20,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 1500000,
+    "inPlaceWARentPerSFPerMonth": 1.25,
+    "marketRentPerSFPerMonth": 1.25,
+    "inPlaceVsMarketPercent": 0
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 120000,
+    "belowTheLineAnnual": 0,
+    "managementFeePercentOfEGR": null
+  },
+  "noi": {
+    "year1NOI": 1220000,
+    "stabilizedAtMarketNOI": 1220000
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 1500000,
+    "freeRent": 0,
+    "absorptionVacancy": 0,
+    "expenseRecoveries": 0,
+    "generalVacancy": 0,
+    "creditLoss": 0,
+    "effectiveGrossRevenue": 1500000,
+    "operatingExpenses": -280000,
+    "managementFee": 0,
+    "noi": 1220000,
+    "belowTheLine": 0,
+    "tiCosts": 0,
+    "lcCosts": 0,
+    "cashFlow": 1220000
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 1500000,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 1500000,
+        "operatingExpenses": -280000,
+        "managementFee": 0,
+        "noi": 1220000,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1220000,
+        "yieldOnCostPercent": 6.1,
+        "marketYieldOnCostPercent": 6.1
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 1560000,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 1560000,
+        "operatingExpenses": -286050,
+        "managementFee": 0,
+        "noi": 1273950,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1273950,
+        "yieldOnCostPercent": 6.37,
+        "marketYieldOnCostPercent": 6.07
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 1622400,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 1622400,
+        "operatingExpenses": -292235,
+        "managementFee": 0,
+        "noi": 1330166,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1330166,
+        "yieldOnCostPercent": 6.65,
+        "marketYieldOnCostPercent": 6.04
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 1687296,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 1687296,
+        "operatingExpenses": -298557,
+        "managementFee": 0,
+        "noi": 1388739,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1388739,
+        "yieldOnCostPercent": 6.94,
+        "marketYieldOnCostPercent": 6.01
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 1754788,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": 0,
+        "effectiveGrossRevenue": 1754788,
+        "operatingExpenses": -305019,
+        "managementFee": 0,
+        "noi": 1449768,
+        "belowTheLine": 0,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1449768,
+        "yieldOnCostPercent": 7.25,
+        "marketYieldOnCostPercent": 5.97
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "year1",
+    "basisNOI": 1220000,
+    "capRatePercent": 5.5,
+    "grossValue": 22181818,
+    "adjustmentsApplied": [],
+    "indicatedValue": 22181818,
+    "perSF": 221.82
+  },
+  "dcf": {
+    "holdMonths": 60,
+    "discountRatePercent": 7,
+    "reversionDiscountRatePercent": 7,
+    "pvOperating": 5603986,
+    "terminalGross": 26609861,
+    "terminalNet": 26343762,
+    "pvTerminal": 18782738,
+    "indicatedValue": 24386724,
+    "perSF": 243.87,
+    "unfundedObligationsDeducted": null
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": {
+      "irrPercent": 11.95,
+      "npvAtDiscountRate": 4386724,
+      "equityMultiple": 1.65,
+      "totalProfit": 13006385
+    },
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": 6.1,
+      "year1MarketPercent": 6.1
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      6,
+      6.5,
+      7,
+      7.5,
+      8
+    ],
+    "exitCapRatesPercent": [
+      5,
+      5.25,
+      5.5,
+      5.75,
+      6
+    ],
+    "values": [
+      [
+        28128056,
+        27061811,
+        26092498,
+        25207473,
+        24396200
+      ],
+      [
+        27540211,
+        26498762,
+        25551990,
+        24687546,
+        23895139
+      ],
+      [
+        26968182,
+        25950839,
+        25025982,
+        24181547,
+        23407482
+      ],
+      [
+        26411465,
+        25417562,
+        24514014,
+        23689036,
+        22932806
+      ],
+      [
+        25869577,
+        24898469,
+        24015644,
+        23209586,
+        22470700
+      ]
+    ]
+  },
+  "concluded": {
+    "value": 24386724,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": [
+    {
+      "code": "tax_reassessment_reversion",
+      "message": "Terminal cap loaded by the 1.1% effective tax rate so the exit value reflects reassessment to the sale price (Prop 13-style)."
+    }
+  ]
+}
