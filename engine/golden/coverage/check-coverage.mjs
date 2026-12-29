@@ -13,6 +13,9 @@
 //   expense-cap-*              expenseCap.basis non_cumulative and cumulative (and
 //                              cumulative_compounded, whose only example never binds)
 //   dcf-timing-*               discountTiming "annual", periodConvention "mid", on both timings
+//   tax-reassessment-direct-   taxReassessment.expenseId with a stated rate, and the tax bill
+//     charges                  split into a reassessed ad valorem line and direct charges that
+//                              are not (the Prop 13 pattern in the data dictionary)
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -109,6 +112,45 @@ function check(label, got, want) {
   const row7 = s.discountRatesPercent.indexOf(7);
   const hand7 = [1, 2, 3].reduce((x, y) => x + 100000 / 1.07 ** y, 0) + 1300000 / 1.07 ** 3;
   check("dcf-timing-annual-end sensitivity at 7%", s.values[row7][0], hand7);
+}
+
+// ---- 4. Property-tax reassessment with direct charges (Prop 13 pattern) ---------------------
+// Gross lease, so taxes land in NOI. Rent 1,500,000 x 1.04^(y-1). Price 20,000,000, stated levy 1.1%.
+// E-TAX (ad valorem, the line taxReassessment targets) resets from the seller's 60,000 to
+// 20,000,000 x 1.1% = 220,000 and grows 2%. E-DIRECT 15,000 is not reassessed and grows 2%.
+// Insurance 45,000 grows at the global 3%.
+//   NOI(y) = rent(y) - (220,000 + 15,000) x 1.02^(y-1) - 45,000 x 1.03^(y-1)
+// Exit after 5 years at a 5.5% cap on forward (year-6) NOI. With reassessAtReversion the cap is
+// loaded by the levy: V = (NOI6 + seller's ad valorem tax in year 6) / (5.5% + 1.1%), which is the
+// value at which the exit buyer, paying 1.1% of V, earns 5.5%. Without it, V = NOI6 / 5.5%.
+{
+  const base = JSON.parse(readFileSync(join(here, "tax-reassessment-direct-charges.ore"), "utf8"));
+  const r = computeAll(base);
+  const noi = (y) => 1500000 * 1.04 ** (y - 1) - 235000 * 1.02 ** (y - 1) - 45000 * 1.03 ** (y - 1);
+  for (let y = 1; y <= 5; y++) check(`prop13 year ${y} NOI`, r.cashFlows.annual[y - 1].noi, noi(y));
+  check("prop13 direct cap (year-1 NOI / 5.5%)", r.directCap.indicatedValue, noi(1) / 0.055);
+  check("prop13 exit, reassessed at reversion", r.dcf.terminalGross, (noi(6) + 220000 * 1.02 ** 5) / 0.066);
+  const off = structuredClone(base);
+  off.valuation.taxReassessment.reassessAtReversion = false;
+  check("prop13 exit, not reassessed at reversion", computeAll(off).dcf.terminalGross, noi(6) / 0.055);
+  // the trap the entry warns about: no stated rate, so the engine derives 60,000 / 20,000,000 = 0.3%
+  // and taxes barely move from the seller's bill
+  const derived = structuredClone(base);
+  delete derived.valuation.taxReassessment.effectiveTaxRatePercent;
+  const rd = computeAll(derived);
+  const rent = (y) => 1500000 * 1.04 ** (y - 1);
+  const ins = (y) => 45000 * 1.03 ** (y - 1);
+  const noiD = (y) => rent(y) - 75000 * 1.02 ** (y - 1) - ins(y);
+  check("prop13 derived-rate year-1 NOI", rd.cashFlows.annual[0].noi, noiD(1));
+  check("prop13 derived-rate exit", rd.dcf.terminalGross, (noiD(6) + 60000 * 1.02 ** 5) / (0.055 + 0.003));
+  // the other trap: direct charges left in the ad valorem line are replaced along with it
+  const lumped = structuredClone(base);
+  lumped.expenses.items = lumped.expenses.items.filter((i) => i.expenseId !== "E-DIRECT");
+  lumped.expenses.items[0].amount = 75000;
+  const rl = computeAll(lumped);
+  const noiL = (y) => rent(y) - 220000 * 1.02 ** (y - 1) - ins(y);
+  check("prop13 combined-line year-1 NOI", rl.cashFlows.annual[0].noi, noiL(1));
+  check("prop13 combined-line exit", rl.dcf.terminalGross, (noiL(6) + 220000 * 1.02 ** 5) / 0.066);
 }
 
 if (failures) { console.error(`${failures} hand-calculation check(s) failed`); process.exit(1); }
