@@ -301,16 +301,16 @@ Generated from the JSON Schemas: every path a file can carry. `[]` is an array i
 | `marketAssumptions.leasingProfiles.<key>.escalation.cpiFloorPercent` | number |  |  |  | Minimum CPI escalation in percent per interval. Only meaningful when type is cpi. |
 | `marketAssumptions.leasingProfiles.<key>.escalation.cpiCapPercent` | number |  |  |  | Maximum CPI escalation in percent per interval. Only meaningful when type is cpi. |
 | `marketAssumptions.leasingProfiles.<key>.reimbursementStructure` | string |  | `nnn`, `nn`, `mg`, `gross` | `nnn` | Reimbursement structure for market leases. MG market leases use the first calendar year of the new lease as the base year. |
-| `marketAssumptions.leasingProfiles.<key>.downtimeMonths` | number | yes |  |  | Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals. |
+| `marketAssumptions.leasingProfiles.<key>.downtimeMonths` | integer | yes |  |  | Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals. Whole months: the engine does not prorate a partial month. |
 | `marketAssumptions.leasingProfiles.<key>.renewalProbabilityPercent` | number | yes |  |  | Probability an expiring tenant renews. 100 disables new-tenant outcomes; 0 disables renewals. |
 | `marketAssumptions.leasingProfiles.<key>.newTenant` | object |  |  |  | Leasing costs for the new-tenant outcome. Omitted fields default to 0. |
 | `marketAssumptions.leasingProfiles.<key>.newTenant.tiPerSF` | number |  |  | `0` | Tenant improvement allowance, USD per SF. |
 | `marketAssumptions.leasingProfiles.<key>.newTenant.lcPercentOfRent` | number |  |  | `0` | Leasing commission as a percent of total scheduled base rent over the lease term. |
-| `marketAssumptions.leasingProfiles.<key>.newTenant.freeRentMonths` | number |  |  | `0` | Months of full base rent abatement at lease start. |
+| `marketAssumptions.leasingProfiles.<key>.newTenant.freeRentMonths` | integer |  |  | `0` | Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month. |
 | `marketAssumptions.leasingProfiles.<key>.renewal` | object |  |  |  | Leasing costs for the renewal outcome. Omitted fields default to 0. Renewal rent is market rent unless renewalRentPercentOfMarket is set. |
 | `marketAssumptions.leasingProfiles.<key>.renewal.tiPerSF` | number |  |  | `0` | Tenant improvement allowance, USD per SF. |
 | `marketAssumptions.leasingProfiles.<key>.renewal.lcPercentOfRent` | number |  |  | `0` | Leasing commission as a percent of total scheduled base rent over the lease term. |
-| `marketAssumptions.leasingProfiles.<key>.renewal.freeRentMonths` | number |  |  | `0` | Months of full base rent abatement at lease start. |
+| `marketAssumptions.leasingProfiles.<key>.renewal.freeRentMonths` | integer |  |  | `0` | Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month. |
 | `marketAssumptions.leasingProfiles.<key>.renewalRentPercentOfMarket` | number |  |  | `100` | Renewal rent as a percent of market rent, e.g. 95. |
 | `marketAssumptions.leasingProfiles.<key>.rolloverProfile` | string |  |  |  | Key of the leasing profile that applies at every rollover after the first lease this profile generates. This profile's own terms price that first lease: the lease-up of a vacant suite, or the first rollover of an in-place lease. From that lease's expiry on, every renewal and new-tenant outcome uses the named profile. Typical use: a lease-up profile with long downtime and first-generation TI and LC, rolling into a general profile. The named profile must exist and must not itself set rolloverProfile. Omitted: this profile applies at every rollover. |
 | `marketAssumptions.leasingProfiles.<key>.notes` | string |  |  |  |  |
@@ -896,9 +896,9 @@ downtime at every later expiry too, and `general` would never be used (lint warn
 | `termMonths` **(R)** | integer | Market lease term. |
 | `escalation` | object | Same shape as `lease.escalation`. Defaults to none. |
 | `reimbursementStructure` | enum | `nnn` (default), `nn`, `mg`, `gross`. MG market leases use the first calendar year of the new lease as base year. |
-| `downtimeMonths` **(R)** | number | Vacant months before a new-tenant lease commences. Not applied to renewals. |
+| `downtimeMonths` **(R)** | integer | Vacant months before a new-tenant lease commences. Not applied to renewals. Whole months; a partial month is not prorated (lint: `month_count_not_integer`). |
 | `renewalProbabilityPercent` **(R)** | number | 0–100. 100 disables new-tenant outcomes; 0 disables renewals. |
-| `newTenant` / `renewal` | object | Leasing costs per outcome: `tiPerSF`, `lcPercentOfRent`, `freeRentMonths` — all default 0. |
+| `newTenant` / `renewal` | object | Leasing costs per outcome: `tiPerSF`, `lcPercentOfRent`, `freeRentMonths` (whole months) — all default 0. |
 | `renewalRentPercentOfMarket` | number | Renewal rent as percent of market, default 100. |
 | `rolloverProfile` | string | Key of the profile used at every rollover after the first lease this profile generates (see above). Must name another profile, and that profile must not set `rolloverProfile` itself: one step, no chains. Omitted: this profile applies at every rollover. |
 
@@ -919,8 +919,77 @@ inputs travel as structured, auditable disclosure until engine support lands.
 | `methods` **(R)** | array | Any of `dcf`, `direct_cap`, `sales_comparison`, `cost` (min 1, unique). |
 | `purchasePrice` | number | USD. When present, engines report IRR/NPV against it; when absent, concluded value only. |
 | `acquisitionCostsPercent` | number | Closing costs, percent of price, added to initial outflow. Default 0. |
-| `taxReassessment` | object | Opt-in property-tax reassessment on transfer (Prop 13). `effectiveTaxRatePercent` (else derived from current tax ÷ price), `reassessOnAcquisition` (default true — tax resets to price × rate from analysis start), `reassessAtReversion` (default true — terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), `expenseId` (default: the real_estate_taxes item). Needs `purchasePrice`. |
+| `taxReassessment` | object | Opt-in property-tax reassessment on transfer (Prop 13). `effectiveTaxRatePercent` (else derived from current tax ÷ price), `reassessOnAcquisition` (default true: tax resets to price × rate from analysis start), `reassessAtReversion` (default true: terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), `expenseId` (default: the real_estate_taxes item). Needs `purchasePrice`. See below for the California pattern. |
 | `reconciliation` | object | Final conclusion across approaches — see below. |
+
+### `valuation.taxReassessment`
+
+Where a sale resets the property tax (California's Proposition 13 is the common
+case), the seller's tax bill says little about the buyer's. This object tells the
+engine to replace one expense item, the ad valorem tax, with `purchasePrice` ×
+`effectiveTaxRatePercent` from the analysis start, and optionally to price the same
+reset into the exit.
+
+| Field | Type | Definition |
+|---|---|---|
+| `effectiveTaxRatePercent` | number | Levy rate applied to the price, percent. State it. When omitted the engine derives current tax ÷ price and warns (`tax_rate_derived`); that only holds if the current bill already reflects the price, which is never true of a long-held asset. |
+| `reassessOnAcquisition` | boolean | Default true. Reset the targeted item to price × rate from month 1; it then grows at that item's growth rate. |
+| `reassessAtReversion` | boolean | Default true. Load the terminal cap by the rate, so the exit is the value at which the next buyer, paying rate × value in tax, earns the terminal cap: (terminal NOI + seller's terminal ad valorem tax) ÷ (cap + rate). False capitalizes terminal NOI as it stands, the seller's tax included. Applies to the `direct_cap` terminal method only. State it either way: it moves the exit materially and a reader should not have to know the default. |
+| `expenseId` | string | The expense item to reset. Defaults to the single item with category `real_estate_taxes`. Name it whenever the file has more than one tax-related line. |
+
+**California pattern.** A California bill has two parts that behave differently. The
+ad valorem part is assessed value × levy rate, so it resets to price × levy on sale
+and then rises at most 2% a year. Direct charges (special assessments, fixed parcel
+charges) are not tied to assessed value, so a sale does not move them. Carry them as
+two items and target only the first:
+
+- An ad valorem item, category `real_estate_taxes`, `amount` the current ad valorem
+  tax only, `growthOverridePercent: 2`, named in `taxReassessment.expenseId`.
+- A direct-charges item, category `other`, `controllable: false`, `growthOverridePercent: 2`
+  (or whatever the charges actually do).
+- `effectiveTaxRatePercent` set to the full levy for the tax rate area: the 1% basic
+  rate plus the voter-approved rates on the bill. Read it from the bill; do not derive it.
+- `reassessAtReversion` written out, true or false, with the reason in `valuation.notes`.
+
+Keeping the direct charges in the ad valorem line loses them: the engine replaces that
+whole amount with price × rate. Leaving the rate to be derived keeps the seller's old
+assessed value: the tax barely moves.
+
+```json
+"expenses": { "items": [
+  { "expenseId": "E-TAX", "name": "Property tax, ad valorem (current bill)", "category": "real_estate_taxes",
+    "amount": 60000, "amountUnit": "total_per_year", "recoverable": true, "growthOverridePercent": 2 },
+  { "expenseId": "E-DIRECT", "name": "Property tax, direct charges", "category": "other",
+    "amount": 15000, "amountUnit": "total_per_year", "recoverable": true, "controllable": false, "growthOverridePercent": 2 },
+  { "expenseId": "E-INS", "name": "Insurance", "category": "insurance",
+    "amount": 45000, "amountUnit": "total_per_year", "recoverable": true }
+] },
+"valuation": {
+  "purchasePrice": 20000000,
+  "taxReassessment": {
+    "effectiveTaxRatePercent": 1.1,
+    "reassessOnAcquisition": true,
+    "reassessAtReversion": true,
+    "expenseId": "E-TAX"
+  }
+}
+```
+
+With invented figures (100,000 SF, one gross-lease tenant at $1,500,000 a year rising
+4% a year, insurance growing 3%, five-year hold, 7% discount rate, 5.5% exit cap on
+forward NOI, 1% selling costs), the reference engine gives:
+
+| Setup | Year-1 taxes | Year-1 NOI | Exit value (gross) | Unlevered IRR |
+|---|---|---|---|---|
+| Pattern above | 220,000 + 15,000 | 1,220,000 | 26,609,861 | 11.95% |
+| Same, `reassessAtReversion: false` | 220,000 + 15,000 | 1,220,000 | 27,515,510 | 12.60% |
+| One combined tax line of 75,000 | 220,000 | 1,235,000 | 26,860,788 | 12.21% |
+| No stated rate (derived 0.30%) | 60,000 + 15,000 | 1,380,000 | 30,280,186 | 15.27% |
+
+The gross lease puts the taxes straight into NOI; under NNN the same reset flows
+through recoveries instead. The complete file is
+`engine/golden/coverage/tax-reassessment-direct-charges.ore`, and
+`engine/golden/coverage/check-coverage.mjs` works out the NOI and exit figures by hand.
 
 ### `valuation.dcf`
 
@@ -1059,8 +1128,10 @@ duplicate `leaseId`, `spaceType`, `excludedExpenses`, options, rent steps), then
 suites, then duplicate `expenseId`s, then each leasing profile's
 `rolloverProfile` (in profile order), then `excludeExpenseIds`, then
 `taxReassessment.expenseId`, then unrecognised enum values (in the order of
-the [enum table](#enum-values), and within a row in file order), then unused
-leasing profiles (in profile order), then warning-level advice. Option fields on a
+the [enum table](#enum-values), and within a row in file order), then
+fractional month counts (in the order of the [whole-month table](#whole-month-counts),
+and within a row in file order), then unused leasing profiles (in profile
+order), then `input_size_large`, then warning-level advice. Option fields on a
 non-renewal are reported in the order `renewalTermMonths`, `renewalCount`,
 `rentBasis`, `fixedRent`, `percentOfMarket`, then `terminationFee` when that
 field is present on a non-termination.
@@ -1134,6 +1205,79 @@ The allowed values are the schema's. The reference engine keeps them in
 `COMPUTED_ENUMS`, and the conformance harness fails if any list differs from
 the schema enum it mirrors. A field that is absent or `null` is not checked
 here; its default applies.
+
+## Whole-month counts
+
+| Id | Severity | Rule |
+|---|---|---|
+| `month_count_not_integer` | error | A field below holds a number that is not a whole number. The pointer is the field. |
+
+The engine counts time in whole months and uses these fields as month
+indexes. It does not prorate a partial month, and a fractional value does not
+fail loudly: on the multi-tenant infill example, `downtimeMonths` 4.5 drops the
+new-tenant lease at every rollover and cuts the indicated value from
+$23,261,380 (4 months) to $10,930,829; `freeRentMonths` 1.5 abates two months;
+a market `termMonths` of 18.5 leaves the unit empty for 22 months instead of 2.
+So `computeAll()` refuses such a file with an `OreInputError` whose `problems`
+are these results, and `lint()` reports each field. Round the value and say in
+the file's `notes` what the partial month stood for. Prorating a partial month
+may come later as a format change; until then a file says whole months.
+
+Fields checked, in result order:
+
+1. `rentRoll.leases[].escalation.frequencyMonths`
+2. `rentRoll.leases[].options[].renewalTermMonths`
+3. `marketAssumptions.leasingProfiles.<key>.termMonths`
+4. `marketAssumptions.leasingProfiles.<key>.downtimeMonths`
+5. `marketAssumptions.leasingProfiles.<key>.escalation.frequencyMonths`
+6. `marketAssumptions.leasingProfiles.<key>.newTenant.freeRentMonths`
+7. `marketAssumptions.leasingProfiles.<key>.renewal.freeRentMonths`
+8. `valuation.dcf.holdPeriodYears` (whole years)
+9. `valuation.dcf.holdPeriodMonths`
+10. `valuation.directCap.nearTermAdjustments.periodMonths`
+11. `debt.termMonths`
+12. `debt.amortizationMonths`
+13. `debt.interestOnlyMonths`
+
+Every field above is `integer` in JSON Schema. `lint()` repeats the check for
+the same reason as the enum check: a reader that runs `lint()` without a
+schema validator would otherwise show a wrong number with no error. The
+reference engine keeps the list in `WHOLE_MONTH_FIELDS`. Month fields the
+engine never reads (`options[].noticeMonths`,
+`reconciliation.exposureTimeMonths`, `reconciliation.marketingTimeMonths`) are
+descriptive and may hold a fraction.
+
+## Input size
+
+| Id | Severity | Rule |
+|---|---|---|
+| `input_size_large` | warning | The estimated rollover work is above 15 million units. The pointer is `/rentRoll/leases`. The file stays valid and the engine still computes it; `computeAll()` adds the same code to its warnings. |
+
+Each lease and vacant suite expands into a tree of renewal and new-tenant
+outcomes. The estimate is
+
+```
+units = (leases + vacant suites) x horizon x min(horizon, ceil(horizon / T)^2)
+```
+
+where horizon is the hold in months plus 36, and at least 48 (a file with no
+DCF uses a 12-month hold), and T is the shortest `termMonths` among the
+leasing profiles. With no leasing profile, the last factor is 1. The estimate
+is conservative: with zero downtime, or a renewal probability of 0 or 100, the
+engine does less work than it says.
+
+On the reference engine one unit takes roughly 0.3 to 0.6 microseconds on a
+laptop-class machine, so 15 million units is about 5 to 10 seconds. Measured
+on current main (Node 22): 1,000 leases with a 12-month market term and a
+10-year hold, 24.3 million units, 5.0 s; 1,000 leases, 48 months, 30 years,
+32.1 million units, 10.6 s; 200 leases, 12 months, 30 years, 31.4 million
+units, 15.5 s.
+
+The format sets no size limit, and a conforming engine computes any valid
+file. A tool may refuse above a limit of its own and should say so: the
+browser demo runs the engine on the page's main thread and refuses a file
+above 40 million units with a message pointing to the CLI
+(`node validator/cli.mjs compute deal.ore`).
 
 ## Structural checks
 
@@ -1459,9 +1603,9 @@ These are authoritative; prose above is explanatory.
           "description": "Reimbursement structure for market leases. MG market leases use the first calendar year of the new lease as the base year."
         },
         "downtimeMonths": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
-          "description": "Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals."
+          "description": "Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals. Whole months: the engine does not prorate a partial month."
         },
         "renewalProbabilityPercent": {
           "type": "number",
@@ -1492,7 +1636,7 @@ These are authoritative; prose above is explanatory.
       "properties": {
         "tiPerSF": { "type": "number", "minimum": 0, "default": 0, "description": "Tenant improvement allowance, USD per SF." },
         "lcPercentOfRent": { "type": "number", "minimum": 0, "maximum": 100, "default": 0, "description": "Leasing commission as a percent of total scheduled base rent over the lease term." },
-        "freeRentMonths": { "type": "number", "minimum": 0, "default": 0, "description": "Months of full base rent abatement at lease start." }
+        "freeRentMonths": { "type": "integer", "minimum": 0, "default": 0, "description": "Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month." }
       }
     }
   }

@@ -298,9 +298,9 @@ downtime at every later expiry too, and `general` would never be used (lint warn
 | `termMonths` **(R)** | integer | Market lease term. |
 | `escalation` | object | Same shape as `lease.escalation`. Defaults to none. |
 | `reimbursementStructure` | enum | `nnn` (default), `nn`, `mg`, `gross`. MG market leases use the first calendar year of the new lease as base year. |
-| `downtimeMonths` **(R)** | number | Vacant months before a new-tenant lease commences. Not applied to renewals. |
+| `downtimeMonths` **(R)** | integer | Vacant months before a new-tenant lease commences. Not applied to renewals. Whole months; a partial month is not prorated (lint: `month_count_not_integer`). |
 | `renewalProbabilityPercent` **(R)** | number | 0–100. 100 disables new-tenant outcomes; 0 disables renewals. |
-| `newTenant` / `renewal` | object | Leasing costs per outcome: `tiPerSF`, `lcPercentOfRent`, `freeRentMonths` — all default 0. |
+| `newTenant` / `renewal` | object | Leasing costs per outcome: `tiPerSF`, `lcPercentOfRent`, `freeRentMonths` (whole months) — all default 0. |
 | `renewalRentPercentOfMarket` | number | Renewal rent as percent of market, default 100. |
 | `rolloverProfile` | string | Key of the profile used at every rollover after the first lease this profile generates (see above). Must name another profile, and that profile must not set `rolloverProfile` itself: one step, no chains. Omitted: this profile applies at every rollover. |
 
@@ -321,8 +321,77 @@ inputs travel as structured, auditable disclosure until engine support lands.
 | `methods` **(R)** | array | Any of `dcf`, `direct_cap`, `sales_comparison`, `cost` (min 1, unique). |
 | `purchasePrice` | number | USD. When present, engines report IRR/NPV against it; when absent, concluded value only. |
 | `acquisitionCostsPercent` | number | Closing costs, percent of price, added to initial outflow. Default 0. |
-| `taxReassessment` | object | Opt-in property-tax reassessment on transfer (Prop 13). `effectiveTaxRatePercent` (else derived from current tax ÷ price), `reassessOnAcquisition` (default true — tax resets to price × rate from analysis start), `reassessAtReversion` (default true — terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), `expenseId` (default: the real_estate_taxes item). Needs `purchasePrice`. |
+| `taxReassessment` | object | Opt-in property-tax reassessment on transfer (Prop 13). `effectiveTaxRatePercent` (else derived from current tax ÷ price), `reassessOnAcquisition` (default true: tax resets to price × rate from analysis start), `reassessAtReversion` (default true: terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), `expenseId` (default: the real_estate_taxes item). Needs `purchasePrice`. See below for the California pattern. |
 | `reconciliation` | object | Final conclusion across approaches — see below. |
+
+### `valuation.taxReassessment`
+
+Where a sale resets the property tax (California's Proposition 13 is the common
+case), the seller's tax bill says little about the buyer's. This object tells the
+engine to replace one expense item, the ad valorem tax, with `purchasePrice` ×
+`effectiveTaxRatePercent` from the analysis start, and optionally to price the same
+reset into the exit.
+
+| Field | Type | Definition |
+|---|---|---|
+| `effectiveTaxRatePercent` | number | Levy rate applied to the price, percent. State it. When omitted the engine derives current tax ÷ price and warns (`tax_rate_derived`); that only holds if the current bill already reflects the price, which is never true of a long-held asset. |
+| `reassessOnAcquisition` | boolean | Default true. Reset the targeted item to price × rate from month 1; it then grows at that item's growth rate. |
+| `reassessAtReversion` | boolean | Default true. Load the terminal cap by the rate, so the exit is the value at which the next buyer, paying rate × value in tax, earns the terminal cap: (terminal NOI + seller's terminal ad valorem tax) ÷ (cap + rate). False capitalizes terminal NOI as it stands, the seller's tax included. Applies to the `direct_cap` terminal method only. State it either way: it moves the exit materially and a reader should not have to know the default. |
+| `expenseId` | string | The expense item to reset. Defaults to the single item with category `real_estate_taxes`. Name it whenever the file has more than one tax-related line. |
+
+**California pattern.** A California bill has two parts that behave differently. The
+ad valorem part is assessed value × levy rate, so it resets to price × levy on sale
+and then rises at most 2% a year. Direct charges (special assessments, fixed parcel
+charges) are not tied to assessed value, so a sale does not move them. Carry them as
+two items and target only the first:
+
+- An ad valorem item, category `real_estate_taxes`, `amount` the current ad valorem
+  tax only, `growthOverridePercent: 2`, named in `taxReassessment.expenseId`.
+- A direct-charges item, category `other`, `controllable: false`, `growthOverridePercent: 2`
+  (or whatever the charges actually do).
+- `effectiveTaxRatePercent` set to the full levy for the tax rate area: the 1% basic
+  rate plus the voter-approved rates on the bill. Read it from the bill; do not derive it.
+- `reassessAtReversion` written out, true or false, with the reason in `valuation.notes`.
+
+Keeping the direct charges in the ad valorem line loses them: the engine replaces that
+whole amount with price × rate. Leaving the rate to be derived keeps the seller's old
+assessed value: the tax barely moves.
+
+```json
+"expenses": { "items": [
+  { "expenseId": "E-TAX", "name": "Property tax, ad valorem (current bill)", "category": "real_estate_taxes",
+    "amount": 60000, "amountUnit": "total_per_year", "recoverable": true, "growthOverridePercent": 2 },
+  { "expenseId": "E-DIRECT", "name": "Property tax, direct charges", "category": "other",
+    "amount": 15000, "amountUnit": "total_per_year", "recoverable": true, "controllable": false, "growthOverridePercent": 2 },
+  { "expenseId": "E-INS", "name": "Insurance", "category": "insurance",
+    "amount": 45000, "amountUnit": "total_per_year", "recoverable": true }
+] },
+"valuation": {
+  "purchasePrice": 20000000,
+  "taxReassessment": {
+    "effectiveTaxRatePercent": 1.1,
+    "reassessOnAcquisition": true,
+    "reassessAtReversion": true,
+    "expenseId": "E-TAX"
+  }
+}
+```
+
+With invented figures (100,000 SF, one gross-lease tenant at $1,500,000 a year rising
+4% a year, insurance growing 3%, five-year hold, 7% discount rate, 5.5% exit cap on
+forward NOI, 1% selling costs), the reference engine gives:
+
+| Setup | Year-1 taxes | Year-1 NOI | Exit value (gross) | Unlevered IRR |
+|---|---|---|---|---|
+| Pattern above | 220,000 + 15,000 | 1,220,000 | 26,609,861 | 11.95% |
+| Same, `reassessAtReversion: false` | 220,000 + 15,000 | 1,220,000 | 27,515,510 | 12.60% |
+| One combined tax line of 75,000 | 220,000 | 1,235,000 | 26,860,788 | 12.21% |
+| No stated rate (derived 0.30%) | 60,000 + 15,000 | 1,380,000 | 30,280,186 | 15.27% |
+
+The gross lease puts the taxes straight into NOI; under NNN the same reset flows
+through recoveries instead. The complete file is
+`engine/golden/coverage/tax-reassessment-direct-charges.ore`, and
+`engine/golden/coverage/check-coverage.mjs` works out the NOI and exit figures by hand.
 
 ### `valuation.dcf`
 

@@ -1665,11 +1665,11 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.downtimeMonths</code></td>
-<td>number</td>
+<td>integer</td>
 <td>yes</td>
 <td></td>
 <td></td>
-<td>Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals.</td>
+<td>Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals. Whole months: the engine does not prorate a partial month.</td>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.renewalProbabilityPercent</code></td>
@@ -1705,11 +1705,11 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.newTenant.freeRentMonths</code></td>
-<td>number</td>
+<td>integer</td>
 <td></td>
 <td></td>
 <td><code>0</code></td>
-<td>Months of full base rent abatement at lease start.</td>
+<td>Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month.</td>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.renewal</code></td>
@@ -1737,11 +1737,11 @@ or market rent, leave that module out and say so. Do not supply your own.</li>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.renewal.freeRentMonths</code></td>
-<td>number</td>
+<td>integer</td>
 <td></td>
 <td></td>
 <td><code>0</code></td>
-<td>Months of full base rent abatement at lease start.</td>
+<td>Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month.</td>
 </tr>
 <tr>
 <td><code>marketAssumptions.leasingProfiles.&lt;key&gt;.renewalRentPercentOfMarket</code></td>
@@ -4125,8 +4125,8 @@ downtime at every later expiry too, and <code>general</code> would never be used
 </tr>
 <tr>
 <td><code>downtimeMonths</code> <strong>(R)</strong></td>
-<td>number</td>
-<td>Vacant months before a new-tenant lease commences. Not applied to renewals.</td>
+<td>integer</td>
+<td>Vacant months before a new-tenant lease commences. Not applied to renewals. Whole months; a partial month is not prorated (lint: <code>month_count_not_integer</code>).</td>
 </tr>
 <tr>
 <td><code>renewalProbabilityPercent</code> <strong>(R)</strong></td>
@@ -4136,7 +4136,7 @@ downtime at every later expiry too, and <code>general</code> would never be used
 <tr>
 <td><code>newTenant</code> / <code>renewal</code></td>
 <td>object</td>
-<td>Leasing costs per outcome: <code>tiPerSF</code>, <code>lcPercentOfRent</code>, <code>freeRentMonths</code> — all default 0.</td>
+<td>Leasing costs per outcome: <code>tiPerSF</code>, <code>lcPercentOfRent</code>, <code>freeRentMonths</code> (whole months) — all default 0.</td>
 </tr>
 <tr>
 <td><code>renewalRentPercentOfMarket</code></td>
@@ -4205,7 +4205,7 @@ inputs travel as structured, auditable disclosure until engine support lands.</p
 <tr>
 <td><code>taxReassessment</code></td>
 <td>object</td>
-<td>Opt-in property-tax reassessment on transfer (Prop 13). <code>effectiveTaxRatePercent</code> (else derived from current tax ÷ price), <code>reassessOnAcquisition</code> (default true — tax resets to price × rate from analysis start), <code>reassessAtReversion</code> (default true — terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), <code>expenseId</code> (default: the real_estate_taxes item). Needs <code>purchasePrice</code>.</td>
+<td>Opt-in property-tax reassessment on transfer (Prop 13). <code>effectiveTaxRatePercent</code> (else derived from current tax ÷ price), <code>reassessOnAcquisition</code> (default true: tax resets to price × rate from analysis start), <code>reassessAtReversion</code> (default true: terminal cap loaded by the tax rate so the exit reflects the buyer’s reassessment to sale price), <code>expenseId</code> (default: the real_estate_taxes item). Needs <code>purchasePrice</code>. See below for the California pattern.</td>
 </tr>
 <tr>
 <td><code>reconciliation</code></td>
@@ -4213,6 +4213,122 @@ inputs travel as structured, auditable disclosure until engine support lands.</p
 <td>Final conclusion across approaches — see below.</td>
 </tr>
 </tbody></table>
+<h3><code>valuation.taxReassessment</code></h3>
+<p>Where a sale resets the property tax (California&#39;s Proposition 13 is the common
+case), the seller&#39;s tax bill says little about the buyer&#39;s. This object tells the
+engine to replace one expense item, the ad valorem tax, with <code>purchasePrice</code> ×
+<code>effectiveTaxRatePercent</code> from the analysis start, and optionally to price the same
+reset into the exit.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>effectiveTaxRatePercent</code></td>
+<td>number</td>
+<td>Levy rate applied to the price, percent. State it. When omitted the engine derives current tax ÷ price and warns (<code>tax_rate_derived</code>); that only holds if the current bill already reflects the price, which is never true of a long-held asset.</td>
+</tr>
+<tr>
+<td><code>reassessOnAcquisition</code></td>
+<td>boolean</td>
+<td>Default true. Reset the targeted item to price × rate from month 1; it then grows at that item&#39;s growth rate.</td>
+</tr>
+<tr>
+<td><code>reassessAtReversion</code></td>
+<td>boolean</td>
+<td>Default true. Load the terminal cap by the rate, so the exit is the value at which the next buyer, paying rate × value in tax, earns the terminal cap: (terminal NOI + seller&#39;s terminal ad valorem tax) ÷ (cap + rate). False capitalizes terminal NOI as it stands, the seller&#39;s tax included. Applies to the <code>direct_cap</code> terminal method only. State it either way: it moves the exit materially and a reader should not have to know the default.</td>
+</tr>
+<tr>
+<td><code>expenseId</code></td>
+<td>string</td>
+<td>The expense item to reset. Defaults to the single item with category <code>real_estate_taxes</code>. Name it whenever the file has more than one tax-related line.</td>
+</tr>
+</tbody></table>
+<p><strong>California pattern.</strong> A California bill has two parts that behave differently. The
+ad valorem part is assessed value × levy rate, so it resets to price × levy on sale
+and then rises at most 2% a year. Direct charges (special assessments, fixed parcel
+charges) are not tied to assessed value, so a sale does not move them. Carry them as
+two items and target only the first:</p>
+<ul>
+<li>An ad valorem item, category <code>real_estate_taxes</code>, <code>amount</code> the current ad valorem
+tax only, <code>growthOverridePercent: 2</code>, named in <code>taxReassessment.expenseId</code>.</li>
+<li>A direct-charges item, category <code>other</code>, <code>controllable: false</code>, <code>growthOverridePercent: 2</code>
+(or whatever the charges actually do).</li>
+<li><code>effectiveTaxRatePercent</code> set to the full levy for the tax rate area: the 1% basic
+rate plus the voter-approved rates on the bill. Read it from the bill; do not derive it.</li>
+<li><code>reassessAtReversion</code> written out, true or false, with the reason in <code>valuation.notes</code>.</li>
+</ul>
+<p>Keeping the direct charges in the ad valorem line loses them: the engine replaces that
+whole amount with price × rate. Leaving the rate to be derived keeps the seller&#39;s old
+assessed value: the tax barely moves.</p>
+<pre><code class="language-json">&quot;expenses&quot;: { &quot;items&quot;: [
+  { &quot;expenseId&quot;: &quot;E-TAX&quot;, &quot;name&quot;: &quot;Property tax, ad valorem (current bill)&quot;, &quot;category&quot;: &quot;real_estate_taxes&quot;,
+    &quot;amount&quot;: 60000, &quot;amountUnit&quot;: &quot;total_per_year&quot;, &quot;recoverable&quot;: true, &quot;growthOverridePercent&quot;: 2 },
+  { &quot;expenseId&quot;: &quot;E-DIRECT&quot;, &quot;name&quot;: &quot;Property tax, direct charges&quot;, &quot;category&quot;: &quot;other&quot;,
+    &quot;amount&quot;: 15000, &quot;amountUnit&quot;: &quot;total_per_year&quot;, &quot;recoverable&quot;: true, &quot;controllable&quot;: false, &quot;growthOverridePercent&quot;: 2 },
+  { &quot;expenseId&quot;: &quot;E-INS&quot;, &quot;name&quot;: &quot;Insurance&quot;, &quot;category&quot;: &quot;insurance&quot;,
+    &quot;amount&quot;: 45000, &quot;amountUnit&quot;: &quot;total_per_year&quot;, &quot;recoverable&quot;: true }
+] },
+&quot;valuation&quot;: {
+  &quot;purchasePrice&quot;: 20000000,
+  &quot;taxReassessment&quot;: {
+    &quot;effectiveTaxRatePercent&quot;: 1.1,
+    &quot;reassessOnAcquisition&quot;: true,
+    &quot;reassessAtReversion&quot;: true,
+    &quot;expenseId&quot;: &quot;E-TAX&quot;
+  }
+}
+</code></pre>
+<p>With invented figures (100,000 SF, one gross-lease tenant at $1,500,000 a year rising
+4% a year, insurance growing 3%, five-year hold, 7% discount rate, 5.5% exit cap on
+forward NOI, 1% selling costs), the reference engine gives:</p>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Year-1 taxes</th>
+<th>Year-1 NOI</th>
+<th>Exit value (gross)</th>
+<th>Unlevered IRR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pattern above</td>
+<td>220,000 + 15,000</td>
+<td>1,220,000</td>
+<td>26,609,861</td>
+<td>11.95%</td>
+</tr>
+<tr>
+<td>Same, <code>reassessAtReversion: false</code></td>
+<td>220,000 + 15,000</td>
+<td>1,220,000</td>
+<td>27,515,510</td>
+<td>12.60%</td>
+</tr>
+<tr>
+<td>One combined tax line of 75,000</td>
+<td>220,000</td>
+<td>1,235,000</td>
+<td>26,860,788</td>
+<td>12.21%</td>
+</tr>
+<tr>
+<td>No stated rate (derived 0.30%)</td>
+<td>60,000 + 15,000</td>
+<td>1,380,000</td>
+<td>30,280,186</td>
+<td>15.27%</td>
+</tr>
+</tbody></table>
+<p>The gross lease puts the taxes straight into NOI; under NNN the same reset flows
+through recoveries instead. The complete file is
+<code>engine/golden/coverage/tax-reassessment-direct-charges.ore</code>, and
+<code>engine/golden/coverage/check-coverage.mjs</code> works out the NOI and exit figures by hand.</p>
 <h3><code>valuation.dcf</code></h3>
 <table>
 <thead>
@@ -4642,8 +4758,10 @@ duplicate <code>leaseId</code>, <code>spaceType</code>, <code>excludedExpenses</
 suites, then duplicate <code>expenseId</code>s, then each leasing profile&#39;s
 <code>rolloverProfile</code> (in profile order), then <code>excludeExpenseIds</code>, then
 <code>taxReassessment.expenseId</code>, then unrecognised enum values (in the order of
-the <a href="#enum-values">enum table</a>, and within a row in file order), then unused
-leasing profiles (in profile order), then warning-level advice. Option fields on a
+the <a href="#enum-values">enum table</a>, and within a row in file order), then
+fractional month counts (in the order of the <a href="#whole-month-counts">whole-month table</a>,
+and within a row in file order), then unused leasing profiles (in profile
+order), then <code>input_size_large</code>, then warning-level advice. Option fields on a
 non-renewal are reported in the order <code>renewalTermMonths</code>, <code>renewalCount</code>,
 <code>rentBasis</code>, <code>fixedRent</code>, <code>percentOfMarket</code>, then <code>terminationFee</code> when that
 field is present on a non-termination.</p>
@@ -4771,6 +4889,89 @@ the schema.</p>
 <code>COMPUTED_ENUMS</code>, and the conformance harness fails if any list differs from
 the schema enum it mirrors. A field that is absent or <code>null</code> is not checked
 here; its default applies.</p>
+<h2>Whole-month counts</h2>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Severity</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>month_count_not_integer</code></td>
+<td>error</td>
+<td>A field below holds a number that is not a whole number. The pointer is the field.</td>
+</tr>
+</tbody></table>
+<p>The engine counts time in whole months and uses these fields as month
+indexes. It does not prorate a partial month, and a fractional value does not
+fail loudly: on the multi-tenant infill example, <code>downtimeMonths</code> 4.5 drops the
+new-tenant lease at every rollover and cuts the indicated value from
+$23,261,380 (4 months) to $10,930,829; <code>freeRentMonths</code> 1.5 abates two months;
+a market <code>termMonths</code> of 18.5 leaves the unit empty for 22 months instead of 2.
+So <code>computeAll()</code> refuses such a file with an <code>OreInputError</code> whose <code>problems</code>
+are these results, and <code>lint()</code> reports each field. Round the value and say in
+the file&#39;s <code>notes</code> what the partial month stood for. Prorating a partial month
+may come later as a format change; until then a file says whole months.</p>
+<p>Fields checked, in result order:</p>
+<ol>
+<li><code>rentRoll.leases[].escalation.frequencyMonths</code></li>
+<li><code>rentRoll.leases[].options[].renewalTermMonths</code></li>
+<li><code>marketAssumptions.leasingProfiles.&lt;key&gt;.termMonths</code></li>
+<li><code>marketAssumptions.leasingProfiles.&lt;key&gt;.downtimeMonths</code></li>
+<li><code>marketAssumptions.leasingProfiles.&lt;key&gt;.escalation.frequencyMonths</code></li>
+<li><code>marketAssumptions.leasingProfiles.&lt;key&gt;.newTenant.freeRentMonths</code></li>
+<li><code>marketAssumptions.leasingProfiles.&lt;key&gt;.renewal.freeRentMonths</code></li>
+<li><code>valuation.dcf.holdPeriodYears</code> (whole years)</li>
+<li><code>valuation.dcf.holdPeriodMonths</code></li>
+<li><code>valuation.directCap.nearTermAdjustments.periodMonths</code></li>
+<li><code>debt.termMonths</code></li>
+<li><code>debt.amortizationMonths</code></li>
+<li><code>debt.interestOnlyMonths</code></li>
+</ol>
+<p>Every field above is <code>integer</code> in JSON Schema. <code>lint()</code> repeats the check for
+the same reason as the enum check: a reader that runs <code>lint()</code> without a
+schema validator would otherwise show a wrong number with no error. The
+reference engine keeps the list in <code>WHOLE_MONTH_FIELDS</code>. Month fields the
+engine never reads (<code>options[].noticeMonths</code>,
+<code>reconciliation.exposureTimeMonths</code>, <code>reconciliation.marketingTimeMonths</code>) are
+descriptive and may hold a fraction.</p>
+<h2>Input size</h2>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Severity</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>input_size_large</code></td>
+<td>warning</td>
+<td>The estimated rollover work is above 15 million units. The pointer is <code>/rentRoll/leases</code>. The file stays valid and the engine still computes it; <code>computeAll()</code> adds the same code to its warnings.</td>
+</tr>
+</tbody></table>
+<p>Each lease and vacant suite expands into a tree of renewal and new-tenant
+outcomes. The estimate is</p>
+<pre><code>units = (leases + vacant suites) x horizon x min(horizon, ceil(horizon / T)^2)
+</code></pre>
+<p>where horizon is the hold in months plus 36, and at least 48 (a file with no
+DCF uses a 12-month hold), and T is the shortest <code>termMonths</code> among the
+leasing profiles. With no leasing profile, the last factor is 1. The estimate
+is conservative: with zero downtime, or a renewal probability of 0 or 100, the
+engine does less work than it says.</p>
+<p>On the reference engine one unit takes roughly 0.3 to 0.6 microseconds on a
+laptop-class machine, so 15 million units is about 5 to 10 seconds. Measured
+on current main (Node 22): 1,000 leases with a 12-month market term and a
+10-year hold, 24.3 million units, 5.0 s; 1,000 leases, 48 months, 30 years,
+32.1 million units, 10.6 s; 200 leases, 12 months, 30 years, 31.4 million
+units, 15.5 s.</p>
+<p>The format sets no size limit, and a conforming engine computes any valid
+file. A tool may refuse above a limit of its own and should say so: the
+browser demo runs the engine on the page&#39;s main thread and refuses a file
+above 40 million units with a message pointing to the CLI
+(<code>node validator/cli.mjs compute deal.ore</code>).</p>
 <h2>Structural checks</h2>
 <p>These predate the cross-field rules. They stay in <code>lint()</code> so a file can be checked without a schema validator.</p>
 <table>
@@ -8510,9 +8711,9 @@ self-contained JSON document — every module travels in the one file.</p>
           &quot;description&quot;: &quot;Reimbursement structure for market leases. MG market leases use the first calendar year of the new lease as the base year.&quot;
         },
         &quot;downtimeMonths&quot;: {
-          &quot;type&quot;: &quot;number&quot;,
+          &quot;type&quot;: &quot;integer&quot;,
           &quot;minimum&quot;: 0,
-          &quot;description&quot;: &quot;Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals.&quot;
+          &quot;description&quot;: &quot;Vacant months before a new-tenant lease commences (after expiration, or from analysis start for vacant suites). Not applied to renewals. Whole months: the engine does not prorate a partial month.&quot;
         },
         &quot;renewalProbabilityPercent&quot;: {
           &quot;type&quot;: &quot;number&quot;,
@@ -8543,7 +8744,7 @@ self-contained JSON document — every module travels in the one file.</p>
       &quot;properties&quot;: {
         &quot;tiPerSF&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: 0, &quot;default&quot;: 0, &quot;description&quot;: &quot;Tenant improvement allowance, USD per SF.&quot; },
         &quot;lcPercentOfRent&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: 0, &quot;maximum&quot;: 100, &quot;default&quot;: 0, &quot;description&quot;: &quot;Leasing commission as a percent of total scheduled base rent over the lease term.&quot; },
-        &quot;freeRentMonths&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: 0, &quot;default&quot;: 0, &quot;description&quot;: &quot;Months of full base rent abatement at lease start.&quot; }
+        &quot;freeRentMonths&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0, &quot;default&quot;: 0, &quot;description&quot;: &quot;Months of full base rent abatement at lease start. Whole months: the engine does not prorate a partial month.&quot; }
       }
     }
   }

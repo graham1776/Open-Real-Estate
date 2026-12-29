@@ -1230,7 +1230,15 @@ function computeLeaseMetrics(deal, start, ctx0) {
 }
 // ------------------------------------------------------------- computeAll
 export function computeAll(deal) {
+    const fractional = monthCountIssues(deal);
+    if (fractional.length) {
+        throw new OreInputError(`Month counts must be whole numbers; the engine cannot read a partial month as written. ${fractional.map((p) => p.message).join(" ")}`, fractional);
+    }
     const warnings = new Warnings();
+    const sizeUnits = rolloverWorkUnits(deal);
+    if (sizeUnits > INPUT_SIZE_WARNING_UNITS) {
+        warnings.add("input_size_large", inputSizeMessage(sizeUnits));
+    }
     const start = deal.valuation?.analysisStartDate ?? deal.rentRoll.asOfDate;
     const sf = deal.property.physical.buildingSF;
     const dcfIn = deal.valuation?.dcf;
@@ -1550,6 +1558,118 @@ function lintIssue(severity, code, message, path) {
         problem.path = path;
     return problem;
 }
+// Input checks.
+//
+// Two kinds of input the engine accepts by schema shape but cannot honour:
+// a partial month where it counts whole months, and a file whose rollover
+// work is large enough to run for minutes. Both are specified in
+// spec/validation.md; lint() reports them and computeAll() acts on them.
+/** Thrown by computeAll() for an input it refuses to compute. `problems` are the lint results behind it. */
+export class OreInputError extends Error {
+    problems;
+    constructor(message, problems) {
+        super(message);
+        this.name = "OreInputError";
+        this.problems = problems;
+    }
+}
+// Every count the engine uses as a whole number of months (or, for
+// holdPeriodYears, of years turned into months). A fractional value here does
+// not fail loudly: 4.5 months of downtime drops the new-tenant lease at every
+// rollover, 1.5 free months abates 2. Paths use "*" for array items and "{}"
+// for the values of a keyed map, as in COMPUTED_ENUMS. Descriptive month
+// fields the engine never reads (noticeMonths, exposureTimeMonths,
+// marketingTimeMonths) are not listed.
+export const WHOLE_MONTH_FIELDS = [
+    ["rentRoll", "leases", "*", "escalation", "frequencyMonths"],
+    ["rentRoll", "leases", "*", "options", "*", "renewalTermMonths"],
+    ["marketAssumptions", "leasingProfiles", "{}", "termMonths"],
+    ["marketAssumptions", "leasingProfiles", "{}", "downtimeMonths"],
+    ["marketAssumptions", "leasingProfiles", "{}", "escalation", "frequencyMonths"],
+    ["marketAssumptions", "leasingProfiles", "{}", "newTenant", "freeRentMonths"],
+    ["marketAssumptions", "leasingProfiles", "{}", "renewal", "freeRentMonths"],
+    ["valuation", "dcf", "holdPeriodYears"],
+    ["valuation", "dcf", "holdPeriodMonths"],
+    ["valuation", "directCap", "nearTermAdjustments", "periodMonths"],
+    ["debt", "termMonths"],
+    ["debt", "amortizationMonths"],
+    ["debt", "interestOnlyMonths"],
+];
+function forEachAt(root, path, fn) {
+    const visit = (node, i, at) => {
+        if (i === path.length) {
+            fn(node, at);
+            return;
+        }
+        if (node == null || typeof node !== "object")
+            return;
+        const seg = path[i];
+        if (seg === "*" || seg === "{}") {
+            if (seg === "*" ? !Array.isArray(node) : Array.isArray(node))
+                return;
+            const entries = Array.isArray(node) ? node.map((v, k) => [k, v]) : Object.entries(node);
+            for (const [k, v] of entries)
+                visit(v, i + 1, [...at, k]);
+            return;
+        }
+        if (!Object.hasOwn(node, seg))
+            return;
+        visit(node[seg], i + 1, [...at, seg]);
+    };
+    visit(root, 0, []);
+}
+function monthCountIssues(d) {
+    const problems = [];
+    for (const path of WHOLE_MONTH_FIELDS) {
+        forEachAt(d, path, (value, at) => {
+            if (typeof value !== "number" || !Number.isFinite(value) || Number.isInteger(value))
+                return;
+            const unit = at[at.length - 1] === "holdPeriodYears" ? "years" : "months";
+            problems.push(lintIssue("error", "month_count_not_integer", `${jsonPointer(at)} is ${value}: use a whole number of ${unit} (${Math.floor(value)} or ${Math.ceil(value)}) and say in notes what the partial ${unit === "years" ? "year" : "month"} stood for.`, jsonPointer(at)));
+        });
+    }
+    return problems;
+}
+// Rollover work. Each lease and vacant suite expands into a tree of renewal
+// and new-tenant outcomes, memoized by rollover month: at most
+// min(horizon, ceil(horizon / shortest market term)^2) distinct rollover
+// months, each building monthly streams across the horizon. The estimate is
+// spaces x horizon x that count, where horizon = max(hold months + 36, 48).
+// It is conservative: with zero downtime, or renewal probability 0 or 100,
+// the real work is smaller. Measured on the reference engine at roughly
+// 0.3 to 0.6 microseconds per unit on a laptop-class machine.
+export const INPUT_SIZE_WARNING_UNITS = 15_000_000;
+export function rolloverWorkUnits(deal) {
+    if (deal == null || typeof deal !== "object")
+        return 0;
+    const d = deal;
+    const rr = d.rentRoll;
+    const spaces = (Array.isArray(rr?.leases) ? rr.leases.length : 0) + (Array.isArray(rr?.vacantSuites) ? rr.vacantSuites.length : 0);
+    if (spaces === 0)
+        return 0;
+    const dcf = d.valuation?.dcf;
+    let hold = 12;
+    if (typeof dcf?.holdPeriodMonths === "number" && dcf.holdPeriodMonths > 0)
+        hold = dcf.holdPeriodMonths;
+    else if (typeof dcf?.holdPeriodYears === "number" && dcf.holdPeriodYears > 0)
+        hold = dcf.holdPeriodYears * 12;
+    const horizon = Math.max(Math.ceil(hold) + 36, 48);
+    let shortest = Infinity;
+    const profiles = d.marketAssumptions?.leasingProfiles;
+    if (profiles != null && typeof profiles === "object" && !Array.isArray(profiles)) {
+        for (const prof of Object.values(profiles)) {
+            const t = prof?.termMonths;
+            if (typeof t === "number" && t > 0)
+                shortest = Math.min(shortest, t);
+        }
+    }
+    const events = shortest === Infinity ? 1 : Math.min(horizon, Math.ceil(horizon / shortest) ** 2);
+    return spaces * horizon * events;
+}
+function inputSizeMessage(units) {
+    const m = (units / 1e6).toFixed(1);
+    return `Estimated rollover work is ${m} million units, above the ${INPUT_SIZE_WARNING_UNITS / 1e6} million at which the engine may take several seconds to minutes. It still computes. Work grows with the number of leases and vacant suites, the hold period, and how short the shortest market leasing term is.`;
+}
 function leasingProfilesOf(deal) {
     const profiles = deal.marketAssumptions?.leasingProfiles;
     if (profiles == null || typeof profiles !== "object" || Array.isArray(profiles))
@@ -1704,7 +1824,12 @@ export function lint(deal) {
         problems.push(lintIssue("error", "expense_ref_unknown", `taxReassessment.expenseId "${taxExpenseId}" does not match an expenses.items expenseId.`, "/valuation/taxReassessment/expenseId"));
     }
     problems.push(...enumIssues(d));
+    problems.push(...monthCountIssues(d));
     problems.push(...unusedProfileIssues(d, profiles));
+    const sizeUnits = rolloverWorkUnits(d);
+    if (sizeUnits > INPUT_SIZE_WARNING_UNITS) {
+        problems.push(lintIssue("warning", "input_size_large", inputSizeMessage(sizeUnits), "/rentRoll/leases"));
+    }
     if (!d.marketAssumptions)
         problems.push(lintIssue("warning", "advice", "No marketAssumptions: rollover, lease-up, and stabilized values cannot be modeled.", "/marketAssumptions"));
     if (!d.valuation)

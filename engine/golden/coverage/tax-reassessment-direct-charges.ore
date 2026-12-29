@@ -1,0 +1,137 @@
+{
+  "$schema": "https://oreformat.org/schema/0.1.0/ore.schema.json",
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Synthetic Prop 13 tax split",
+    "propertyType": "industrial",
+    "tenancy": "single",
+    "description": "Fully synthetic. 100,000 SF, one tenant on a gross lease ($1,500,000/yr, +4% a year) so the tax lines show in NOI. A long-held California-style asset: the seller's ad valorem bill ($60,000) reflects an old assessed value; direct charges ($15,000) are flat parcel charges that do not reassess on sale. The data dictionary's taxReassessment entry walks through this file; the hand calculation is in engine/golden/coverage/check-coverage.mjs. Invented figures; not a real property.",
+    "address": {
+      "street1": "1 Example Way",
+      "city": "Exampleville",
+      "state": "CA",
+      "postalCode": "00000"
+    },
+    "physical": {
+      "buildingSF": 100000
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2030-01-01",
+    "leases": [
+      {
+        "leaseId": "A",
+        "tenant": {
+          "name": "Tenant A"
+        },
+        "suite": "A",
+        "spaceType": "warehouse",
+        "leasedSF": 100000,
+        "commencementDate": "2030-01-01",
+        "expirationDate": "2049-12-31",
+        "baseRent": {
+          "unit": "total_per_month",
+          "schedule": [
+            {
+              "startDate": "2030-01-01",
+              "amount": 125000
+            }
+          ]
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 4,
+          "frequencyMonths": 12
+        },
+        "reimbursement": {
+          "structure": "gross"
+        }
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-TAX",
+        "name": "Property tax, ad valorem (current bill)",
+        "category": "real_estate_taxes",
+        "amount": 60000,
+        "amountUnit": "total_per_year",
+        "recoverable": true,
+        "growthOverridePercent": 2
+      },
+      {
+        "expenseId": "E-DIRECT",
+        "name": "Property tax, direct charges",
+        "category": "other",
+        "amount": 15000,
+        "amountUnit": "total_per_year",
+        "recoverable": true,
+        "controllable": false,
+        "growthOverridePercent": 2
+      },
+      {
+        "expenseId": "E-INS",
+        "name": "Insurance",
+        "category": "insurance",
+        "amount": 45000,
+        "amountUnit": "total_per_year",
+        "recoverable": true
+      }
+    ],
+    "notes": "The tax bill is split in two. E-TAX is the ad valorem part only (assessed value x levy) and is the line taxReassessment resets to price x rate. E-DIRECT holds the bill's direct charges (special assessments, fixed parcel charges), which do not move with assessed value, so they stay at the stated amount and grow 2%."
+  },
+  "marketAssumptions": {
+    "growth": {
+      "marketRent": 0,
+      "expenses": 3
+    },
+    "generalVacancyPercent": 0,
+    "creditLossPercent": 0,
+    "leasingProfiles": {
+      "warehouse": {
+        "marketRent": {
+          "amount": 1.25,
+          "unit": "per_sf_per_month"
+        },
+        "termMonths": 60,
+        "escalation": {
+          "type": "none"
+        },
+        "reimbursementStructure": "gross",
+        "downtimeMonths": 0,
+        "renewalProbabilityPercent": 100
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2030-01-01",
+    "methods": [
+      "dcf",
+      "direct_cap"
+    ],
+    "purchasePrice": 20000000,
+    "taxReassessment": {
+      "effectiveTaxRatePercent": 1.1,
+      "reassessOnAcquisition": true,
+      "reassessAtReversion": true,
+      "expenseId": "E-TAX"
+    },
+    "dcf": {
+      "holdPeriodYears": 5,
+      "discountRatePercent": 7,
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 5.5,
+        "noiBasis": "forward_year",
+        "sellingCostsPercent": 1
+      }
+    },
+    "directCap": {
+      "capRatePercent": 5.5,
+      "noiBasis": "year1",
+      "applyGeneralVacancy": true
+    },
+    "notes": "effectiveTaxRatePercent is the full levy: 1% basic plus 0.10% voter-approved rates. It is stated, not derived: the seller's $60,000 bill on a $20,000,000 price implies 0.30%, which reflects an old assessed value, not what a buyer will pay. reassessAtReversion is stated too: true means the exit buyer's taxes reset to the sale price."
+  }
+}

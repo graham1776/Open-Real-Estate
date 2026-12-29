@@ -278,6 +278,22 @@ export const CASES = [
     expect: "none", claim: "disclosure of inconsistent input; no numeric claim",
   },
   {
+    code: "input_size_large", base: "single-tenant-nnn",
+    triggerText: "99 vacant suites, 12-month market term, 30-year hold (estimate 15.7M units)",
+    // Renewal probability 100 keeps the real work small (one rollover chain per
+    // space) while the estimate, which is conservative, stays above the line.
+    trigger: (d) => {
+      const p = d.marketAssumptions.leasingProfiles.warehouse;
+      p.termMonths = 12;
+      p.renewalProbabilityPercent = 100;
+      d.valuation.dcf.holdPeriodYears = 30;
+      d.rentRoll.vacantSuites = Array.from({ length: 99 }, (_, i) => ({ suite: `V-${i + 1}`, sf: 100 }));
+      d.property.physical.buildingSF += 9900;
+    },
+    clean: (d) => { d.rentRoll.vacantSuites = d.rentRoll.vacantSuites.slice(0, 9); d.property.physical.buildingSF -= 9000; },
+    expect: "none", claim: "disclosure of expected run time; no numeric claim",
+  },
+  {
     code: "start_dates_differ", kind: "portfolio",
     triggerText: "two deals with different analysis start dates",
     trigger: () => ["multi-tenant-infill", "vacant-lease-up"].map((n) => ({ label: n, deal: loadExampleFor(n) })),
