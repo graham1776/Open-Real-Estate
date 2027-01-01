@@ -1,0 +1,254 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: stabilized NOI on a gross-up that cannot solve",
+    "cityState": "Perris, CA",
+    "market": null,
+    "submarket": null,
+    "buildingSF": 100000,
+    "yearBuilt": null,
+    "clearHeightFt": null
+  },
+  "occupancy": {
+    "buildingSF": 100000,
+    "occupiedSF": 70000,
+    "vacantSF": 30000,
+    "occupancyPercent": 70
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 7.58,
+    "waltYearsBySF": 7.58,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 802040,
+    "inPlaceWARentPerSFPerMonth": 0.95,
+    "marketRentPerSFPerMonth": 1,
+    "inPlaceVsMarketPercent": -4.52
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 165000,
+    "belowTheLineAnnual": 10000,
+    "managementFeePercentOfEGR": 100
+  },
+  "noi": {
+    "year1NOI": -226235,
+    "stabilizedAtMarketNOI": -212570
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 992066,
+    "freeRent": -60000,
+    "absorptionVacancy": -120000,
+    "expenseRecoveries": 1586862,
+    "generalVacancy": -48583,
+    "creditLoss": -12652,
+    "effectiveGrossRevenue": 2517693,
+    "operatingExpenses": -165000,
+    "managementFee": -2578928,
+    "noi": -226235,
+    "belowTheLine": -10000,
+    "tiCosts": -90000,
+    "lcCosts": -95564,
+    "cashFlow": -421799
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 992066,
+        "freeRent": -60000,
+        "absorptionVacancy": -120000,
+        "expenseRecoveries": 1586862,
+        "generalVacancy": -48583,
+        "creditLoss": -12652,
+        "effectiveGrossRevenue": 2517693,
+        "operatingExpenses": -165000,
+        "managementFee": -2578928,
+        "noi": -226235,
+        "belowTheLine": -10000,
+        "tiCosts": -90000,
+        "lcCosts": -95564,
+        "cashFlow": -421799,
+        "yieldOnCostPercent": -1.59,
+        "marketYieldOnCostPercent": -1.5
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 1203628,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 1373578,
+        "generalVacancy": -77316,
+        "creditLoss": -12499,
+        "effectiveGrossRevenue": 2487390,
+        "operatingExpenses": -169950,
+        "managementFee": -2577206,
+        "noi": -259766,
+        "belowTheLine": -10300,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": -270066,
+        "yieldOnCostPercent": -1.83,
+        "marketYieldOnCostPercent": -1.54
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 1239737,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 1414785,
+        "generalVacancy": -79636,
+        "creditLoss": -12874,
+        "effectiveGrossRevenue": 2562012,
+        "operatingExpenses": -175048,
+        "managementFee": -2654522,
+        "noi": -267559,
+        "belowTheLine": -10609,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": -278168,
+        "yieldOnCostPercent": -1.89,
+        "marketYieldOnCostPercent": -1.59
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 1276929,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 1457229,
+        "generalVacancy": -82025,
+        "creditLoss": -13261,
+        "effectiveGrossRevenue": 2638872,
+        "operatingExpenses": -180300,
+        "managementFee": -2734158,
+        "noi": -275585,
+        "belowTheLine": -10927,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": -286513,
+        "yieldOnCostPercent": -1.94,
+        "marketYieldOnCostPercent": -1.64
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 1315237,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 1500946,
+        "generalVacancy": -84485,
+        "creditLoss": -13658,
+        "effectiveGrossRevenue": 2718038,
+        "operatingExpenses": -185709,
+        "managementFee": -2816182,
+        "noi": -283853,
+        "belowTheLine": -11255,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": -295108,
+        "yieldOnCostPercent": -2,
+        "marketYieldOnCostPercent": -1.69
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "stabilized_at_market",
+    "basisNOI": -212570,
+    "capRatePercent": 6,
+    "grossValue": -3542837,
+    "adjustmentsApplied": [],
+    "indicatedValue": -3542837,
+    "perSF": -35.43
+  },
+  "dcf": {
+    "holdMonths": 60,
+    "discountRatePercent": 7.5,
+    "reversionDiscountRatePercent": 7.5,
+    "pvOperating": -1314100,
+    "terminalGross": -4239725,
+    "terminalNet": -4176129,
+    "pvTerminal": -2908919,
+    "indicatedValue": -4223019,
+    "perSF": -42.23,
+    "unfundedObligationsDeducted": 132605
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": {
+      "irrPercent": null,
+      "npvAtDiscountRate": -18223019,
+      "equityMultiple": -0.41,
+      "totalProfit": -19727782
+    },
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": -1.59,
+      "year1MarketPercent": -1.5
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      6.5,
+      7,
+      7.5,
+      8,
+      8.5
+    ],
+    "exitCapRatesPercent": [
+      5.5,
+      5.75,
+      6,
+      6.25,
+      6.5
+    ],
+    "values": [
+      [
+        -4658235,
+        -4518184,
+        -4389804,
+        -4271694,
+        -4162670
+      ],
+      [
+        -4567517,
+        -4430708,
+        -4305299,
+        -4189924,
+        -4083423
+      ],
+      [
+        -4479195,
+        -4345538,
+        -4223019,
+        -4110301,
+        -4006255
+      ],
+      [
+        -4393194,
+        -4262602,
+        -4142893,
+        -4032761,
+        -3931100
+      ],
+      [
+        -4309441,
+        -4181831,
+        -4064855,
+        -3957237,
+        -3857897
+      ]
+    ]
+  },
+  "concluded": {
+    "value": -4223019,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": []
+}

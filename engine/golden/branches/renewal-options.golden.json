@@ -1,0 +1,259 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: renewal options with stated rent",
+    "cityState": "Perris, CA",
+    "market": null,
+    "submarket": null,
+    "buildingSF": 100000,
+    "yearBuilt": null,
+    "clearHeightFt": null
+  },
+  "occupancy": {
+    "buildingSF": 100000,
+    "occupiedSF": 100000,
+    "vacantSF": 0,
+    "occupancyPercent": 100
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 2.77,
+    "waltYearsBySF": 2.77,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 1145772,
+    "inPlaceWARentPerSFPerMonth": 0.95,
+    "marketRentPerSFPerMonth": 1,
+    "inPlaceVsMarketPercent": -4.52
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 165000,
+    "belowTheLineAnnual": 10000,
+    "managementFeePercentOfEGR": 3
+  },
+  "noi": {
+    "year1NOI": 1112538,
+    "stabilizedAtMarketNOI": 1151011
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 1160094,
+    "freeRent": 0,
+    "absorptionVacancy": 0,
+    "expenseRecoveries": 204511,
+    "generalVacancy": -40938,
+    "creditLoss": -6618,
+    "effectiveGrossRevenue": 1317049,
+    "operatingExpenses": -165000,
+    "managementFee": -39511,
+    "noi": 1112538,
+    "belowTheLine": -10000,
+    "tiCosts": 0,
+    "lcCosts": 0,
+    "cashFlow": 1102538
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 1160094,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 204511,
+        "generalVacancy": -40938,
+        "creditLoss": -6618,
+        "effectiveGrossRevenue": 1317049,
+        "operatingExpenses": -165000,
+        "managementFee": -39511,
+        "noi": 1112538,
+        "belowTheLine": -10000,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1102538,
+        "yieldOnCostPercent": 7.95,
+        "marketYieldOnCostPercent": 8.22
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 1194897,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 210647,
+        "generalVacancy": -42166,
+        "creditLoss": -6817,
+        "effectiveGrossRevenue": 1356561,
+        "operatingExpenses": -169950,
+        "managementFee": -40697,
+        "noi": 1145914,
+        "belowTheLine": -10300,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1135614,
+        "yieldOnCostPercent": 8.19,
+        "marketYieldOnCostPercent": 8.47
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 1047439,
+        "freeRent": -48192,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 211456,
+        "generalVacancy": -39213,
+        "creditLoss": -6098,
+        "effectiveGrossRevenue": 1213584,
+        "operatingExpenses": -175048,
+        "managementFee": -36408,
+        "noi": 1002128,
+        "belowTheLine": -10609,
+        "tiCosts": -60000,
+        "lcCosts": -51164,
+        "cashFlow": 880355,
+        "yieldOnCostPercent": 7.1,
+        "marketYieldOnCostPercent": 8.65
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 1097432,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 218399,
+        "generalVacancy": -39475,
+        "creditLoss": -6382,
+        "effectiveGrossRevenue": 1269975,
+        "operatingExpenses": -180300,
+        "managementFee": -38099,
+        "noi": 1051575,
+        "belowTheLine": -10927,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1040648,
+        "yieldOnCostPercent": 7.45,
+        "marketYieldOnCostPercent": 8.91
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 1111293,
+        "freeRent": -21835,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 224363,
+        "generalVacancy": -40725,
+        "creditLoss": -6475,
+        "effectiveGrossRevenue": 1288456,
+        "operatingExpenses": -185709,
+        "managementFee": -38654,
+        "noi": 1064094,
+        "belowTheLine": -11255,
+        "tiCosts": -20000,
+        "lcCosts": -34777,
+        "cashFlow": 998061,
+        "yieldOnCostPercent": 7.51,
+        "marketYieldOnCostPercent": 9.14
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "year1",
+    "basisNOI": 1112538,
+    "capRatePercent": 6,
+    "grossValue": 18542294,
+    "adjustmentsApplied": [],
+    "indicatedValue": 18542294,
+    "perSF": 185.42
+  },
+  "dcf": {
+    "holdMonths": 60,
+    "discountRatePercent": 7.5,
+    "reversionDiscountRatePercent": 7.5,
+    "pvOperating": 4333675,
+    "terminalGross": 21001751,
+    "terminalNet": 20686724,
+    "pvTerminal": 14409516,
+    "indicatedValue": 18743192,
+    "perSF": 187.43,
+    "unfundedObligationsDeducted": 46349
+  },
+  "debt": null,
+  "returns": {
+    "unlevered": {
+      "irrPercent": 15.01,
+      "npvAtDiscountRate": 4743192,
+      "equityMultiple": 1.85,
+      "totalProfit": 11843940
+    },
+    "levered": null,
+    "yieldOnCost": {
+      "year1Percent": 7.95,
+      "year1MarketPercent": 8.22
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      6.5,
+      7,
+      7.5,
+      8,
+      8.5
+    ],
+    "exitCapRatesPercent": [
+      5.5,
+      5.75,
+      6,
+      6.25,
+      6.5
+    ],
+    "values": [
+      [
+        20903970,
+        20186238,
+        19528318,
+        18923032,
+        18364305
+      ],
+      [
+        20474259,
+        19773141,
+        19130450,
+        18539174,
+        17993381
+      ],
+      [
+        20056039,
+        19371075,
+        18743192,
+        18165539,
+        17632321
+      ],
+      [
+        19648947,
+        18979693,
+        18366210,
+        17801805,
+        17280817
+      ],
+      [
+        19252633,
+        18598658,
+        17999181,
+        17447662,
+        16938568
+      ]
+    ]
+  },
+  "concluded": {
+    "value": 18743192,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": [
+    {
+      "code": "renewal_option_multiple",
+      "message": "Lease L-FIX-LO: renewal option has renewalCount > 1; the engine applies the option terms to the first renewal only, then reverts to market."
+    }
+  ]
+}

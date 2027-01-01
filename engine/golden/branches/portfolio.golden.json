@@ -1,0 +1,972 @@
+{
+  "engineVersion": "0.1.0",
+  "dealCount": 24,
+  "deals": [
+    {
+      "label": "stress-fee-basis",
+      "name": "Garvey Industrial Park",
+      "cityState": "El Monte, CA",
+      "buildingSF": 78400,
+      "occupancyPercent": 81.89,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": -12.21,
+      "year1NOI": 978882,
+      "concludedValue": 21200000,
+      "valuePerSF": 270.41,
+      "unleveredIRRPercent": 7.62
+    },
+    {
+      "label": "stress-fee-floor",
+      "name": "14250 Marigold Avenue",
+      "cityState": "Santa Fe Springs, CA",
+      "buildingSF": 45120,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.42,
+      "inPlaceVsMarketPercent": -8.39,
+      "year1NOI": 444061,
+      "concludedValue": 14395709,
+      "valuePerSF": 319.05,
+      "unleveredIRRPercent": 6.96
+    },
+    {
+      "label": "stress-fee-simple",
+      "name": "Garvey Industrial Park",
+      "cityState": "El Monte, CA",
+      "buildingSF": 78400,
+      "occupancyPercent": 81.89,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": -12.21,
+      "year1NOI": 945347,
+      "concludedValue": 21200000,
+      "valuePerSF": 270.41,
+      "unleveredIRRPercent": 8.26
+    },
+    {
+      "label": "stress-multi-tenant",
+      "name": "Garvey Industrial Park",
+      "cityState": "El Monte, CA",
+      "buildingSF": 80800,
+      "occupancyPercent": 86.88,
+      "inPlaceWARentPerSFPerMonth": 1.33,
+      "inPlaceVsMarketPercent": -9.09,
+      "year1NOI": 911307,
+      "concludedValue": 21200000,
+      "valuePerSF": 262.38,
+      "unleveredIRRPercent": 5.56
+    },
+    {
+      "label": "stress-rollover-profile",
+      "name": "Garvey Industrial Park",
+      "cityState": "El Monte, CA",
+      "buildingSF": 78400,
+      "occupancyPercent": 81.89,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": -12.62,
+      "year1NOI": 842454,
+      "concludedValue": 21200000,
+      "valuePerSF": 270.41,
+      "unleveredIRRPercent": 7.36
+    },
+    {
+      "label": "stress-single-tenant",
+      "name": "14250 Marigold Avenue",
+      "cityState": "Santa Fe Springs, CA",
+      "buildingSF": 45120,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.42,
+      "inPlaceVsMarketPercent": -8.39,
+      "year1NOI": 560159,
+      "concludedValue": 14765561,
+      "valuePerSF": 327.25,
+      "unleveredIRRPercent": 7.42
+    },
+    {
+      "label": "stress-value-add",
+      "name": "2900 Coronado Street",
+      "cityState": "Anaheim, CA",
+      "buildingSF": 62000,
+      "occupancyPercent": 80.65,
+      "inPlaceWARentPerSFPerMonth": 1.05,
+      "inPlaceVsMarketPercent": -34.12,
+      "year1NOI": 687418,
+      "concludedValue": 15500000,
+      "valuePerSF": 250,
+      "unleveredIRRPercent": 11.89
+    },
+    {
+      "label": "stress-zero-rate",
+      "name": "14250 Marigold Avenue",
+      "cityState": "Santa Fe Springs, CA",
+      "buildingSF": 45120,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.42,
+      "inPlaceVsMarketPercent": -8.39,
+      "year1NOI": 783929,
+      "concludedValue": 15671518,
+      "valuePerSF": 347.33,
+      "unleveredIRRPercent": 8.11
+    },
+    {
+      "label": "cap-binding",
+      "name": "Branch test: expense caps that bind",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 1085269,
+      "concludedValue": 19031330,
+      "valuePerSF": 190.31,
+      "unleveredIRRPercent": 12.88
+    },
+    {
+      "label": "debt-corners",
+      "name": "Branch test: debt corners",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 70,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 939460,
+      "concludedValue": 18159842,
+      "valuePerSF": 181.6,
+      "unleveredIRRPercent": 14.12
+    },
+    {
+      "label": "debt-interest-only",
+      "name": "Branch test: interest-only debt",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 70,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 939460,
+      "concludedValue": 18859294,
+      "valuePerSF": 188.59,
+      "unleveredIRRPercent": 19.62
+    },
+    {
+      "label": "direct-cap-only",
+      "name": "Branch test: a valuation with no dcf",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 70,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 939460,
+      "concludedValue": 15657672,
+      "valuePerSF": 156.58,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "empty-roll",
+      "name": "Branch test: empty rent roll",
+      "cityState": "Perris, CA",
+      "buildingSF": 502000,
+      "occupancyPercent": 0,
+      "inPlaceWARentPerSFPerMonth": null,
+      "inPlaceVsMarketPercent": null,
+      "year1NOI": -1604260,
+      "concludedValue": -16480668,
+      "valuePerSF": -32.83,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "expired-lease",
+      "name": "Branch test: lease expired before the analysis start",
+      "cityState": "Santa Fe Springs, CA",
+      "buildingSF": 45120,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.81,
+      "inPlaceVsMarketPercent": 16.56,
+      "year1NOI": 832107,
+      "concludedValue": 16014376,
+      "valuePerSF": 354.93,
+      "unleveredIRRPercent": 8.42
+    },
+    {
+      "label": "free-rent-horizon",
+      "name": "Branch test: free rent against the horizon",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 90,
+      "inPlaceWARentPerSFPerMonth": 0.97,
+      "inPlaceVsMarketPercent": -2.91,
+      "year1NOI": 931264,
+      "concludedValue": 14495210,
+      "valuePerSF": 144.95,
+      "unleveredIRRPercent": 10.88
+    },
+    {
+      "label": "negative-appreciation",
+      "name": "2200 Kittyhawk Court",
+      "cityState": "Prairie Junction, TX",
+      "buildingSF": 298400,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 1.28,
+      "inPlaceVsMarketPercent": 2.05,
+      "year1NOI": 4613261,
+      "concludedValue": null,
+      "valuePerSF": null,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "no-market",
+      "name": "Branch test: no market assumptions, no price",
+      "cityState": "El Monte, CA",
+      "buildingSF": 83400,
+      "occupancyPercent": 76.98,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": null,
+      "year1NOI": 640410,
+      "concludedValue": 21200000,
+      "valuePerSF": 254.2,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "no-price",
+      "name": "Branch test: no purchase price",
+      "cityState": "El Monte, CA",
+      "buildingSF": 78400,
+      "occupancyPercent": 81.89,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": -12.21,
+      "year1NOI": 1001943,
+      "concludedValue": 21200000,
+      "valuePerSF": 270.41,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "profile-order",
+      "name": "Branch test: integer-like profile key is first",
+      "cityState": "El Monte, CA",
+      "buildingSF": 78400,
+      "occupancyPercent": 81.89,
+      "inPlaceWARentPerSFPerMonth": 1.32,
+      "inPlaceVsMarketPercent": -29.77,
+      "year1NOI": 1049641,
+      "concludedValue": 21200000,
+      "valuePerSF": 270.41,
+      "unleveredIRRPercent": 12.51
+    },
+    {
+      "label": "renewal-options",
+      "name": "Branch test: renewal options with stated rent",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 1112538,
+      "concludedValue": 18743192,
+      "valuePerSF": 187.43,
+      "unleveredIRRPercent": 15.01
+    },
+    {
+      "label": "rollover-at-horizon",
+      "name": "Branch test: rollover at and after the horizon",
+      "cityState": "Perris, CA",
+      "buildingSF": 101000,
+      "occupancyPercent": 99.01,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 1122077,
+      "concludedValue": 15089193,
+      "valuePerSF": 149.4,
+      "unleveredIRRPercent": 15.62
+    },
+    {
+      "label": "stabilized-noi-gm",
+      "name": "Branch test: stabilized NOI on a gross-up that cannot solve",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 70,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": -226235,
+      "concludedValue": -4223019,
+      "valuePerSF": -42.23,
+      "unleveredIRRPercent": null
+    },
+    {
+      "label": "stabilized-noi-years",
+      "name": "Branch test: stabilized NOI over several years",
+      "cityState": "Perris, CA",
+      "buildingSF": 100000,
+      "occupancyPercent": 70,
+      "inPlaceWARentPerSFPerMonth": 0.95,
+      "inPlaceVsMarketPercent": -4.52,
+      "year1NOI": 891648,
+      "concludedValue": 20193612,
+      "valuePerSF": 201.94,
+      "unleveredIRRPercent": 14.43
+    },
+    {
+      "label": "tax-and-exclusions",
+      "name": "Branch test: reassessment and exclusions",
+      "cityState": "Anaheim, CA",
+      "buildingSF": 62000,
+      "occupancyPercent": 100,
+      "inPlaceWARentPerSFPerMonth": 0.85,
+      "inPlaceVsMarketPercent": -46.88,
+      "year1NOI": 611278,
+      "concludedValue": 15500000,
+      "valuePerSF": 250,
+      "unleveredIRRPercent": 12.4
+    }
+  ],
+  "totals": {
+    "buildingSF": 2562080,
+    "occupiedSF": 1786280,
+    "vacantSF": 268800,
+    "occupancyPercent": 69.72,
+    "inPlaceAnnualBaseRent": 24819251,
+    "inPlaceWARentPerSFPerMonth": 1.16,
+    "marketWARentPerSFPerMonth": 1.23,
+    "inPlaceVsMarketPercent": -5.62,
+    "year1NOI": 21032878,
+    "stabilizedAtMarketNOI": null,
+    "purchasePrice": null,
+    "concludedValue": null,
+    "concludedValuePerSF": null
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 4.32,
+    "waltYearsBySF": 4.54,
+    "rollNext12ByRentPercent": 10.41,
+    "rollNext12BySFPercent": 8.87
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 23706138,
+        "freeRent": -1021293,
+        "absorptionVacancy": -1859736,
+        "expenseRecoveries": 6330841,
+        "generalVacancy": -445649,
+        "creditLoss": -150013,
+        "effectiveGrossRevenue": 29441317,
+        "operatingExpenses": -6989844,
+        "managementFee": -3367432,
+        "noi": 19084041,
+        "belowTheLine": -273945,
+        "tiCosts": -1155905,
+        "lcCosts": -1329571,
+        "cashFlow": 16324621
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 20512127,
+        "freeRent": -400375,
+        "absorptionVacancy": -961633,
+        "expenseRecoveries": 5533436,
+        "generalVacancy": -626277,
+        "creditLoss": -147879,
+        "effectiveGrossRevenue": 25271407,
+        "operatingExpenses": -6192265,
+        "managementFee": -3299646,
+        "noi": 15779496,
+        "belowTheLine": -232916,
+        "tiCosts": -771470,
+        "lcCosts": -1206908,
+        "cashFlow": 13568202
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 21810568,
+        "freeRent": -172014,
+        "absorptionVacancy": -487199,
+        "expenseRecoveries": 5956270,
+        "generalVacancy": -646397,
+        "creditLoss": -165390,
+        "effectiveGrossRevenue": 26955051,
+        "operatingExpenses": -6344508,
+        "managementFee": -3421427,
+        "noi": 17189116,
+        "belowTheLine": -239591,
+        "tiCosts": -378014,
+        "lcCosts": -701990,
+        "cashFlow": 15869521
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 21727969,
+        "freeRent": -23374,
+        "absorptionVacancy": -88415,
+        "expenseRecoveries": 6100473,
+        "generalVacancy": -684237,
+        "creditLoss": -166947,
+        "effectiveGrossRevenue": 26977258,
+        "operatingExpenses": -6320664,
+        "managementFee": -3500056,
+        "noi": 17156539,
+        "belowTheLine": -235541,
+        "tiCosts": -55174,
+        "lcCosts": -123947,
+        "cashFlow": 16741877
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 21207129,
+        "freeRent": -259974,
+        "absorptionVacancy": -866421,
+        "expenseRecoveries": 6017352,
+        "generalVacancy": -485030,
+        "creditLoss": -165967,
+        "effectiveGrossRevenue": 26573484,
+        "operatingExpenses": -6469416,
+        "managementFee": -3564019,
+        "noi": 16540049,
+        "belowTheLine": -241980,
+        "tiCosts": -570953,
+        "lcCosts": -986943,
+        "cashFlow": 14740173
+      },
+      {
+        "year": 6,
+        "months": 12,
+        "scheduledBaseRent": 16502337,
+        "freeRent": -174813,
+        "absorptionVacancy": -316906,
+        "expenseRecoveries": 3799635,
+        "generalVacancy": -402316,
+        "creditLoss": -122316,
+        "effectiveGrossRevenue": 19777340,
+        "operatingExpenses": -5664721,
+        "managementFee": -639823,
+        "noi": 13472796,
+        "belowTheLine": -192268,
+        "tiCosts": -259433,
+        "lcCosts": -432816,
+        "cashFlow": 12588278
+      },
+      {
+        "year": 7,
+        "months": 12,
+        "scheduledBaseRent": 14819321,
+        "freeRent": -74670,
+        "absorptionVacancy": -304244,
+        "expenseRecoveries": 3450492,
+        "generalVacancy": -379902,
+        "creditLoss": -108677,
+        "effectiveGrossRevenue": 17781233,
+        "operatingExpenses": -5313551,
+        "managementFee": -588399,
+        "noi": 11879283,
+        "belowTheLine": -175423,
+        "tiCosts": -199463,
+        "lcCosts": -393419,
+        "cashFlow": 11110978
+      },
+      {
+        "year": 8,
+        "months": 12,
+        "scheduledBaseRent": 4302311,
+        "freeRent": -173388,
+        "absorptionVacancy": -445909,
+        "expenseRecoveries": 1070820,
+        "generalVacancy": -52293,
+        "creditLoss": -26604,
+        "effectiveGrossRevenue": 5294234,
+        "operatingExpenses": -2944275,
+        "managementFee": -138689,
+        "noi": 2211271,
+        "belowTheLine": -81113,
+        "tiCosts": -300538,
+        "lcCosts": -673595,
+        "cashFlow": 1156025
+      },
+      {
+        "year": 9,
+        "months": 12,
+        "scheduledBaseRent": 3013755,
+        "freeRent": -27096,
+        "absorptionVacancy": -68554,
+        "expenseRecoveries": 808156,
+        "generalVacancy": -65490,
+        "creditLoss": -18782,
+        "effectiveGrossRevenue": 3737639,
+        "operatingExpenses": -2641636,
+        "managementFee": -93441,
+        "noi": 1002562,
+        "belowTheLine": -68020,
+        "tiCosts": -48662,
+        "lcCosts": -136462,
+        "cashFlow": 749417
+      },
+      {
+        "year": 10,
+        "months": 12,
+        "scheduledBaseRent": 3212130,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 847214,
+        "generalVacancy": -67618,
+        "creditLoss": -19959,
+        "effectiveGrossRevenue": 3971768,
+        "operatingExpenses": -2699847,
+        "managementFee": -99294,
+        "noi": 1172627,
+        "belowTheLine": -70061,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 1102566
+      }
+    ]
+  },
+  "returns": {
+    "unlevered": {
+      "irrPercent": null,
+      "equityMultiple": null,
+      "totalProfit": null,
+      "initialInvestment": 506782000
+    },
+    "levered": {
+      "irrPercent": null,
+      "equityMultiple": null,
+      "totalProfit": null,
+      "initialEquity": 431365050
+    },
+    "includedDeals": [
+      "stress-fee-basis",
+      "stress-fee-floor",
+      "stress-fee-simple",
+      "stress-multi-tenant",
+      "stress-rollover-profile",
+      "stress-single-tenant",
+      "stress-value-add",
+      "stress-zero-rate",
+      "cap-binding",
+      "debt-corners",
+      "debt-interest-only",
+      "empty-roll",
+      "expired-lease",
+      "free-rent-horizon",
+      "negative-appreciation",
+      "profile-order",
+      "renewal-options",
+      "rollover-at-horizon",
+      "stabilized-noi-gm",
+      "stabilized-noi-years",
+      "tax-and-exclusions"
+    ],
+    "excludedDeals": [
+      "direct-cap-only",
+      "no-market",
+      "no-price"
+    ]
+  },
+  "leaseExpirations": [
+    {
+      "year": 2024,
+      "sf": 45120,
+      "percentOfPortfolioSF": 1.76,
+      "expiringAnnualRent": 978185
+    },
+    {
+      "year": 2026,
+      "sf": 94500,
+      "percentOfPortfolioSF": 3.69,
+      "expiringAnnualRent": 1338120
+    },
+    {
+      "year": 2027,
+      "sf": 149800,
+      "percentOfPortfolioSF": 5.85,
+      "expiringAnnualRent": 1800048
+    },
+    {
+      "year": 2028,
+      "sf": 322960,
+      "percentOfPortfolioSF": 12.61,
+      "expiringAnnualRent": 5369412
+    },
+    {
+      "year": 2029,
+      "sf": 60000,
+      "percentOfPortfolioSF": 2.34,
+      "expiringAnnualRent": 751210
+    },
+    {
+      "year": 2030,
+      "sf": 224900,
+      "percentOfPortfolioSF": 8.78,
+      "expiringAnnualRent": 3760754
+    },
+    {
+      "year": 2031,
+      "sf": 50600,
+      "percentOfPortfolioSF": 1.97,
+      "expiringAnnualRent": 835554
+    },
+    {
+      "year": 2032,
+      "sf": 298400,
+      "percentOfPortfolioSF": 11.65,
+      "expiringAnnualRent": 4755294
+    },
+    {
+      "year": 2033,
+      "sf": 530000,
+      "percentOfPortfolioSF": 20.69,
+      "expiringAnnualRent": 7468522
+    },
+    {
+      "year": 2035,
+      "sf": 10000,
+      "percentOfPortfolioSF": 0.39,
+      "expiringAnnualRent": 148567
+    }
+  ],
+  "topTenants": [
+    {
+      "name": "Meridian Compute Systems, Inc.",
+      "sf": 298400,
+      "annualRent": 4567585,
+      "percentOfPortfolioRent": 18.4,
+      "earliestExpiration": "2032-02-29",
+      "deals": [
+        "negative-appreciation"
+      ]
+    },
+    {
+      "name": "Pacific Coast Fulfillment LLC",
+      "sf": 180480,
+      "annualRent": 3284720,
+      "percentOfPortfolioRent": 13.23,
+      "earliestExpiration": "2024-02-28",
+      "deals": [
+        "expired-lease",
+        "stress-fee-floor",
+        "stress-single-tenant",
+        "stress-zero-rate"
+      ]
+    },
+    {
+      "name": "Hermanos Produce Distribution Inc.",
+      "sf": 191100,
+      "annualRent": 2974608,
+      "percentOfPortfolioRent": 11.99,
+      "earliestExpiration": "2027-03-31",
+      "deals": [
+        "no-market",
+        "no-price",
+        "profile-order",
+        "stress-fee-basis",
+        "stress-fee-simple",
+        "stress-multi-tenant",
+        "stress-rollover-profile"
+      ]
+    },
+    {
+      "name": "Sunpath Logistics Corp",
+      "sf": 144900,
+      "annualRent": 2521260,
+      "percentOfPortfolioRent": 10.16,
+      "earliestExpiration": "2030-10-31",
+      "deals": [
+        "no-market",
+        "no-price",
+        "profile-order",
+        "stress-fee-basis",
+        "stress-fee-simple",
+        "stress-multi-tenant",
+        "stress-rollover-profile"
+      ]
+    },
+    {
+      "name": "Tenant L-1",
+      "sf": 200000,
+      "annualRent": 2291544,
+      "percentOfPortfolioRent": 9.23,
+      "earliestExpiration": "2033-12-31",
+      "deals": [
+        "debt-corners",
+        "debt-interest-only",
+        "direct-cap-only",
+        "stabilized-noi-gm",
+        "stabilized-noi-years"
+      ]
+    },
+    {
+      "name": "Tenant L-2",
+      "sf": 150000,
+      "annualRent": 1718658,
+      "percentOfPortfolioRent": 6.92,
+      "earliestExpiration": "2033-12-31",
+      "deals": [
+        "debt-corners",
+        "debt-interest-only",
+        "direct-cap-only",
+        "stabilized-noi-gm",
+        "stabilized-noi-years"
+      ]
+    },
+    {
+      "name": "Brightline Cabinet Works LLC",
+      "sf": 113400,
+      "annualRent": 1605744,
+      "percentOfPortfolioRent": 6.47,
+      "earliestExpiration": "2026-12-31",
+      "deals": [
+        "no-market",
+        "no-price",
+        "stress-fee-basis",
+        "stress-fee-simple",
+        "stress-multi-tenant",
+        "stress-rollover-profile"
+      ]
+    },
+    {
+      "name": "Meridian Plastics Manufacturing Co.",
+      "sf": 112000,
+      "annualRent": 1264800,
+      "percentOfPortfolioRent": 5.1,
+      "earliestExpiration": "2027-08-31",
+      "deals": [
+        "stress-value-add",
+        "tax-and-exclusions"
+      ]
+    },
+    {
+      "name": "Tenant L-CUM",
+      "sf": 30000,
+      "annualRent": 343732,
+      "percentOfPortfolioRent": 1.38,
+      "earliestExpiration": "2033-12-31",
+      "deals": [
+        "cap-binding"
+      ]
+    },
+    {
+      "name": "Tenant L-CMP",
+      "sf": 30000,
+      "annualRent": 343732,
+      "percentOfPortfolioRent": 1.38,
+      "earliestExpiration": "2033-12-31",
+      "deals": [
+        "cap-binding"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "expense_cap_applied",
+      "message": "[stress-fee-basis] Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "renewal_option_below_market",
+      "message": "[stress-fee-floor] Lease L-001: renewal option is below projected market at expiry; the renewal branch is modeled at the option rent, but renewal probability is the market profile's 70% — a rational tenant is likelier to exercise an in-the-money option, so raise renewalProbabilityPercent to reflect it."
+    },
+    {
+      "code": "fee_simple_basis",
+      "message": "[stress-fee-simple] interestAppraised is fee_simple: in-place leases are replaced with market terms from the analysis start."
+    },
+    {
+      "code": "annual_timing",
+      "message": "[stress-multi-tenant] discountTiming \"annual\": cash flows aggregated by year and discounted annually, per the file."
+    },
+    {
+      "code": "cpi_curve_flattened",
+      "message": "[stress-multi-tenant] CPI growth curve provided; engine v0.1 applies the year-1 CPI rate to CPI lease escalations across all years."
+    },
+    {
+      "code": "profile_fallback",
+      "message": "[stress-multi-tenant] Multiple leasing profiles and no space-type mapping for a lease; first profile (\"small_bay\") applied."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[stress-multi-tenant] Lease L-100: 3% non_cumulative cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "mg_stop_applied",
+      "message": "[stress-multi-tenant] Lease L-200: expense-stop recovery computed (share of recoverable expenses above $5/SF/yr)."
+    },
+    {
+      "code": "market_mg_simplified",
+      "message": "[stress-multi-tenant] MG leasing profile: first-calendar-year base year means near-zero recoveries early in each market lease; engine models zero recoveries for market MG leases."
+    },
+    {
+      "code": "market_fixed_amount_escalation",
+      "message": "[stress-multi-tenant] fixed_amount escalation on a leasing profile is modeled as flat rent; use fixed_percent for market profiles in v0.1."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[stress-multi-tenant] Lease L-300: 4% cumulative cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "renewal_option_below_market",
+      "message": "[stress-multi-tenant] Lease L-300: renewal option is below projected market at expiry; the renewal branch is modeled at the option rent, but renewal probability is the market profile's 65% — a rational tenant is likelier to exercise an in-the-money option, so raise renewalProbabilityPercent to reflect it."
+    },
+    {
+      "code": "mg_base_year_estimated",
+      "message": "[stress-multi-tenant] Lease L-450: 2024 base-year expenses estimated by deflating current recoverable expenses at 3.5%/yr; provide the actual base-year amount via reimbursement.baseYearExpenseAmount for precision."
+    },
+    {
+      "code": "exclusions_added_back",
+      "message": "[stress-multi-tenant] directCap.excludeExpenseIds: E-UTIL added back to basis NOI (recovery interaction not re-solved)."
+    },
+    {
+      "code": "profile_fallback",
+      "message": "[stress-rollover-profile] Multiple leasing profiles and no space-type mapping for a lease; first profile (\"small_bay\") applied."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[stress-rollover-profile] Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "renewal_option_below_market",
+      "message": "[stress-rollover-profile] Lease L-300: renewal option is below projected market at expiry; the renewal branch is modeled at the option rent, but renewal probability is the market profile's 80% — a rational tenant is likelier to exercise an in-the-money option, so raise renewalProbabilityPercent to reflect it."
+    },
+    {
+      "code": "tax_rate_derived",
+      "message": "[stress-single-tenant] Property-tax reassessment: effective rate derived from current taxes ÷ purchase price (1.2%); this assumes current taxes already reflect the price. State valuation.taxReassessment.effectiveTaxRatePercent for a long-held asset."
+    },
+    {
+      "code": "renewal_option_multiple",
+      "message": "[stress-single-tenant] Lease L-001: renewal option has renewalCount > 1; the engine applies the option terms to the first renewal only, then reverts to market."
+    },
+    {
+      "code": "tax_reassessment_reversion",
+      "message": "[stress-value-add] Terminal cap loaded by the 1.1% effective tax rate so the exit value reflects reassessment to the sale price (Prop 13-style)."
+    },
+    {
+      "code": "loan_term_lt_hold",
+      "message": "[stress-value-add] Loan term (60 mo) ends before the hold (63 mo); per spec, payoff is assumed refinanced on identical terms (schedule continues)."
+    },
+    {
+      "code": "renewal_option_below_market",
+      "message": "[stress-zero-rate] Lease L-001: renewal option is below projected market at expiry; the renewal branch is modeled at the option rent, but renewal probability is the market profile's 70% — a rational tenant is likelier to exercise an in-the-money option, so raise renewalProbabilityPercent to reflect it."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[cap-binding] Lease L-CUM: 2% cumulative cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[cap-binding] Lease L-CMP: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[cap-binding] Lease L-NON: 1.5% non_cumulative cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[cap-binding] Lease L-DEF: 3% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "loan_term_lt_hold",
+      "message": "[debt-corners] Loan term (24 mo) ends before the hold (60 mo); per spec, payoff is assumed refinanced on identical terms (schedule continues)."
+    },
+    {
+      "code": "sf_mismatch",
+      "message": "[empty-roll] Leased SF (0) + vacant SF (0) != building SF (502000)."
+    },
+    {
+      "code": "tax_reassessment_reversion",
+      "message": "[empty-roll] Terminal cap loaded by the 1.15% effective tax rate so the exit value reflects reassessment to the sale price (Prop 13-style)."
+    },
+    {
+      "code": "renewal_option_below_market",
+      "message": "[expired-lease] Lease L-001: renewal option is below projected market at expiry; the renewal branch is modeled at the option rent, but renewal probability is the market profile's 70% — a rational tenant is likelier to exercise an in-the-money option, so raise renewalProbabilityPercent to reflect it."
+    },
+    {
+      "code": "tax_reassessment_skipped",
+      "message": "[no-market] valuation.taxReassessment is set but could not be applied (needs valuation.purchasePrice and a real_estate_taxes expense or a matching expenseId)."
+    },
+    {
+      "code": "mg_no_base",
+      "message": "[no-market] Lease L-100: MG lease has neither baseYear nor expenseStopPerSF; zero recoveries modeled."
+    },
+    {
+      "code": "no_market_profile",
+      "message": "[no-market] No marketAssumptions.leasingProfiles profile: expired space produces no rent after expiry."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[no-market] Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "cpi_assumption_missing",
+      "message": "[no-market] A lease escalates on CPI but marketAssumptions.growth.cpi is absent; 0% CPI assumed."
+    },
+    {
+      "code": "vacant_no_profile",
+      "message": "[no-market] Vacant suite 400 has no leasing profile; modeled as permanently vacant."
+    },
+    {
+      "code": "sf_mismatch",
+      "message": "[no-market] Leased SF (64200) + vacant SF (14200) != building SF (83400)."
+    },
+    {
+      "code": "direct_cap_incomputable",
+      "message": "[no-market] Direct cap NOI basis \"stabilized_at_market\" could not be computed from this file."
+    },
+    {
+      "code": "terminal_incomputable",
+      "message": "[no-market] Terminal NOI basis could not be computed; DCF skipped."
+    },
+    {
+      "code": "ltv_needs_price",
+      "message": "[no-market] debt.ltvPercent requires valuation.purchasePrice; debt skipped."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[no-price] Lease L-100: 4% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "schedule_starts_late",
+      "message": "[no-price] Lease L-100: rent schedule starts after an analysis month; earliest step used."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[no-price] Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "terminal_incomputable",
+      "message": "[no-price] grown_purchase_price terminal requires purchasePrice."
+    },
+    {
+      "code": "profile_fallback",
+      "message": "[profile-order] Multiple leasing profiles and no space-type mapping for a lease; first profile (\"2\") applied."
+    },
+    {
+      "code": "expense_cap_applied",
+      "message": "[profile-order] Lease L-300: 2% cumulative_compounded cap applied to recoverable controllable expenses (taxes/insurance/utilities uncapped)."
+    },
+    {
+      "code": "renewal_option_multiple",
+      "message": "[renewal-options] Lease L-FIX-LO: renewal option has renewalCount > 1; the engine applies the option terms to the first renewal only, then reverts to market."
+    },
+    {
+      "code": "tax_reassessment_reversion",
+      "message": "[stabilized-noi-years] Terminal cap loaded by the 1.1% effective tax rate so the exit value reflects reassessment to the sale price (Prop 13-style)."
+    },
+    {
+      "code": "exclusions_added_back",
+      "message": "[tax-and-exclusions] directCap.excludeExpenseIds: E-INS added back to basis NOI (recovery interaction not re-solved)."
+    },
+    {
+      "code": "tax_reassessment_reversion",
+      "message": "[tax-and-exclusions] Terminal cap loaded by the 1.1% effective tax rate so the exit value reflects reassessment to the sale price (Prop 13-style)."
+    },
+    {
+      "code": "loan_term_lt_hold",
+      "message": "[tax-and-exclusions] Loan term (60 mo) ends before the hold (63 mo); per spec, payoff is assumed refinanced on identical terms (schedule continues)."
+    },
+    {
+      "code": "start_dates_differ",
+      "message": "Deals have different analysis start dates; combined cash flows are aligned by analysis year index, not calendar year."
+    },
+    {
+      "code": "returns_partial",
+      "message": "Portfolio returns include 21 of 24 deals; excluded (no purchase price or DCF): direct-cap-only, no-market, no-price."
+    }
+  ]
+}
