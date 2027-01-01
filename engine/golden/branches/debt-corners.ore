@@ -1,0 +1,211 @@
+{
+  "$schema": "https://oreformat.org/schema/0.1.0/ore.schema.json",
+  "formatVersion": "0.1.0",
+  "property": {
+    "name": "Branch test: debt corners",
+    "propertyType": "industrial",
+    "tenancy": "multi",
+    "description": "Synthetic example built to reach one engine path. All data in this file is fictional.",
+    "address": {
+      "street1": "100 Example Way",
+      "city": "Perris",
+      "state": "CA",
+      "postalCode": "92571",
+      "country": "US"
+    },
+    "physical": {
+      "buildingSF": 100000
+    }
+  },
+  "rentRoll": {
+    "asOfDate": "2026-06-01",
+    "leases": [
+      {
+        "leaseId": "L-1",
+        "tenant": {
+          "name": "Tenant L-1"
+        },
+        "suite": "100",
+        "leasedSF": 40000,
+        "commencementDate": "2024-01-01",
+        "expirationDate": "2033-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_month",
+          "schedule": [
+            {
+              "startDate": "2024-01-01",
+              "amount": 0.9
+            }
+          ]
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        }
+      },
+      {
+        "leaseId": "L-2",
+        "tenant": {
+          "name": "Tenant L-2"
+        },
+        "suite": "200",
+        "leasedSF": 30000,
+        "commencementDate": "2024-01-01",
+        "expirationDate": "2033-12-31",
+        "baseRent": {
+          "unit": "per_sf_per_month",
+          "schedule": [
+            {
+              "startDate": "2024-01-01",
+              "amount": 0.9
+            }
+          ]
+        },
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursement": {
+          "structure": "nnn"
+        }
+      }
+    ],
+    "vacantSuites": [
+      {
+        "suite": "300",
+        "sf": 30000,
+        "spaceType": "bulk"
+      }
+    ]
+  },
+  "expenses": {
+    "items": [
+      {
+        "expenseId": "E-TAX",
+        "name": "Real Estate Taxes",
+        "category": "real_estate_taxes",
+        "amount": 0.55,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-INS",
+        "name": "Insurance",
+        "category": "insurance",
+        "amount": 0.2,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-CAM",
+        "name": "Common Area Maintenance",
+        "category": "cam",
+        "amount": 0.6,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-REP",
+        "name": "Repairs",
+        "category": "repairs_maintenance",
+        "amount": 0.3,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-MGMT",
+        "name": "Management Fee",
+        "category": "management_fee",
+        "amount": 3,
+        "amountUnit": "percent_of_egr",
+        "recoverable": true
+      },
+      {
+        "expenseId": "E-RES",
+        "name": "Reserves",
+        "category": "reserves",
+        "amount": 0.1,
+        "amountUnit": "per_sf_per_year",
+        "recoverable": false,
+        "belowTheLine": true
+      }
+    ]
+  },
+  "marketAssumptions": {
+    "asOfDate": "2026-06-01",
+    "growth": {
+      "marketRent": 3,
+      "expenses": 3
+    },
+    "generalVacancyPercent": 3,
+    "creditLossPercent": 0.5,
+    "leasingProfiles": {
+      "bulk": {
+        "marketRent": {
+          "amount": 1,
+          "unit": "per_sf_per_month"
+        },
+        "termMonths": 60,
+        "escalation": {
+          "type": "fixed_percent",
+          "rate": 3,
+          "frequencyMonths": 12
+        },
+        "reimbursementStructure": "nnn",
+        "downtimeMonths": 4,
+        "renewalProbabilityPercent": 60,
+        "newTenant": {
+          "tiPerSF": 3,
+          "lcPercentOfRent": 5,
+          "freeRentMonths": 2
+        },
+        "renewal": {
+          "tiPerSF": 1,
+          "lcPercentOfRent": 2.5,
+          "freeRentMonths": 1
+        },
+        "renewalRentPercentOfMarket": 97
+      }
+    }
+  },
+  "valuation": {
+    "analysisStartDate": "2026-06-01",
+    "methods": [
+      "dcf",
+      "direct_cap"
+    ],
+    "interestAppraised": "leased_fee",
+    "purchasePrice": 14000000,
+    "dcf": {
+      "holdPeriodYears": 5,
+      "discountRatePercent": 7.5,
+      "discountTiming": "monthly",
+      "periodConvention": "end",
+      "terminalValue": {
+        "method": "direct_cap",
+        "capRatePercent": 6,
+        "noiBasis": "forward_year",
+        "sellingCostsPercent": 1.5,
+        "deductUnfundedObligations": true
+      }
+    },
+    "directCap": {
+      "capRatePercent": 6,
+      "noiBasis": "year1",
+      "applyGeneralVacancy": true
+    }
+  },
+  "debt": {
+    "loanAmount": 7000000,
+    "interestRatePercent": 0,
+    "termMonths": 24,
+    "amortizationMonths": 120,
+    "originationFeePercent": 1,
+    "fundingDate": "2026-09-01"
+  }
+}

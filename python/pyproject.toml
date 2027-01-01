@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ore-format"
+version = "0.1.0"
+description = "ORE (Open Real Estate): Python port of the reference calculation engine"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["real-estate", "underwriting", "dcf", "valuation", "cash-flow", "json", "ore", "open-format"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/graham1776/Open-Real-Estate"
+Source = "https://github.com/graham1776/Open-Real-Estate/tree/main/python"
+Issues = "https://github.com/graham1776/Open-Real-Estate/issues"
+
+[project.optional-dependencies]
+pandas = ["pandas>=2"]
+validate = ["jsonschema>=4.18"]
+all = ["pandas>=2", "jsonschema>=4.18"]
+
+[project.scripts]
+ore-py = "ore_format.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ore_format = ["py.typed", "schema/*.json"]

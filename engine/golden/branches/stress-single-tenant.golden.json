@@ -1,0 +1,307 @@
+{
+  "engineVersion": "0.1.0",
+  "property": {
+    "name": "14250 Marigold Avenue",
+    "cityState": "Santa Fe Springs, CA",
+    "market": "Los Angeles",
+    "submarket": "Mid-Counties",
+    "buildingSF": 45120,
+    "yearBuilt": 1988,
+    "clearHeightFt": 24
+  },
+  "occupancy": {
+    "buildingSF": 45120,
+    "occupiedSF": 45120,
+    "vacantSF": 0,
+    "occupancyPercent": 100
+  },
+  "leaseMetrics": {
+    "waltYearsByRent": 2.25,
+    "waltYearsBySF": 2.25,
+    "rollNext12ByRentPercent": 0,
+    "rollNext12BySFPercent": 0
+  },
+  "rent": {
+    "inPlaceAnnualBaseRent": 768845,
+    "inPlaceWARentPerSFPerMonth": 1.42,
+    "marketRentPerSFPerMonth": 1.55,
+    "inPlaceVsMarketPercent": -8.39
+  },
+  "expenses": {
+    "aboveLineAnnualExclMgmt": 205296,
+    "belowTheLineAnnual": 4512,
+    "managementFeePercentOfEGR": 2.5
+  },
+  "noi": {
+    "year1NOI": 560159,
+    "stabilizedAtMarketNOI": 833876
+  },
+  "noiBridgeYear1": {
+    "year": 1,
+    "months": 12,
+    "scheduledBaseRent": 789027,
+    "freeRent": 0,
+    "absorptionVacancy": 0,
+    "expenseRecoveries": 0,
+    "generalVacancy": 0,
+    "creditLoss": -3945,
+    "effectiveGrossRevenue": 785082,
+    "operatingExpenses": -205296,
+    "managementFee": -19627,
+    "noi": 560159,
+    "belowTheLine": -4512,
+    "tiCosts": 0,
+    "lcCosts": 0,
+    "cashFlow": 555647
+  },
+  "cashFlows": {
+    "annual": [
+      {
+        "year": 1,
+        "months": 12,
+        "scheduledBaseRent": 789027,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": -3945,
+        "effectiveGrossRevenue": 785082,
+        "operatingExpenses": -205296,
+        "managementFee": -19627,
+        "noi": 560159,
+        "belowTheLine": -4512,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 555647,
+        "yieldOnCostPercent": 3.95,
+        "marketYieldOnCostPercent": 5.88
+      },
+      {
+        "year": 2,
+        "months": 12,
+        "scheduledBaseRent": 816643,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 0,
+        "generalVacancy": 0,
+        "creditLoss": -4083,
+        "effectiveGrossRevenue": 812560,
+        "operatingExpenses": -209763,
+        "managementFee": -20314,
+        "noi": 582483,
+        "belowTheLine": -4647,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 577835,
+        "yieldOnCostPercent": 4.11,
+        "marketYieldOnCostPercent": 6.12
+      },
+      {
+        "year": 3,
+        "months": 12,
+        "scheduledBaseRent": 773222,
+        "freeRent": -22693,
+        "absorptionVacancy": -90771,
+        "expenseRecoveries": 155301,
+        "generalVacancy": 0,
+        "creditLoss": -4643,
+        "effectiveGrossRevenue": 923881,
+        "operatingExpenses": -214330,
+        "managementFee": -23097,
+        "noi": 686454,
+        "belowTheLine": -4787,
+        "tiCosts": -56400,
+        "lcCosts": -136554,
+        "cashFlow": 488714,
+        "yieldOnCostPercent": 4.78,
+        "marketYieldOnCostPercent": 6.28
+      },
+      {
+        "year": 4,
+        "months": 12,
+        "scheduledBaseRent": 911685,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 247843,
+        "generalVacancy": 0,
+        "creditLoss": -5798,
+        "effectiveGrossRevenue": 1153730,
+        "operatingExpenses": -218999,
+        "managementFee": -28843,
+        "noi": 905887,
+        "belowTheLine": -4930,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 900957,
+        "yieldOnCostPercent": 6.31,
+        "marketYieldOnCostPercent": 6.47
+      },
+      {
+        "year": 5,
+        "months": 12,
+        "scheduledBaseRent": 921355,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 252986,
+        "generalVacancy": 0,
+        "creditLoss": -5872,
+        "effectiveGrossRevenue": 1168468,
+        "operatingExpenses": -223774,
+        "managementFee": -29212,
+        "noi": 915483,
+        "belowTheLine": -5078,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 910405,
+        "yieldOnCostPercent": 6.37,
+        "marketYieldOnCostPercent": 6.66
+      },
+      {
+        "year": 6,
+        "months": 12,
+        "scheduledBaseRent": 931363,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 258247,
+        "generalVacancy": 0,
+        "creditLoss": -5948,
+        "effectiveGrossRevenue": 1183662,
+        "operatingExpenses": -228656,
+        "managementFee": -29592,
+        "noi": 925415,
+        "belowTheLine": -5231,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 920184,
+        "yieldOnCostPercent": 6.44,
+        "marketYieldOnCostPercent": 6.86
+      },
+      {
+        "year": 7,
+        "months": 12,
+        "scheduledBaseRent": 893367,
+        "freeRent": -17879,
+        "absorptionVacancy": -71515,
+        "expenseRecoveries": 243872,
+        "generalVacancy": 0,
+        "creditLoss": -5686,
+        "effectiveGrossRevenue": 1131553,
+        "operatingExpenses": -233647,
+        "managementFee": -28289,
+        "noi": 869617,
+        "belowTheLine": -5388,
+        "tiCosts": -39480,
+        "lcCosts": -121280,
+        "cashFlow": 703469,
+        "yieldOnCostPercent": 5.99,
+        "marketYieldOnCostPercent": 6.99
+      },
+      {
+        "year": 8,
+        "months": 6,
+        "scheduledBaseRent": 505463,
+        "freeRent": 0,
+        "absorptionVacancy": 0,
+        "expenseRecoveries": 135315,
+        "generalVacancy": 0,
+        "creditLoss": -3204,
+        "effectiveGrossRevenue": 637574,
+        "operatingExpenses": -119376,
+        "managementFee": -15939,
+        "noi": 502259,
+        "belowTheLine": -2775,
+        "tiCosts": 0,
+        "lcCosts": 0,
+        "cashFlow": 499485,
+        "yieldOnCostPercent": null,
+        "marketYieldOnCostPercent": 7.2
+      }
+    ]
+  },
+  "directCap": {
+    "basis": "custom",
+    "basisNOI": 812000,
+    "capRatePercent": 5.5,
+    "grossValue": 14763636,
+    "adjustmentsApplied": [],
+    "indicatedValue": 14763636,
+    "perSF": 327.21
+  },
+  "dcf": {
+    "holdMonths": 90,
+    "discountRatePercent": 6.75,
+    "reversionDiscountRatePercent": 6.75,
+    "pvOperating": 4283205,
+    "terminalGross": 17281556,
+    "terminalNet": 17108740,
+    "pvTerminal": 10482356,
+    "indicatedValue": 14765561,
+    "perSF": 327.25,
+    "unfundedObligationsDeducted": null
+  },
+  "debt": {
+    "loanAmount": 9000000,
+    "netProceeds": 9000000,
+    "year1DebtService": 613212,
+    "dscrYear1": 0.91
+  },
+  "returns": {
+    "unlevered": {
+      "irrPercent": 7.42,
+      "npvAtDiscountRate": 595061,
+      "equityMultiple": 1.6,
+      "totalProfit": 8494935
+    },
+    "levered": {
+      "irrPercent": 9.62,
+      "equityMultiple": 1.97,
+      "initialEquity": 5170500,
+      "totalProfit": 4990201
+    },
+    "yieldOnCost": {
+      "year1Percent": 3.95,
+      "year1MarketPercent": 5.88
+    }
+  },
+  "sensitivity": {
+    "discountRatesPercent": [
+      5.75,
+      6.25,
+      6.75,
+      7.25,
+      7.75
+    ],
+    "exitCapRatesPercent": null,
+    "values": [
+      [
+        15690803
+      ],
+      [
+        15219396
+      ],
+      [
+        14765561
+      ],
+      [
+        14328553
+      ],
+      [
+        13907660
+      ]
+    ]
+  },
+  "concluded": {
+    "value": 14765561,
+    "source": "computed (dcf, engine)"
+  },
+  "warnings": [
+    {
+      "code": "tax_rate_derived",
+      "message": "Property-tax reassessment: effective rate derived from current taxes ÷ purchase price (1.2%); this assumes current taxes already reflect the price. State valuation.taxReassessment.effectiveTaxRatePercent for a long-held asset."
+    },
+    {
+      "code": "renewal_option_multiple",
+      "message": "Lease L-001: renewal option has renewalCount > 1; the engine applies the option terms to the first renewal only, then reverts to market."
+    }
+  ]
+}
